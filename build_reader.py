@@ -68,9 +68,18 @@ def chapter_html(chapter, index):
         <p class="subject">{subject} · {number}</p>
         <h2 id="heading-{name}">{escape(title)}</h2>
         <p class="chapter-lead">{escape(lead)}</p>
+        <nav class="chapter-actions" aria-label="Разделы работы">
+          <a href="#scheme-{name}">Схема по шагам</a>
+          <a href="#code-{anchor.replace('/', '-')}">Разбор кода</a>
+        </nav>
       </header>
       {outline}
+      <section id="scheme-{name}" class="diagram lab" data-diagram="{anchor}"></section>
       <div class="prose">{body}</div>
+      <section id="code-{anchor.replace('/', '-')}" class="source-book" aria-label="Построчный разбор">
+        <p><a href="#scheme-{name}">К схеме</a></p>
+        <div data-sources="{anchor}"></div>
+      </section>
       <footer class="chapter-end">{next_link}</footer>
     </article>'''
 
@@ -95,10 +104,11 @@ def render(offline=False):
         css = (ROOT / "style.css").read_text().replace("./fonts/onest.ttf", "data:font/ttf;base64," + onest)
         assets = f"<style>{css}</style>"
         scripts = "".join("<script>\n" + (ROOT / f"{name}.js").read_text().replace("</script", "<\\/script") + "\n</script>"
-                          for name in ("traces", "reader", "activities"))
+                          for name in ("traces", "reader", "activities", "source-book", "diagrams", "source-reader"))
     else:
-        assets = '<link rel="stylesheet" href="./style.css?v=6">'
-        scripts = '<script src="./traces.js?v=6"></script><script src="./reader.js?v=6"></script><script src="./activities.js?v=6"></script>'
+        assets = '<link rel="stylesheet" href="./style.css?v=7">'
+        scripts = "".join(f'<script src="./{name}.js?v=7"></script>'
+                          for name in ("traces", "reader", "activities", "source-book", "diagrams", "source-reader"))
     contents = "".join(
         '<li><a href="#' + chapter[1] + '">' + escape(chapter[2] + ' · ' + chapter[3]) + '</a></li>'
         for chapter in CHAPTERS
@@ -121,12 +131,12 @@ def render(offline=False):
   <main id="main">
     <div class="intro" id="home">
       <h1>Понять<br><em>лабораторные</em></h1>
-      <p>Девять глав по Java и СИАОД. Читай по порядку, разбирай примеры на маленьких данных и меняй вход в тренажёре прямо по ходу чтения.</p>
+      <p>Девять глав по Java и СИАОД. Смотри, как меняются данные на схеме, и переходи к строке, которая за это отвечает. Полные исходники разобраны в каждой главе.</p>
       <a class="primary intro-action" href="#plan">Открыть план</a>
     </div>
     <section class="plan" id="plan" aria-labelledby="plan-heading">
       <h2 id="plan-heading">План обучения</h2>
-      <p class="plan-lead">За один подход бери одну главу. Сначала предскажи результат примера, затем проверь его в тренажёре. В конце перескажи, какие данные менялись на каждом шаге и почему получился такой ответ.</p>
+      <p class="plan-lead">За один подход бери одну главу. Сначала пройди схему и проследи, что меняется на каждом шаге. Затем открой исходник, разберись, какие классы и функции участвуют в работе, и проверь свою догадку на другом входе.</p>
       {plan_html()}
     </section>
     <div class="book">
