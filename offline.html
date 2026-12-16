@@ -209,6 +209,10 @@ main { width: min(100% - 48px, 1180px); margin: 0 auto; padding-bottom: 60px; }
   .file-row { grid-template-columns: 2rem minmax(0,1fr); gap: 5px; }
 }
 @media print { .chapter-actions, .source-book, .diagram { display: none; } }
+.source-controls input, .source-controls select { width: 100%; min-width: 0; }
+@media (max-width: 760px) {
+  .diagram-form, .source-controls { grid-template-columns: minmax(0, 1fr); }
+}
 </style>
 </head>
 <body>

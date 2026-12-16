@@ -106,7 +106,7 @@ def render(offline=False):
         scripts = "".join("<script>\n" + (ROOT / f"{name}.js").read_text().replace("</script", "<\\/script") + "\n</script>"
                           for name in ("traces", "reader", "activities", "source-book", "diagrams", "source-reader"))
     else:
-        assets = '<link rel="stylesheet" href="./style.css?v=7">'
+        assets = '<link rel="stylesheet" href="./style.css?v=8">'
         scripts = "".join(f'<script src="./{name}.js?v=7"></script>'
                           for name in ("traces", "reader", "activities", "source-book", "diagrams", "source-reader"))
     contents = "".join(
