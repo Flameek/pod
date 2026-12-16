@@ -90,7 +90,29 @@ header .subject { display: inline-flex; align-items: center; }
 .trace-method { display: grid; gap: 6px; }
 .trace-method select { max-width: 100%; }
 #stream-steps pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.workshop-goal { border-left: 3px solid var(--accent); padding-left: 14px; font-size: 1.05rem; }
+.workshop-theory li { margin-bottom: 8px; }
+.theory-more { margin-top: 20px; }
+.theory-more > .demo { margin-top: 10px; }
+.workshop-form { display: grid; gap: 12px; }
+.workshop-form label { display: grid; gap: 6px; }
+[data-trace-frame] { min-height: 120px; padding-block: 6px; }
+.trace-list { list-style: none; padding: 0; display: grid; gap: 5px; }
+.trace-list li { padding: 5px 9px; border-left: 2px solid var(--line); background: var(--card); }
+.trace-list li.active, .line-focus { background: #e3ff0b25; }
+.source-preview { margin: 8px 0; font-size: .83rem; }
+.applied-challenge, .ticket-question { border-bottom: 1px solid var(--line); padding-bottom: 15px; margin-bottom: 16px; }
+.applied-challenge input, .ticket-question input { margin: 7px 0; }
+.ticket-question > a { display: inline-block; margin-top: 7px; }
+@media (max-width: 760px) {
+  .lesson-jump { gap: 2px 13px; }
+  .trace-buttons { gap: 6px; }
+  .trace-buttons button { padding-inline: 9px; }
+}
 </style>
+
+
 
 
 
@@ -132,7 +154,7 @@ const L=[
 ["Эксперимент","Если t≈C·nᵃ, то log t≈log C+a·log n. Наклон log-log показывает степень a. Для логарифмической зависимости удобнее t от log₂ n. Прогрев не включаем, берём медиану 5 прогонов; одинаковый seed 69 обеспечивает воспроизводимость."]],
 code:"def count_equal_pairs(a):\n    count = 0\n    for i in range(len(a)):\n        for j in range(i+1, len(a)):\n            if a[i] == a[j]:\n                count += 1\n    return count",
 explain:"j начинается после i: не считаем пару с собой и не считаем её дважды. Для [2,2,3,2] пары (0,1), (0,3), (1,3).",result:"Наклоны: сумма 1,023; максимум 0,982; пары 1,989. Это сохранённый результат работы, не новый замер.",demo:"complex",qa:[["Почему пары O(n²)?","Число сравнений n(n−1)/2.","n делится на 2","Только один цикл"],["Почему используем модуль в binary_pow?","Ограничивает рост длины чисел.","Чтобы сортировать числа","Чтобы увеличить рекурсию"],["Что показывает наклон log-log для суммы?","Примерно 1.","Примерно 2","Всегда 0"]]},
-{t:"Рекурсия, массив, стек и дек",tag:"LIFO · амортизированное O(1)",path:"lab_02/lab02-recursion-structures-completed.py",quick:"Рекурсия решает меньшую задачу до базового случая. Мемоизация убирает повторные вычисления Фибоначчи. Массив расширяется вдвое; стек снимает последнего добавленного; дек вставляет и удаляет с обоих концов за O(1).",theory:[
+{t:"Рекурсия, массив, стек и дек",tag:"LIFO · амортизированное O(1)",path:"lab_02/lab02-recursion-structures-starter.py",quick:"Рекурсия решает меньшую задачу до базового случая. Мемоизация убирает повторные вычисления Фибоначчи. Массив расширяется вдвое; стек снимает последнего добавленного; дек вставляет и удаляет с обоих концов за O(1).",theory:[
 ["Рекурсия","Вызов функции создаёт кадр стека. factorial(4)=4·factorial(3), пока factorial(0)=1. Фибоначчи F(n)=F(n−1)+F(n−2), базовые F(0)=0, F(1)=1. Наивно один и тот же подрезультат считаем многократно; memo — словарь, результат каждого n сохраняется. Время O(n), стек и memo O(n). Ханой: перенести n−1 дисков на вспомогательный стержень, крупнейший на цель, затем n−1 на цель; 2ⁿ−1 ходов."],
 ["Динамический массив","size — элементы, capacity — выделенные ячейки. При заполнении _grow создаёт буфер двойной ёмкости и копирует старые элементы. Отдельное расширение O(n), но сумма копирований <2n, поэтому append амортизированно O(1). get/set по индексу O(1); вставка в начало требует сдвигов O(n)."],
 ["Стек и дек","Стек: push, pop, peek; LIFO (последний вошёл, первый вышел). Дек — двусвязный список с head/tail и prev/next. Для push_front создаём узел, связываем со старым head и обновляем head. При удалении последнего узла обе ссылки становятся None. FIFO — очередь: добавление сзади, удаление спереди."]],
@@ -338,6 +360,7 @@ const siaodWalk = {
     ["def check_invariants", "Проверка связывает хеш и индекс бакета, обнаруживает повтор ключа и сравнивает сумму длин цепочек с size."]
   ],
   8: [
+    ["pivot = data[0]", "Исходная версия выбирает первый элемент. При строгих условиях < и > остальные элементы, равные опоре, пропадают из обеих групп.", "dz01-ai-code.py"],
     ["def quicksort", "При длине меньше двух возвращаем копию. В остальных случаях делим значения на три части по отношению к опоре."],
     ["return quicksort(less)", "Рекурсивно сортируем левую и правую части, между ними ставим все элементы, равные опоре. Глубина вызовов зависит от баланса разбиений."],
     ["Counter(actual)", "Сверяем кратности и отсортированный эталон. Копия saved защищает тест от ложного успеха при изменении входа."]
@@ -498,9 +521,9 @@ const sourceBundles = {
   "siaod/2": {
     "files": [
       {
-        "name": "lab02-recursion-structures-completed.py",
-        "url": "https://github.com/Flameek/second_year/blob/main/lab_02/lab02-recursion-structures-completed.py",
-        "code": ""
+        "name": "lab02-recursion-structures-starter.py",
+        "url": "https://github.com/Flameek/second_year/blob/main/lab_02/lab02-recursion-structures-starter.py",
+        "code": "#!/usr/bin/env python3\n# -*- coding: utf-8 -*-\n\"\"\"ЛР 2. Рекурсивные функции; динамический массив, стек и дек — стартовая заготовка.\n\nЗаготовка — это каркас, а не решение: заполните все TODO самостоятельно\nв соответствии с КИМ-02 и правилами использования генеративного ИИ\n(docs/ai-verification.md). Каркас загрузки данных, самопроверки, замеров\nи построения графиков уже готов — учебная задача в реализации структур\nи в объяснении результатов.\n\nРабота выполняется на данных СВОЕГО варианта. Перед первым запуском их нужно\nсгенерировать (из корня репозитория курса):\n\n    python scripts/generate_data.py --variant N --only ops\n\nЗапуск (N — ваш номер варианта):\n\n    python lab02-recursion-structures-starter.py --variant N\n\nЕсли заготовка скопирована в личный репозиторий и каталог с данными не находится\nавтоматически, укажите его явно:\n\n    python lab02-recursion-structures-starter.py --variant N --data ~/data-structures-and-algorithms/data/generated\n\"\"\"\nfrom __future__ import annotations\n\nimport argparse\nimport collections\nimport functools\nimport json\nimport math\nimport random\nimport statistics\nimport sys\nimport time\nimport traceback\nfrom pathlib import Path\n\n# ---------------------------------------------------------------------------\n# Параметры эксперимента\n# ---------------------------------------------------------------------------\n\n#: Размеры структуры для замера операций у начала (вставка и удаление).\nFRONT_SIZES = (1_000, 3_000, 10_000, 30_000, 100_000)\n\n#: Операций у начала в одном замере: одна операция слишком быстра для таймера.\nFRONT_OPS = 1_000\n\n#: n для таблицы числа вызовов наивной и мемоизированной рекурсии.\nFIB_NS = (5, 10, 15, 20, 25, 30)\n\nREPEATS = 5  # повторов на точку (берётся медиана)\n\n# ---------------------------------------------------------------------------\n# 1. Рекурсивные функции (счётчик вызовов — для сравнения наивной рекурсии\n#    и мемоизации; результаты счётчика включаются в отчёт)\n# ---------------------------------------------------------------------------\n\nCALLS = {\"fib_naive\": 0, \"fib_memo\": 0}  # счётчики рекурсивных вызовов\n\n\ndef factorial(n: int) -> int:\n    \"\"\"Факториал n >= 0 рекурсивно. Ожидаемая сложность: O(n) по времени и O(n) по глубине стека.\"\"\"\n    if n == 0:\n        return 1\n    return n * factorial(n - 1)\n\n\ndef fib_naive(n: int) -> int:\n    \"\"\"n-е число Фибоначчи наивной рекурсией; увеличивает CALLS[\"fib_naive\"].\n\n    Ожидаемая сложность: экспоненциальная.\n    \"\"\"\n    CALLS[\"fib_naive\"] += 1\n    if n <= 1:\n        return n\n\n    return fib_naive(n - 1) + fib_naive(n - 2)\n\n\ndef fib_memo(n: int, memo: dict[int, int] | None = None) -> int:\n    \"\"\"n-е число Фибоначчи с мемоизацией; увеличивает CALLS[\"fib_memo\"].\n\n    Ожидаемая сложность: O(n).\n    \"\"\"\n    CALLS[\"fib_memo\"] += 1\n\n    if memo is None:\n        memo = {}\n\n    if n in memo:\n        return memo[n]\n\n    if n <= 1:\n        return n\n\n    memo[n] = fib_memo(n - 1, memo) + fib_memo(n - 2, memo)\n\n    return memo[n]\n\ndef hanoi(n: int, src: str = \"A\", dst: str = \"C\", aux: str = \"B\",\n          moves: list[tuple[str, str]] | None = None) -> int:\n    \"\"\"Ханойские башни: перенести n дисков со стержня src на dst, вернуть число перемещений.\n\n    Если передан список moves, каждое перемещение верхнего диска дописывается\n    в него парой (откуда, куда). self_check проигрывает эти ходы и проверяет,\n    что больший диск ни разу не кладётся на меньший, все диски оказываются\n    на dst, а число перемещений равно 2**n - 1.\n    \"\"\"\n    if n == 0:\n        return 0\n\n    count = hanoi(n - 1, src, aux, dst, moves)\n\n    if moves is not None:\n        moves.append((src, dst))\n\n    count += 1\n    count += hanoi(n - 1, aux, dst, src, moves)\n    return count\n\n\n# ---------------------------------------------------------------------------\n# 2. Динамический массив с ручным управлением ёмкостью (рост x2)\n# ---------------------------------------------------------------------------\n\n\nclass DynamicArray:\n    \"\"\"Динамический массив поверх «сырого» буфера фиксированной ёмкости.\n\n    Инвариант: 0 <= self._size <= self._capacity.\n    Буфер имитируем списком фиксированной длины, заполненным None;\n    использовать list.append/insert/pop для буфера запрещено.\n    \"\"\"\n\n    INITIAL_CAPACITY = 4\n\n    def __init__(self) -> None:\n        self._capacity = self.INITIAL_CAPACITY\n        self._size = 0\n        self._buffer: list = [None] * self._capacity  # «сырая» память\n        self.copies = 0  # сколько элементов перенесено при смене буфера (метод учёта)\n\n    def __len__(self) -> int:\n        return self._size\n\n    @property\n    def capacity(self) -> int:\n        return self._capacity\n\n    def _grow(self) -> None:\n        \"\"\"Увеличить ёмкость в 2 раза и скопировать элементы в новый буфер.\"\"\"\n        new_capacity = self._capacity * 2\n        new_buffer = [None] * new_capacity\n        for i in range(self._size):\n            new_buffer[i] = self._buffer[i]\n        self.copies += self._size\n        self._buffer = new_buffer\n        self._capacity = new_capacity\n\n    def append(self, value) -> None:\n        \"\"\"Добавить элемент в конец; при size == capacity сначала вызвать _grow.\n\n        Амортизированная сложность: O(1).\n        \"\"\"\n        if self._size == self._capacity:\n            self._grow()\n        self._buffer[self._size] = value\n        self._size += 1\n\n    def pop(self):\n        \"\"\"Удалить и вернуть последний элемент; для пустого массива — IndexError.\n\n        Сжатие буфера необязательно. Если реализуете его, уменьшайте ёмкость\n        вдвое, когда size опускается до capacity // 4, и не ниже\n        INITIAL_CAPACITY (перенесённые элементы тоже учитываются в copies):\n        сжатие уже при заполнении на ½ даёт Θ(n) на операцию, если чередовать\n        append и pop на границе ёмкости.\n        \"\"\"\n        if self._size == 0:\n            raise IndexError(\"pop from empty DynamicArray\")\n        index = self._size - 1\n        value = self._buffer[index]\n        self._buffer[index] = None\n        self._size -= 1\n        return value\n\n    def get(self, index: int):\n        \"\"\"Вернуть элемент по индексу 0 <= index < size; иначе IndexError.\"\"\"\n        if index < 0 or index >= self._size:\n            raise IndexError(\"DynamicArray index out of range\")\n        return self._buffer[index]\n\n    def set(self, index: int, value) -> None:\n        \"\"\"Записать элемент по индексу 0 <= index < size; иначе IndexError.\"\"\"\n        if index < 0 or index >= self._size:\n            raise IndexError(\"DynamicArray index out of range\")\n        self._buffer[index] = value\n\n\n# ---------------------------------------------------------------------------\n# 3. Стек и дек на базе собственных структур\n# ---------------------------------------------------------------------------\n\n\nclass Stack:\n    \"\"\"Стек (LIFO) на базе DynamicArray — только через его публичный интерфейс.\"\"\"\n\n    def __init__(self) -> None:\n        self._data = DynamicArray()\n\n    def __len__(self) -> int:\n        return len(self._data)\n\n    def push(self, value) -> None:\n        \"\"\"Положить элемент на вершину. Амортизированная сложность: O(1).\"\"\"\n        self._data.append(value)\n\n    def pop(self):\n        \"\"\"Снять элемент с вершины; для пустого стека — IndexError.\"\"\"\n        return self._data.pop()\n\n    def peek(self):\n        \"\"\"Вернуть вершину без удаления; для пустого стека — IndexError.\"\"\"\n        if len(self._data) == 0:\n            raise IndexError(\"peek from empty Stack\")\n        return self._data.get(len(self._data) - 1)\n\n\nclass _Node:\n    \"\"\"Узел двусвязного списка для Deque.\"\"\"\n\n    __slots__ = (\"value\", \"prev\", \"next\")\n\n    def __init__(self, value, prev=None, next=None) -> None:  # noqa: A002\n        self.value = value\n        self.prev = prev\n        self.next = next\n\n\nclass Deque:\n    \"\"\"Дек (двусторонняя очередь) на базе двусвязного списка.\n\n    Все четыре операции концов должны стоить O(1) — без амортизации,\n    в отличие от вставки в начало динамического массива (см. отчёт).\n    \"\"\"\n\n    def __init__(self) -> None:\n        self._head: _Node | None = None\n        self._tail: _Node | None = None\n        self._size = 0\n\n    def __len__(self) -> int:\n        return self._size\n\n    def push_front(self, value) -> None:\n        \"\"\"Добавить элемент в начало. Сложность: O(1).\"\"\"\n        node = _Node(value, prev=None, next=self._head)\n        if self._head is None:\n            self._tail = node\n        else:\n            self._head.prev = node\n        self._head = node\n        self._size += 1\n\n    def push_back(self, value) -> None:\n        \"\"\"Добавить элемент в конец. Сложность: O(1).\"\"\"\n        node = _Node(value, prev=self._tail, next=None)\n        if self._tail is None:\n            self._head = node\n        else:\n            self._tail.next = node\n        self._tail = node\n        self._size += 1\n\n    def pop_front(self):\n        \"\"\"Извлечь элемент из начала; для пустого дека — IndexError.\"\"\"\n        if self._head is None:\n            raise IndexError(\"pop_front from empty Deque\")\n        node = self._head\n        self._head = node.next\n        if self._head is None:\n            self._tail = None\n        else:\n            self._head.prev = None\n        self._size -= 1\n        node.next = None\n        return node.value\n\n    def pop_back(self):\n        \"\"\"Извлечь элемент из конца; для пустого дека — IndexError.\"\"\"\n        if self._tail is None:\n            raise IndexError(\"pop_back from empty Deque\")\n        node = self._tail\n        self._tail = node.prev\n        if self._tail is None:\n            self._head = None\n        else:\n            self._tail.next = None\n        self._size -= 1\n        node.prev = None\n        return node.value\n\n\n# ---------------------------------------------------------------------------\n# 4. Данные варианта: поиск каталога и загрузка\n# ---------------------------------------------------------------------------\n\nOp = tuple[str, int | None]  # операция и её аргумент (None, если аргумента нет)\n\n\ndef find_data_dir(explicit: Path | None) -> Path:\n    \"\"\"Каталог с данными варианта: --data, либо data/generated рядом с работой.\"\"\"\n    if explicit is not None:\n        if not explicit.is_dir():\n            raise SystemExit(f\"Каталог не найден: {explicit}\")\n        return explicit\n    candidates = []\n    for base in (Path.cwd(), Path(__file__).resolve().parent):\n        for parent in (base, *base.parents):\n            candidates.append(parent / \"data\" / \"generated\")\n    for path in candidates:\n        if path.is_dir():\n            return path\n    raise SystemExit(\n        \"Не найден каталог data/generated с данными варианта.\\n\"\n        \"Сгенерируйте данные из корня репозитория курса:\\n\"\n        \"    python scripts/generate_data.py --variant N --only ops\\n\"\n        \"или укажите каталог явно: --data <путь>\")\n\n\ndef check_variant(data_dir: Path, variant: int) -> None:\n    \"\"\"Сверить номер варианта с паспортом данных (manifest.json).\"\"\"\n    manifest_path = data_dir / \"manifest.json\"\n    if not manifest_path.is_file():\n        print(f\"ВНИМАНИЕ: в {data_dir} нет manifest.json — \"\n              f\"не могу проверить, что данные относятся к варианту {variant}.\")\n        return\n    manifest = json.loads(manifest_path.read_text(encoding=\"utf-8\"))\n    actual = manifest.get(\"variant\")\n    if actual != variant:\n        raise SystemExit(\n            f\"Данные в {data_dir} сгенерированы для варианта {actual}, \"\n            f\"а работа запущена с --variant {variant}.\\n\"\n            f\"Перегенерируйте данные: \"\n            f\"python scripts/generate_data.py --variant {variant} --only ops\")\n    print(f\"Данные варианта {variant} (seed={manifest.get('seed')}) из {data_dir}\")\n\n\ndef read_data_lines(data_dir: Path, name: str) -> list[str]:\n    \"\"\"Строки файла данных варианта; при его отсутствии — подсказка, как создать.\"\"\"\n    path = data_dir / name\n    if not path.is_file():\n        raise SystemExit(\n            f\"Не найден файл данных: {path}\\n\"\n            f\"Сгенерируйте его: python scripts/generate_data.py \"\n            f\"--variant <ваш вариант> --only ops\")\n    return path.read_text(encoding=\"utf-8\").splitlines()\n\n\ndef load_append_sizes(data_dir: Path) -> list[int]:\n    \"\"\"Размеры серий append из ops_append_sizes.txt.\"\"\"\n    return [int(line) for line in read_data_lines(data_dir, \"ops_append_sizes.txt\")]\n\n\ndef load_ops(data_dir: Path, kind: str) -> list[Op]:\n    \"\"\"Операции из ops_<kind>.txt (kind — stack или deque): «push 17», «pop», ...\"\"\"\n    ops: list[Op] = []\n    for line in read_data_lines(data_dir, f\"ops_{kind}.txt\"):\n        name, *arg = line.split()\n        ops.append((name, int(arg[0]) if arg else None))\n    return ops\n\n\n# ---------------------------------------------------------------------------\n# 5. Репрезентативные тесты и инварианты (шаги 1–3 методики верификации)\n# ---------------------------------------------------------------------------\n\n\nclass SelfCheckError(Exception):\n    \"\"\"Нарушен контракт или инвариант реализации.\"\"\"\n\n\ndef expect(condition: bool, message: str) -> None:\n    \"\"\"Явная проверка вместо assert: assert-ы исчезают при запуске python -O.\"\"\"\n    if not condition:\n        raise SelfCheckError(message)\n\n\ndef expect_index_error(call, what: str) -> None:\n    \"\"\"call() должен бросить IndexError.\"\"\"\n    try:\n        call()\n    except IndexError:\n        return\n    raise SelfCheckError(f\"{what}: ожидался IndexError\")\n\n\n# Операции над структурой — словарь «имя операции из данных -> метод»;\n# ключ \"len\" нужен для сверки размера. Эталоны — list и collections.deque.\n\ndef stack_methods(st: Stack) -> dict:\n    return {\"push\": st.push, \"pop\": st.pop, \"peek\": st.peek, \"len\": st.__len__}\n\n\ndef list_stack_methods(a: list) -> dict:\n    return {\"push\": a.append, \"pop\": a.pop, \"peek\": lambda: a[-1], \"len\": a.__len__}\n\n\ndef deque_methods(dq: Deque) -> dict:\n    return {\"push_front\": dq.push_front, \"push_back\": dq.push_back,\n            \"pop_front\": dq.pop_front, \"pop_back\": dq.pop_back, \"len\": dq.__len__}\n\n\ndef std_deque_methods(d: collections.deque) -> dict:\n    return {\"push_front\": d.appendleft, \"push_back\": d.append,\n            \"pop_front\": d.popleft, \"pop_back\": d.pop, \"len\": d.__len__}\n\n\ndef apply_op(methods: dict, op: str, arg: int | None):\n    \"\"\"Выполнить операцию; IndexError превращается в результат \"IndexError\".\"\"\"\n    try:\n        return methods[op]() if arg is None else methods[op](arg)\n    except IndexError:\n        return \"IndexError\"\n\n\ndef compare_with_reference(ops: list[Op], own: dict, ref: dict, label: str) -> None:\n    \"\"\"Выполнить ops над своей структурой и эталоном, сверяя результат и размер.\"\"\"\n    for i, (op, arg) in enumerate(ops, start=1):\n        call = op if arg is None else f\"{op} {arg}\"\n        got, expected = apply_op(own, op, arg), apply_op(ref, op, arg)\n        expect(got == expected,\n               f\"{label}, операция №{i} ({call}): получено {got!r}, эталон {expected!r}\")\n        expect(own[\"len\"]() == ref[\"len\"](),\n               f\"{label}, операция №{i} ({call}): len = {own['len']()}, эталон {ref['len']()}\")\n\n\ndef random_ops(rng: random.Random, pushes: tuple[str, ...], others: tuple[str, ...],\n               count: int, max_size: int) -> list[Op]:\n    \"\"\"Случайная серия операций над маленькой структурой — с частыми опустошениями.\"\"\"\n    ops: list[Op] = []\n    size = 0\n    for _ in range(count):\n        op = rng.choice(pushes + others)\n        if op in pushes and size >= max_size:\n            op = rng.choice(others)\n        if op in pushes:\n            ops.append((op, rng.randrange(100)))\n            size += 1\n        else:\n            ops.append((op, None))\n            size = max(0, size - op.startswith(\"pop\"))\n    return ops\n\n\ndef expected_capacity(size: int) -> int:\n    \"\"\"Ёмкость после size подряд идущих append в пустой массив (рост x2).\"\"\"\n    cap = DynamicArray.INITIAL_CAPACITY\n    while cap < size:\n        cap *= 2\n    return cap\n\n\ndef expected_copies(size: int) -> int:\n    \"\"\"Число копирований после size подряд идущих append в пустой массив.\"\"\"\n    copies, cap = 0, DynamicArray.INITIAL_CAPACITY\n    while cap < size:\n        copies += cap\n        cap *= 2\n    return copies\n\n\ndef check_recursion() -> None:\n    \"\"\"Факториал, числа Фибоначчи со счётчиками вызовов, ходы Ханойских башен.\"\"\"\n    for n in range(21):\n        got = factorial(n)\n        expect(got == math.factorial(n), f\"factorial({n}) = {got}, ожидалось {math.factorial(n)}\")\n\n    fib = [0, 1]\n    while len(fib) <= 90:\n        fib.append(fib[-1] + fib[-2])\n    for n in range(21):\n        got = fib_naive(n)\n        expect(got == fib[n], f\"fib_naive({n}) = {got}, ожидалось {fib[n]}\")\n    CALLS[\"fib_naive\"] = 0\n    fib_naive(20)\n    expect(CALLS[\"fib_naive\"] >= fib[20],\n           f\"fib_naive(20): число вызовов {CALLS['fib_naive']} — это не наивная рекурсия\")\n    for n in (0, 1, 2, 10, 30, 90):\n        CALLS[\"fib_memo\"] = 0\n        got = fib_memo(n)\n        expect(got == fib[n], f\"fib_memo({n}) = {got}, ожидалось {fib[n]}\")\n        expect(CALLS[\"fib_memo\"] <= 2 * n + 1,\n               f\"fib_memo({n}): число вызовов {CALLS['fib_memo']}, а с мемоизацией оно \"\n               f\"не больше 2n + 1 = {2 * n + 1} — memo не передаётся в рекурсию?\")\n\n    for n, (src, dst, aux) in ((0, \"ACB\"), (1, \"ACB\"), (2, \"ACB\"), (3, \"XZY\"),\n                               (6, \"ACB\"), (7, \"PQR\")):\n        where = f\"hanoi({n}, {src!r}, {dst!r}, {aux!r})\"\n        moves: list[tuple[str, str]] = []\n        count = hanoi(n, src, dst, aux, moves)\n        expect(count == 2 ** n - 1, f\"{where} вернул {count}, ожидалось {2 ** n - 1}\")\n        expect(len(moves) == count, f\"{where}: записано ходов {len(moves)}, возвращено {count}\")\n        towers = {src: list(range(n, 0, -1)), dst: [], aux: []}\n        for k, move in enumerate(moves, start=1):\n            expect(len(move) == 2 and move[0] in towers and move[1] in towers\n                   and move[0] != move[1],\n                   f\"{where}, ход {k}: {move!r} — не пара разных стержней из {src}, {dst}, {aux}\")\n            frm, to = move\n            expect(bool(towers[frm]), f\"{where}, ход {k}: стержень {frm} пуст\")\n            disk = towers[frm].pop()\n            top = towers[to][-1] if towers[to] else None\n            expect(top is None or top > disk,\n                   f\"{where}, ход {k}: диск {disk} кладётся на меньший диск {top}\")\n            towers[to].append(disk)\n        expect(towers[dst] == list(range(n, 0, -1)),\n               f\"{where}: после всех ходов на стержне {dst} лежит {towers[dst]}\")\n        expect(hanoi(n, src, dst, aux) == count, f\"{where} без moves вернул другое число\")\n\n\ndef check_dynamic_array() -> None:\n    \"\"\"Границы индексов, рост x2 (ёмкость и копирования), pop и допустимое сжатие.\"\"\"\n    initial = DynamicArray.INITIAL_CAPACITY\n    arr = DynamicArray()\n    expect(len(arr) == 0 and arr.capacity == initial,\n           f\"пустой массив: len = {len(arr)}, capacity = {arr.capacity}\")\n    expect_index_error(lambda: arr.get(0), \"get(0) пустого массива\")\n    expect_index_error(lambda: arr.set(0, 1), \"set(0, 1) пустого массива\")\n    expect_index_error(arr.pop, \"pop() пустого массива\")\n\n    ref: list[int] = []\n    for i in range(100):  # проходим границы ёмкости 4, 8, 16, 32, 64\n        arr.append(i * i)\n        ref.append(i * i)\n        size = len(ref)\n        expect(len(arr) == size, f\"после {size} append: len = {len(arr)}\")\n        expect(arr.capacity == expected_capacity(size),\n               f\"после {size} append: capacity = {arr.capacity}, ожидалось \"\n               f\"{expected_capacity(size)} (расширение x2 и только при size == capacity)\")\n        expect(arr.copies == expected_copies(size),\n               f\"после {size} append: copies = {arr.copies}, ожидалось {expected_copies(size)}\")\n    for i, value in enumerate(ref):\n        got = arr.get(i)\n        expect(got == value, f\"get({i}) = {got!r}, ожидалось {value!r}\")\n    arr.set(0, -1)\n    arr.set(99, -99)\n    ref[0], ref[99] = -1, -99\n    expect(arr.get(0) == -1 and arr.get(99) == -99, \"set(0, ...) или set(99, ...) не изменил элемент\")\n    for bad in (100, arr.capacity - 1, arr.capacity, -1, -100):\n        expect_index_error(lambda bad=bad: arr.get(bad), f\"get({bad}) при size = 100\")\n        expect_index_error(lambda bad=bad: arr.set(bad, 0), f\"set({bad}, 0) при size = 100\")\n\n    # pop до пустого, повторный рост и снова pop; сжатие, если есть, — только на ¼\n    for refill in (70, 0):\n        while ref:\n            cap_before = arr.capacity\n            got, expected = arr.pop(), ref.pop()\n            size = len(ref)\n            expect(got == expected, f\"pop() при size = {size + 1}: {got!r}, ожидалось {expected!r}\")\n            expect(len(arr) == size, f\"после pop(): len = {len(arr)}, ожидалось {size}\")\n            expect(arr.capacity == cap_before\n                   or (arr.capacity == cap_before // 2 and size <= cap_before // 4\n                       and arr.capacity >= initial),\n                   f\"pop() при size = {size + 1}: capacity {cap_before} -> {arr.capacity}; \"\n                   f\"сжимать можно только вдвое, при size <= capacity // 4 и не ниже {initial}\")\n        expect_index_error(arr.pop, \"pop() опустошённого массива\")\n        for i in range(refill):\n            arr.append(i)\n            ref.append(i)\n            expect(len(arr) == len(ref) <= arr.capacity,\n                   f\"повторный рост: len = {len(arr)}, capacity = {arr.capacity}\")\n        for i, value in enumerate(ref):\n            got = arr.get(i)\n            expect(got == value, f\"после повторного роста get({i}) = {got!r}, ожидалось {value!r}\")\n\n\ndef check_stack() -> None:\n    \"\"\"LIFO через границы ёмкости, pop/peek пустого стека, сверка с list.\"\"\"\n    st = Stack()\n    expect(len(st) == 0, f\"пустой стек: len = {len(st)}\")\n    expect_index_error(st.pop, \"pop() пустого стека\")\n    expect_index_error(st.peek, \"peek() пустого стека\")\n\n    for start in (0, 100):  # второй проход — после опустошения\n        values = list(range(start, start + 20))  # 20 элементов: границы 4, 8 и 16\n        for k, x in enumerate(values, start=1):\n            st.push(x)\n            top = st.peek()\n            expect(top == x and len(st) == k, f\"после push({x}): peek() = {top!r}, len = {len(st)}\")\n        top = st.peek()\n        expect(top == values[-1] and len(st) == len(values), \"повторный peek() изменил стек\")\n        for k, expected in enumerate(reversed(values), start=1):\n            got = st.pop()\n            expect(got == expected, f\"pop() №{k}: {got!r}, ожидалось {expected!r} (LIFO)\")\n            expect(len(st) == len(values) - k, f\"после pop() №{k}: len = {len(st)}\")\n        expect_index_error(st.pop, \"pop() опустошённого стека\")\n        expect_index_error(st.peek, \"peek() опустошённого стека\")\n\n    own, ref = Stack(), []\n    ops = random_ops(random.Random(1), (\"push\",), (\"pop\", \"peek\"), count=3_000, max_size=40)\n    compare_with_reference(ops, stack_methods(own), list_stack_methods(ref),\n                           \"Stack против list, случайная серия\")\n\n\ndef check_deque() -> None:\n    \"\"\"Операции с обоих концов, опустошение и повторное наполнение, сверка с deque.\"\"\"\n    dq = Deque()\n    expect(len(dq) == 0, f\"пустой дек: len = {len(dq)}\")\n    expect_index_error(dq.pop_front, \"pop_front() пустого дека\")\n    expect_index_error(dq.pop_back, \"pop_back() пустого дека\")\n\n    # Все сочетания концов для одного элемента с повторным наполнением:\n    # забытые head/tail при опустошении проявляются только так.\n    pushes, pops = (\"push_front\", \"push_back\"), (\"pop_front\", \"pop_back\")\n    for push1 in pushes:\n        for pop1 in pops:\n            for push2 in pushes:\n                for pop2 in pops:\n                    dq = Deque()\n                    story = f\"{push1}(1), {pop1}(), {push2}(2), {pop2}()\"\n                    getattr(dq, push1)(1)\n                    first = getattr(dq, pop1)()\n                    getattr(dq, push2)(2)\n                    second = getattr(dq, pop2)()\n                    expect((first, second, len(dq)) == (1, 2, 0),\n                           f\"{story}: извлечено {first!r} и {second!r}, len = {len(dq)}\")\n                    expect_index_error(dq.pop_front, f\"{story}, затем pop_front()\")\n                    expect_index_error(dq.pop_back, f\"{story}, затем pop_back()\")\n\n    own, ref = Deque(), collections.deque()\n    ops = random_ops(random.Random(2), pushes, pops, count=5_000, max_size=12)\n    compare_with_reference(ops, deque_methods(own), std_deque_methods(ref),\n                           \"Deque против collections.deque, случайная серия\")\n\n\ndef check_variant_ops(stack_ops: list[Op], deque_ops: list[Op]) -> None:\n    \"\"\"Операции варианта: свой стек против list, свой дек против collections.deque.\"\"\"\n    compare_with_reference(stack_ops, stack_methods(Stack()), list_stack_methods([]),\n                           \"ops_stack.txt\")\n    compare_with_reference(deque_ops, deque_methods(Deque()),\n                           std_deque_methods(collections.deque()), \"ops_deque.txt\")\n\n\ndef self_check(stack_ops: list[Op], deque_ops: list[Op]) -> None:\n    \"\"\"Все проверки по разделам; при любой ошибке замеры не выполняются.\"\"\"\n    checks = (\n        (\"рекурсия\", check_recursion),\n        (\"DynamicArray\", check_dynamic_array),\n        (\"Stack\", check_stack),\n        (\"Deque\", check_deque),\n        (\"операции варианта\", lambda: check_variant_ops(stack_ops, deque_ops)),\n    )\n    failed = 0\n    print(\"self_check:\")\n    for name, check in checks:\n        try:\n            check()\n        except NotImplementedError as err:\n            where = traceback.extract_tb(err.__traceback__)[-1].name\n            print(f\"  {name}: не реализовано — {where} (TODO)\")\n            failed += 1\n        except SelfCheckError as err:\n            print(f\"  {name}: ОШИБКА — {err}\")\n            failed += 1\n        except Exception:  # noqa: BLE001 — падение реализации тоже результат проверки\n            print(f\"  {name}: ИСКЛЮЧЕНИЕ\")\n            traceback.print_exc(file=sys.stdout)\n            failed += 1\n        else:\n            print(f\"  {name}: OK\")\n    # Основные инварианты дополнительно проверяются в check_dynamic_array/check_stack/check_deque.\n    if failed:\n        raise SystemExit(f\"self_check: не пройдено разделов — {failed}; \"\n                         f\"замеры выполняются только после всех проверок.\")\n    print(\"self_check: OK\")\n\n\n# ---------------------------------------------------------------------------\n# 6. Замеры (методика — docs/reproducibility.md)\n# ---------------------------------------------------------------------------\n\n\ndef bench(call) -> float:\n    \"\"\"Медиана времени выполнения call() по REPEATS запускам, с прогревом.\"\"\"\n    call()  # прогрев — не учитывается\n    times = []\n    for _ in range(REPEATS):\n        t0 = time.perf_counter()\n        call()\n        times.append(time.perf_counter() - t0)\n    return statistics.median(times)\n\n\ndef log_log_slope(points: list[tuple[int, float]]) -> float:\n    \"\"\"Наклон прямой в осях (log n, log t) — оценка показателя степени.\"\"\"\n    xs = [math.log10(n) for n, _ in points]\n    ys = [math.log10(t) for _, t in points]\n    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)\n    return (sum((x - mx) * (y - my) for x, y in zip(xs, ys))\n            / sum((x - mx) ** 2 for x in xs))\n\n\ndef appends(add, n: int) -> None:\n    \"\"\"n последовательных добавлений в конец.\"\"\"\n    for i in range(n):\n        add(i)\n\n\ndef steady_ops(add, remove, k: int = FRONT_OPS) -> None:\n    \"\"\"k пар «добавить + удалить»: размер структуры не меняется.\"\"\"\n    for i in range(k):\n        add(i)\n        remove()\n\n\ndef replay(ops: list[Op], methods: dict) -> None:\n    \"\"\"Выполнить операции варианта без сверки — для замера.\"\"\"\n    for op, arg in ops:\n        try:\n            if arg is None:\n                methods[op]()\n            else:\n                methods[op](arg)\n        except IndexError:\n            pass\n\n\ndef filled_structure(kind: str, n: int):\n    \"\"\"list, collections.deque или свой Deque из n элементов.\"\"\"\n    if kind == \"list\":\n        return list(range(n))\n    if kind == \"deque\":\n        return collections.deque(range(n))\n    dq = Deque()\n    appends(dq.push_back, n)\n    return dq\n\n\n#: Операции у начала: подпись, тип структуры и пара методов (добавить, удалить).\n#: Второй метод работает на другом конце и держит размер равным n.\nFRONT_CASES = {\n    \"insert\": (\n        (\"list.insert(0, x) + pop()\", \"list\", lambda a: (functools.partial(a.insert, 0), a.pop)),\n        (\"deque.appendleft + pop\", \"deque\", lambda d: (d.appendleft, d.pop)),\n        (\"Deque.push_front + pop_back\", \"Deque\", lambda d: (d.push_front, d.pop_back)),\n    ),\n    \"remove\": (\n        (\"list.append + pop(0)\", \"list\", lambda a: (a.append, functools.partial(a.pop, 0))),\n        (\"deque.append + popleft\", \"deque\", lambda d: (d.append, d.popleft)),\n        (\"Deque.push_back + pop_front\", \"Deque\", lambda d: (d.push_back, d.pop_front)),\n    ),\n}\nFRONT_TITLES = {\"insert\": \"Вставка в начало\", \"remove\": \"Удаление из начала\"}\n\n\ndef run_benchmarks(append_sizes: list[int], stack_ops: list[Op],\n                   deque_ops: list[Op]) -> dict:\n    \"\"\"Замеры на данных варианта. Возвращает результаты для графиков.\"\"\"\n    results: dict = {}\n\n    print(\"\\nЧисло вызовов: наивная рекурсия против мемоизации\")\n    for n in FIB_NS:\n        CALLS[\"fib_naive\"] = CALLS[\"fib_memo\"] = 0\n        value = fib_naive(n)\n        fib_memo(n)\n        print(f\"  n={n:>2}  F(n)={value:>6}  fib_naive: {CALLS['fib_naive']:>7} вызовов\"\n              f\"  fib_memo: {CALLS['fib_memo']:>2} вызовов\")\n    # В отчёте: для naive C(n)=C(n-1)+C(n-2)+1; для memo число вызовов O(n).\n\n    print(\"\\nСерии append на размерах варианта:\")\n    results[\"append\"] = []\n    for n in append_sizes:\n        t_own = bench(lambda: appends(DynamicArray().append, n)) / n\n        t_list = bench(lambda: appends([].append, n)) / n\n        arr = DynamicArray()\n        appends(arr.append, n)\n        cost = (n + arr.copies) / n  # записи и копирования на одну операцию\n        results[\"append\"].append((n, t_own, t_list, cost))\n        print(f\"  n={n:>7}  t/n: DynamicArray {t_own:.2e} c, list {t_list:.2e} c\"\n              f\"  копирований {arr.copies:>7}  (n + копирования)/n = {cost:.3f}\")\n    # В отчёте: суммарные копирования < n, поэтому (n + copies)/n < 2 (и тем более < 3);\n    # около границы 2**k копирования резко меняют отношение из-за очередного расширения.\n\n    for key, title in FRONT_TITLES.items():\n        print(f\"\\n{title}: время одной операции при размере n = \"\n              f\"{', '.join(map(str, FRONT_SIZES))}\")\n        results[key] = {}\n        for label, kind, methods in FRONT_CASES[key]:\n            points = []\n            for n in FRONT_SIZES:\n                add, remove = methods(filled_structure(kind, n))\n                points.append((n, bench(lambda: steady_ops(add, remove)) / FRONT_OPS))\n            results[key][label] = points\n            row = \"  \".join(f\"{t:.2e}\" for _, t in points)\n            print(f\"  {label:28s} {row}   наклон {log_log_slope(points):.2f}\")\n\n    print(\"\\nОперации варианта целиком: время на операцию\")\n    cases = (\n        (\"ops_stack.txt\", stack_ops, \"Stack\", lambda: stack_methods(Stack()),\n         \"list\", lambda: list_stack_methods([])),\n        (\"ops_deque.txt\", deque_ops, \"Deque\", lambda: deque_methods(Deque()),\n         \"collections.deque\", lambda: std_deque_methods(collections.deque())),\n    )\n    for name, ops, own_label, make_own, ref_label, make_ref in cases:\n        t_own = bench(lambda: replay(ops, make_own())) / len(ops)\n        t_ref = bench(lambda: replay(ops, make_ref())) / len(ops)\n        print(f\"  {name}: {own_label} {t_own:.2e} c, {ref_label} {t_ref:.2e} c\"\n              f\" — в {t_own / t_ref:.1f} раза медленнее\")\n    # В отчёте: постоянный множитель объясняется накладными расходами Python-классов,\n    # пользовательских методов и узлов; асимптотика при этом остаётся той же.\n    return results\n\n\n# ---------------------------------------------------------------------------\n# 7. Графики\n# ---------------------------------------------------------------------------\n\n\ndef plot_results(results: dict, out_dir: Path) -> None:\n    \"\"\"Два графика: серии append варианта и операции у начала (log-log).\"\"\"\n    try:\n        import matplotlib\n        matplotlib.use(\"Agg\")  # сохранение в файл без графической оболочки\n        import matplotlib.pyplot as plt\n    except ImportError:\n        print(\"\\nmatplotlib не установлен — графики пропущены \"\n              \"(pip install -r requirements.txt)\")\n        return\n\n    rows = results[\"append\"]\n    ns = [row[0] for row in rows]\n    fig, (ax_t, ax_c) = plt.subplots(1, 2, figsize=(12, 4.5))\n    ax_t.plot(ns, [row[1] for row in rows], marker=\"o\", label=\"DynamicArray.append\")\n    ax_t.plot(ns, [row[2] for row in rows], marker=\"s\", label=\"list.append\")\n    ax_t.set_xscale(\"log\")\n    ax_t.set_xlabel(\"число операций n\")\n    ax_t.set_ylabel(\"время на операцию t/n, с\")\n    ax_t.set_title(\"Средняя стоимость append\")\n    ax_t.grid(True, which=\"both\", linewidth=0.3)\n    ax_t.legend()\n    ax_c.plot(ns, [row[3] for row in rows], marker=\"o\", label=\"(n + копирования)/n\")\n    ax_c.axhline(3, color=\"grey\", linestyle=\"--\", label=\"оценка методом учёта\")\n    ax_c.set_xscale(\"log\")\n    ax_c.set_ylim(0, 3.5)\n    ax_c.set_xlabel(\"число операций n\")\n    ax_c.set_ylabel(\"записей и копирований на операцию\")\n    ax_c.set_title(\"DynamicArray: стоимость в элементарных действиях\")\n    ax_c.grid(True, which=\"both\", linewidth=0.3)\n    ax_c.legend(loc=\"lower right\")\n    fig.tight_layout()\n    append_path = out_dir / \"lab02_append.png\"\n    fig.savefig(append_path, dpi=150)\n\n    fig2, axes = plt.subplots(1, 2, figsize=(12, 4.5), sharey=True)\n    for ax, (key, title) in zip(axes, FRONT_TITLES.items()):\n        for label, points in results[key].items():\n            ax.plot([n for n, _ in points], [t for _, t in points], marker=\"o\",\n                    label=f\"{label} (наклон ≈ {log_log_slope(points):.2f})\")\n        ax.set_xscale(\"log\")\n        ax.set_yscale(\"log\")\n        ax.set_xlabel(\"размер структуры n\")\n        ax.set_title(title)\n        ax.grid(True, which=\"both\", linewidth=0.3)\n        ax.legend(fontsize=8)\n    axes[0].set_ylabel(\"время одной операции, с\")\n    fig2.tight_layout()\n    front_path = out_dir / \"lab02_front.png\"\n    fig2.savefig(front_path, dpi=150)\n\n    print(f\"\\nГрафики сохранены:\\n  {append_path}\\n  {front_path}\")\n    # В отчёте: list при начале сдвигает O(n) элементов; deque и двусвязный список\n    # меняют несколько ссылок/указателей, поэтому операции занимают O(1).\n\n\n# ---------------------------------------------------------------------------\n\n\ndef main() -> None:\n    ap = argparse.ArgumentParser(description=__doc__,\n                                 formatter_class=argparse.RawDescriptionHelpFormatter)\n    ap.add_argument(\"--variant\", type=int, required=True, help=\"номер варианта\")\n    ap.add_argument(\"--data\", type=Path, default=None,\n                    help=\"каталог с данными варианта (по умолчанию ищется data/generated)\")\n    ap.add_argument(\"--out\", type=Path, default=Path.cwd(),\n                    help=\"каталог для графиков (по умолчанию текущий)\")\n    args = ap.parse_args()\n\n    data_dir = find_data_dir(args.data)\n    check_variant(data_dir, args.variant)\n    append_sizes = load_append_sizes(data_dir)\n    stack_ops = load_ops(data_dir, \"stack\")\n    deque_ops = load_ops(data_dir, \"deque\")\n\n    self_check(stack_ops, deque_ops)\n    results = run_benchmarks(append_sizes, stack_ops, deque_ops)\n    plot_results(results, args.out)\n\n\nif __name__ == \"__main__\":\n    main()\n"
       }
     ],
     "report": "https://github.com/Flameek/second_year/blob/main/reports/lab_02.pdf",
@@ -1129,6 +1152,850 @@ function wireDefense(key) {
   });
   refresh();
 }
+
+Object.assign(defenseCases, {
+  'siaod/1': [{
+    title: 'От формулы к счётчику',
+    prompt: 'Для [2,0,2,2] начерти все пары индексов. Почему j начинается с i+1, а не с 0? Затем оцени рост числа сравнений при переходе от 100 к 200 элементам.',
+    hint: 'У индекса i ровно n−i−1 партнёров справа.',
+    answer: 'Пары (0,1), (0,2), (0,3), (1,2), (1,3), (2,3). Старт с 0 добавил бы пары с собой и обратные пары. При 100 элементах 4950 сравнений, при 200 — 19900, рост примерно в 4 раза.',
+    checks: ['Назвал все сравниваемые индексы', 'Объяснил ограничение j>i', 'Связал формулу с O(n²)']
+  }],
+  'siaod/2': [{
+    title: 'Что хранится между вызовами',
+    prompt: 'Проследи fib_memo(4). Какие значения повторно запрашиваются и какие из них можно вернуть из словаря? Затем объясни, почему явный стек и рекурсивный стек связаны, но служат разным целям.',
+    hint: 'Посмотри, сохраняет ли реализация базовые случаи. Различай запрос к функции и повторный вычислительный спуск.',
+    answer: 'Сначала считаются меньшие подзадачи в цепочке до 1 и 0. Когда второй аргумент верхней суммы снова запрашивает F(2), результат 1 уже сохранён и рекурсивный спуск не нужен. Рекурсивный стек хранит кадры управления, явный Stack хранит переданные значения и предоставляет push/pop.',
+    checks: ['Нашёл повторную подзадачу', 'Отличил обращение от нового вычисления', 'Объяснил, что хранит каждый стек']
+  }],
+  'siaod/3': [{
+    title: 'Поймай потерю стабильности',
+    prompt: 'Возьми [2a,2b,1c]. Сравни первый проход выбора и полный результат пузырька. Какой обмен меняет порядок двоек? Как тест проверит стабильность?',
+    hint: 'Выбор перемещает минимум на позицию 0 дальним обменом.',
+    answer: 'Выбор обменивает 2a и 1c, получая [1c,2b,2a]. Пузырёк соседними обменами даёт [1c,2a,2b]. Тест для каждого ключа сравнит последовательность меток до и после.',
+    checks: ['Назвал конкретный обмен', 'Сохранил метки при ручном расчёте', 'Предложил тест кроме проверки порядка']
+  }],
+  'siaod/4': [{
+    title: 'Почему LSD зависит от стабильности',
+    prompt: 'Прогони LSD для [21, 12, 11]. Что получается после единиц и после десятков? Что может сломаться, если второй проход произвольно меняет порядок двух чисел с десятком 1?',
+    hint: 'При равных десятках порядок единиц должен пережить второй проход.',
+    answer: 'После единиц [21,11,12]: оба ключа с единицей сохраняют входной порядок. После десятков [11,12,21]. Если второй проход переставит 11 и 12, итог может стать [12,11,21].',
+    checks: ['Вычислил оба прохода', 'Объяснил сохранение младшего разряда', 'Показал ошибочный итог нестабильного шага']
+  }],
+  'siaod/5': [{
+    title: 'Удаление преемника с ребёнком',
+    prompt: 'Добавь [5,2,9,7,8,10]. Удали 5. Как меняется корень и куда попадает узел 8? Почему нельзя просто удалить всю ветку прежнего преемника?',
+    hint: 'Минимум правого поддерева может иметь правого ребёнка.',
+    answer: 'Преемник равен 7, его ключ заменяет 5. У старого узла 7 есть правый ребёнок 8, он становится левым ребёнком 9. Удаление всей ветки потеряло бы ключ 8. In-order: [2,7,8,9,10].',
+    checks: ['Нашёл правильного преемника', 'Восстановил указатель на 8', 'Подтвердил итог через in-order']
+  }],
+  'siaod/6': [{
+    title: 'Дубликаты и проверка эталоном',
+    prompt: 'Для [1,3,3,3,8] найди позицию 3 линейным и бинарным поиском. Почему тест на равенство единственному ожидаемому индексу подходит только одному из методов? Как проверить второй?',
+    hint: 'В бинарном поиске первый mid равен 2. Линейный начинает с нуля.',
+    answer: 'Линейный вернёт 1, бинарный вернёт 2. Контракт линейного обещает первое вхождение. Для бинарного проверю границы индекса и равенство a[i] ключу. Для промаха проверю −1 и отсутствие ключа по эталону.',
+    checks: ['Посчитал оба индекса', 'Объяснил разницу контрактов', 'Проверил отдельно попадание и промах']
+  }]
+});
+</script>
+<script>
+function integers(text, max = 14) {
+  const values = text.trim() ? text.trim().split(/[\s,]+/).map(Number) : [];
+  if (values.length > max || values.some(n => !Number.isSafeInteger(n) || Math.abs(n) > 10000)) {
+    throw new Error('Введи до ' + max + ' целых чисел от −10000 до 10000.');
+  }
+  return values;
+}
+
+function twoParts(text) {
+  const parts = text.split(';').map(value => value.trim());
+  if (parts.length !== 2) throw new Error('Раздели вход и аргумент точкой с запятой.');
+  return parts;
+}
+
+function scalar(text) {
+  const values = integers(text, 1);
+  if (!values.length) throw new Error('Укажи одно целое число.');
+  return values[0];
+}
+
+function sortedInput(values) {
+  if (values.some((value, i) => i > 0 && value < values[i - 1])) {
+    throw new Error('Введи массив по неубыванию.');
+  }
+  return values;
+}
+
+const traceBuilders = {
+  collections(text, mode, frame) {
+    const rows = text.trim() ? text.trim().split(/\s+/).map(item => item.split(':')) : [];
+    if (rows.length > 12 || rows.some(([id, status, source, n], i) =>
+      rows[i].length !== 4 || !id || !source || !['READY', 'NEW', 'REJECT'].includes(status)
+        || !/^\d+$/.test(n) || Number(n) <= 0 || Number(n) > 2147483647)) {
+      throw new Error('Укажи до 12 записей. Статус READY, NEW или REJECT, число признаков — положительный int.');
+    }
+    const counts = new Map(), sources = new Set();
+    for (const [id, status, source] of rows) {
+      counts.set(status, (counts.get(status) || 0) + 1);
+      sources.add(source);
+      frame('Обработали ' + id, [...counts].map(([key, n]) => key + ' → ' + n),
+        'Уникальные источники · ' + [...sources].join(', '));
+    }
+    const sorted = rows.slice().sort((a, b) => Number(a[3]) - Number(b[3]) || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+    frame('Сортировка копии по признакам и ID', sorted.map(row => row[0]), 'Порядок исходных ID · ' + rows.map(row => row[0]).join(', '));
+  },
+  pipeline(text, mode, frame) {
+    const values = integers(text);
+    const kept = values.filter(n => mode === 1 || (mode === 0 ? n >= 100 : n < 100));
+    frame('List<Integer>', values, 'Входные элементы перечислены в порядке списка.');
+    frame('filter · решение по каждому числу', values.map(n => n + (mode === 1 || (mode === 0 ? n >= 100 : n < 100) ? ' ✓' : ' ×')), 'Условие проверяется для каждого значения.');
+    frame('Оставшиеся элементы', kept, 'Терминальная операция агрегирует только эти числа.');
+    const sum = kept.reduce((total, n) => total + n, 0);
+    frame('average()', kept.length ? [sum + ' / ' + kept.length + ' = ' + sum / kept.length] : ['OptionalDouble.empty'], 'Этот конвейер тренирует изменение фильтра и граничный случай пустого потока.');
+  },
+  batch(text, mode, frame) {
+    const values = integers(text, 10);
+    if (values.some(n => n < 1 || n > 20)) throw new Error('Длительность каждой задачи от 1 до 20.');
+    const slots = new Array([2, 1, 3][mode]).fill(0);
+    const tasks = values.map((n, i) => {
+      const slot = slots.indexOf(Math.min(...slots));
+      const start = slots[slot], end = start + n;
+      slots[slot] = end;
+      return {id: String.fromCharCode(65 + i), start, end, slot};
+    });
+    frame('Отправка', tasks.map(t => 'Future<' + t.id + '>'), 'Слоты моделируют фиксированный пул. Длительности условные.');
+    for (const t of tasks.slice().sort((a, b) => a.end - b.end)) {
+      frame('Задача ' + t.id + ' завершилась в t=' + t.end,
+        tasks.map(task => task.id + ' · поток ' + (task.slot + 1) + ' · ' + task.start + ' → ' + task.end),
+        'При одинаковом времени завершения возможна ничья.');
+    }
+    let time = 0;
+    frame('get в порядке входа', tasks.map(t => t.id + ' получен в t=' + (time = Math.max(time, t.end))),
+      'Создание всех futures происходит до чтения результатов.');
+  },
+  complexity(text, mode, frame) {
+    const a = integers(text, 12);
+    if (mode === 2) {
+      if (a.length !== 2 || a[1] < 0 || a[1] > 24) throw new Error('Для степени укажи основание и показатель от 0 до 24.');
+      let base = BigInt(a[0]), exp = a[1], result = 1n;
+      while (exp > 0) {
+        const odd = exp % 2;
+        if (odd) result *= base;
+        frame('Младший бит ' + odd, ['n=' + exp, 'base=' + base, 'result=' + result], 'Затем возводим base в квадрат и делим n на 2.');
+        base *= base;
+        exp = Math.floor(exp / 2);
+      }
+      frame('Результат', [String(result)], 'Одна итерация на разряд показателя.');
+    } else if (mode === 1) {
+      let sum = 0;
+      a.forEach((value, i) => frame('Индекс ' + i, a, 'total = ' + (sum += value), [i]));
+      frame('Сумма', [sum], 'Сложений · ' + a.length);
+    } else {
+      let count = 0, comparisons = 0;
+      for (let i = 0; i < a.length; i++) {
+        for (let j = i + 1; j < a.length; j++) {
+          comparisons++;
+          if (a[i] === a[j]) count++;
+          frame('Пара (' + i + ', ' + j + ')', a, 'Сравнений ' + comparisons + ' · равных ' + count, [i, j]);
+        }
+      }
+      frame('Итог', [comparisons + ' сравнений', count + ' равных пар'], 'Пары (i,j) с j > i покрывают все различные пары индексов.');
+    }
+  },
+  buffer(text, mode, frame) {
+    const count = scalar(text);
+    if (count < 0 || count > 24) throw new Error('Укажи количество от 0 до 24.');
+    let capacity = 4, copies = 0, shifts = 0;
+    const values = [];
+    function snapshot(title) {
+      frame(title, [...values, ...Array(capacity - values.length).fill('·')],
+        'size=' + values.length + ' · capacity=' + capacity + ' · копирований при росте=' + copies + ' · сдвигов=' + shifts);
+    }
+    snapshot('Пустой массив');
+    for (let i = 1; i <= count; i++) {
+      if (values.length === capacity) {
+        copies += values.length;
+        capacity *= 2;
+      }
+      if (mode) {
+        shifts += values.length;
+        values.unshift(i);
+      } else values.push(i);
+      snapshot('Вставили ' + i);
+    }
+  },
+  sorts(text, mode, frame) {
+    const a = integers(text, 12).map((key, index) => ({key, label: String.fromCharCode(97 + index)}));
+    const show = (title, detail, on = []) => frame(title, a.map(v => v.key + v.label), detail, on);
+    const swap = (i, j) => { [a[i], a[j]] = [a[j], a[i]]; };
+    let comparisons = 0, moves = 0;
+    show('Вход', 'Метка показывает исходную позицию, сравниваются только ключи.');
+    if (mode === 0) {
+      for (let end = a.length - 1; end > 0; end--) {
+        let changed = false;
+        for (let i = 0; i < end; i++) {
+          comparisons++;
+          if (a[i].key > a[i + 1].key) {
+            swap(i, i + 1);
+            moves++;
+            changed = true;
+          }
+          show('Сравнили соседей', 'Сравнений ' + comparisons + ' · обменов ' + moves, [i, i + 1]);
+        }
+        if (!changed) break;
+      }
+    } else if (mode === 1) {
+      for (let i = 1; i < a.length; i++) {
+        const value = a[i];
+        let j = i - 1;
+        while (j >= 0) {
+          comparisons++;
+          if (a[j].key <= value.key) break;
+          a[j + 1] = a[j];
+          moves++;
+          show('Сдвиг вправо', 'Ключ сохранён отдельно: ' + value.key + value.label, [j, j + 1]);
+          j--;
+        }
+        a[j + 1] = value;
+        moves++;
+        show('Вписали ключ', 'Сравнений ' + comparisons + ' · перемещений ' + moves, [j + 1]);
+      }
+    } else if (mode === 2) {
+      for (let i = 0; i + 1 < a.length; i++) {
+        let min = i;
+        for (let j = i + 1; j < a.length; j++) {
+          comparisons++;
+          if (a[j].key < a[min].key) min = j;
+          show('Ищем минимум суффикса', 'Текущий минимум в позиции ' + min + ' · сравнений ' + comparisons, [j, min]);
+        }
+        if (min !== i) { swap(i, min); moves++; }
+        show('Зафиксировали позицию ' + i, 'Обменов ' + moves, [i]);
+      }
+    } else {
+      const ranges = [[0, a.length - 1]];
+      while (ranges.length) {
+        const [lo, hi] = ranges.pop();
+        if (lo >= hi) continue;
+        const pivot = a[Math.floor((lo + hi) / 2)].key;
+        let lt = lo, i = lo, gt = hi;
+        while (i <= gt) {
+          if (a[i].key < pivot) swap(lt++, i++);
+          else if (a[i].key > pivot) swap(i, gt--);
+          else i++;
+          show('Разбиение, опора ' + pivot, 'lt=' + lt + ' · i=' + i + ' · gt=' + gt + '. Здесь опора фиксирована для воспроизводимости.', [lt, i, gt]);
+        }
+        const left = [lo, lt - 1], right = [gt + 1, hi];
+        if (left[1] - left[0] < right[1] - right[0]) ranges.push(right, left);
+        else ranges.push(left, right);
+      }
+    }
+    show('Результат', 'Проверь порядок ключей и относительное положение меток при равных ключах.');
+  },
+  fastSort(text, mode, frame) {
+    const a = integers(text, 12);
+    if (a.some(n => n < 0 || n > 999)) throw new Error('Для этого тренажёра ключи от 0 до 999.');
+    function mergeSort(list) {
+      if (list.length < 2) return list;
+      const middle = Math.floor(list.length / 2);
+      const left = mergeSort(list.slice(0, middle)), right = mergeSort(list.slice(middle));
+      const out = [];
+      let i = 0, j = 0;
+      while (i < left.length && j < right.length) {
+        const value = left[i] <= right[j] ? left[i++] : right[j++];
+        out.push(value);
+        frame('Слияние: добавили ' + value, out, 'Остатки · [' + left.slice(i) + '] и [' + right.slice(j) + ']');
+      }
+      return out.concat(left.slice(i), right.slice(j));
+    }
+    function count(list, range, key, label) {
+      const counts = Array(range).fill(0);
+      for (const n of list) counts[key(n)]++;
+      frame('Частоты · ' + label, counts.flatMap((n, i) => n ? [i + ' → ' + n] : []), 'Нулевые группы пропущены.');
+      for (let i = 1; i < range; i++) counts[i] += counts[i - 1];
+      const out = Array(list.length);
+      for (const n of list.slice().reverse()) {
+        const position = --counts[key(n)];
+        out[position] = n;
+        frame('Записали ' + n + ' в ' + position, Array.from(out, value => value ?? '·'), 'Вход просматривается справа налево.', [position]);
+      }
+      return out;
+    }
+    function sift(i, limit) {
+      while (2 * i + 1 < limit) {
+        let j = 2 * i + 1;
+        if (j + 1 < limit && a[j + 1] > a[j]) j++;
+        if (a[i] >= a[j]) return;
+        [a[i], a[j]] = [a[j], a[i]];
+        frame('Просейка', a, 'Больший ребёнок поднялся. Граница кучи ' + limit, [i, j]);
+        i = j;
+      }
+    }
+    let out = a;
+    if (mode === 0) out = mergeSort(a);
+    else if (mode === 1) out = count(a, Math.max(0, ...a) + 1, n => n, 'весь ключ');
+    else if (mode === 2) {
+      for (let exp = 1; exp <= Math.max(0, ...a); exp *= 10) out = count(out, 10, n => Math.floor(n / exp) % 10, 'разряд ' + exp);
+    } else {
+      for (let i = Math.floor(a.length / 2) - 1; i >= 0; i--) sift(i, a.length);
+      for (let j = a.length - 1; j > 0; j--) {
+        [a[0], a[j]] = [a[j], a[0]];
+        frame('Максимум перемещён в хвост', a, 'Закреплена позиция ' + j, [j]);
+        sift(0, j);
+      }
+    }
+    frame('Результат', out, 'Проверь отсортированный порядок и сохранение всех значений.');
+  }
+};
+
+function makeTree(keys) {
+  let root = null;
+  for (const key of keys) {
+    if (!root) { root = {key}; continue; }
+    let node = root;
+    while (node.key !== key) {
+      const side = key < node.key ? 'left' : 'right';
+      if (!node[side]) { node[side] = {key}; break; }
+      node = node[side];
+    }
+  }
+  return root;
+}
+
+function treeRows(root) {
+  const rows = [];
+  function visit(node, depth) {
+    if (!node) return;
+    (rows[depth] ??= []).push(node.key + ' [л:' + (node.left?.key ?? '∅') + ', п:' + (node.right?.key ?? '∅') + ']');
+    visit(node.left, depth + 1);
+    visit(node.right, depth + 1);
+  }
+  visit(root, 0);
+  return rows;
+}
+
+Object.assign(traceBuilders, {
+  treeOps(text, mode, frame) {
+    const keys = integers(text);
+    if (!keys.length) throw new Error('Введи ключ операции последним.');
+    const key = keys.pop();
+    let root = makeTree(keys);
+    const describe = () => treeRows(root).map((row, i) => i + ': ' + row.join('  '));
+    frame('Уровни после вставок', describe(), 'Для узла показаны его левый и правый ребёнок.');
+    if (mode === 2) {
+      const order = [[], [], []];
+      function visit(node) {
+        if (!node) return;
+        order[0].push(node.key);
+        visit(node.left);
+        order[1].push(node.key);
+        visit(node.right);
+        order[2].push(node.key);
+      }
+      visit(root);
+      ['Pre-order', 'In-order', 'Post-order'].forEach((label, i) => frame(label, order[i], 'Позиция корня в порядке обхода меняет результат.'));
+      return;
+    }
+    let node = root, parent;
+    while (node) {
+      frame('Посетили узел ' + node.key, [node.key], key === node.key ? 'Ключ найден.' : 'Идём ' + (key < node.key ? 'влево.' : 'вправо.'));
+      if (key === node.key) break;
+      parent = node;
+      node = key < node.key ? node.left : node.right;
+    }
+    if (!node) { frame('Ключ отсутствует', describe(), 'Дошли до пустой ссылки.'); return; }
+    if (mode === 1) return;
+    if (node.left && node.right) {
+      let successor = node.right, previous = node;
+      while (successor.left) {
+        previous = successor;
+        successor = successor.left;
+      }
+      frame('Преемник ' + successor.key, [node.key, successor.key], 'Заменяем ключ минимумом правого поддерева.');
+      node.key = successor.key;
+      node = successor;
+      parent = previous;
+    }
+    const child = node.left || node.right;
+    if (!parent) root = child;
+    else if (parent.left === node) parent.left = child;
+    else parent.right = child;
+    frame('После удаления', describe(), 'У физически удаляемого узла максимум один ребёнок.');
+  },
+  lookup(text, mode, frame) {
+    const [input, query] = twoParts(text);
+    const a = integers(input), key = scalar(query);
+    if (mode !== 2) sortedInput(a);
+    let lo = 0, hi = a.length - 1, comparisons = 0, found = -1;
+    while (lo <= hi) {
+      if (mode === 1) {
+        comparisons++;
+        if (key < a[lo]) break;
+        comparisons++;
+        if (key > a[hi]) break;
+        if (a[lo] === a[hi]) { found = lo; break; }
+      }
+      const mid = mode === 2 ? lo : mode === 0 ? Math.floor((lo + hi) / 2) :
+        lo + Math.floor((key - a[lo]) * (hi - lo) / (a[hi] - a[lo]));
+      comparisons++;
+      const equal = key === a[mid];
+      if (!equal && mode !== 2) comparisons++;
+      frame('Проверяем индекс ' + mid, a, 'lo=' + lo + ' · hi=' + hi + ' · ключ=' + key + ' · сравнений=' + comparisons, [mid]);
+      if (equal) { found = mid; break; }
+      if (mode !== 2 && key < a[mid]) hi = mid - 1;
+      else lo = mid + 1;
+    }
+    frame('Итог поиска', ['Индекс ' + found, 'Сравнений ' + comparisons], found < 0 ? 'Ключ отсутствует.' : 'Значение по индексу равно ключу.');
+  },
+  substring(input, mode, frame) {
+    const [text, pattern] = twoParts(input);
+    const t = Array.from(text), p = Array.from(pattern), n = t.length, m = p.length, found = [];
+    if (!m || m > n) { frame('Нет допустимых окон', [], 'Результат [] · сравнений 0.'); return; }
+    if (n > 40 || m > 16) throw new Error('Укажи текст до 40 и шаблон до 16 символов.');
+    let comparisons = 0;
+    if (mode === 0) {
+      const pi = Array(m).fill(0);
+      for (let i = 1; i < m; i++) {
+        let j = pi[i - 1];
+        for (;;) {
+          comparisons++;
+          if (p[i] === p[j]) { j++; break; }
+          if (!j) break;
+          j = pi[j - 1];
+        }
+        pi[i] = j;
+      }
+      frame('Префикс-функция π', pi, 'π[i] — длина собственной границы до индекса i.');
+      let j = 0;
+      for (let i = 0; i < n; i++) {
+        for (;;) {
+          comparisons++;
+          if (t[i] === p[j]) { j++; break; }
+          if (!j) break;
+          const previous = j;
+          j = pi[j - 1];
+          frame('Откат j: ' + previous + ' → ' + j, t, 'Индекс текста не меняется.', [i]);
+        }
+        if (j === m) {
+          found.push(i - j + 1);
+          j = pi[j - 1];
+        }
+        frame('Прочитали символ ' + i, t, 'j=' + j + ' · вхождения [' + found + ']', [i]);
+      }
+    } else if (mode === 4) {
+      const last = new Map(p.map((char, i) => [char, i]));
+      const shift = Array(m + 1).fill(0), border = Array(m + 1).fill(0);
+      let i = m, j = m + 1;
+      border[i] = j;
+      while (i > 0) {
+        while (j <= m) {
+          comparisons++;
+          if (p[i - 1] === p[j - 1]) break;
+          if (!shift[j]) shift[j] = j - i;
+          j = border[j];
+        }
+        i--; j--;
+        border[i] = j;
+      }
+      j = border[0];
+      for (i = 0; i <= m; i++) {
+        if (!shift[i]) shift[i] = j;
+        if (i === j) j = border[j];
+      }
+      for (let start = 0; start <= n - m;) {
+        j = m - 1;
+        while (j >= 0) {
+          comparisons++;
+          if (t[start + j] !== p[j]) break;
+          j--;
+        }
+        const offset = j < 0 ? shift[0] : Math.max(1, j - (last.get(t[start + j]) ?? -1), shift[j + 1]);
+        if (j < 0) found.push(start);
+        frame('Окно ' + start, t, (j < 0 ? 'Совпадение' : 'Несовпадение на j=' + j) + ' · сдвиг ' + offset, [start + Math.max(j, 0)]);
+        start += offset;
+      }
+    } else {
+      const mod = mode === 3 ? 1n : 1000000007n;
+      const base = 256n;
+      const code = char => BigInt(char.codePointAt(0));
+      const hash = data => data.reduce((h, char) => (h * base + code(char)) % mod, 0n);
+      const target = hash(p);
+      const high = base ** BigInt(m - 1) % mod;
+      let window = hash(t.slice(0, m));
+      for (let start = 0; start <= n - m; start++) {
+        let same = false;
+        const check = mode === 1 || window === target;
+        if (check) {
+          let j = 0;
+          while (j < m) {
+            comparisons++;
+            if (t[start + j] !== p[j]) break;
+            j++;
+          }
+          same = j === m;
+        }
+        if (same) found.push(start);
+        frame('Окно ' + start, t, check ? (same ? 'Подтверждённое совпадение.' : 'Строки разошлись.') : 'Хеши различаются.',
+          Array.from({length: m}, (_, i) => start + i));
+        if (start + m < n) window = (((window - code(t[start]) * high) * base + code(t[start + m])) % mod + mod) % mod;
+      }
+    }
+    frame('Все позиции', found, 'Сравнений символов · ' + comparisons);
+  },
+  hashOps(text, mode, frame) {
+    const [size, input] = twoParts(text);
+    let capacity = scalar(size), count = 0;
+    const commands = input ? input.split(/\s+/) : [];
+    if (capacity < 1 || capacity > 16 || commands.length > 14) throw new Error('Ёмкость от 1 до 16, до 14 операций.');
+    let buckets = Array.from({length: capacity}, () => []);
+    const hash = key => mode ? key.codePointAt(0) % capacity :
+      Array.from(key).reduce((h, char) => (h * 31 + char.codePointAt(0)) % capacity, 0);
+    function snapshot(title, note) {
+      frame(title, buckets.flatMap((bucket, i) => bucket.length ? [i + ': ' + bucket.map(pair => pair.join('=')).join(' → ')] : []),
+        'n=' + count + ' · m=' + capacity + ' · α=' + (count / capacity).toFixed(3) + '. ' + note);
+    }
+    snapshot('Пустая таблица', 'Показаны только непустые бакеты.');
+    for (const command of commands) {
+      const match = command.match(/^(?:([?-])([^?=\s]+)|([^?=\s]+)=(-?\d+))$/u);
+      if (!match) throw new Error('Операция ' + command + ' не распознана.');
+      const [, operation, query, insertKey, value] = match;
+      const key = query ?? insertKey;
+      const index = hash(key), bucket = buckets[index], position = bucket.findIndex(pair => pair[0] === key);
+      if (operation === '?') snapshot(command, position < 0 ? 'Ключ отсутствует, возвращается default.' : 'Значение ' + bucket[position][1]);
+      else if (operation === '-') {
+        if (position < 0) snapshot(command, 'KeyError: ключ отсутствует.');
+        else { bucket.splice(position, 1); count--; snapshot(command, 'Удалена одна пара.'); }
+      } else {
+        if (position >= 0) bucket[position][1] = value;
+        else { bucket.push([key, value]); count++; }
+        snapshot(command, position >= 0 ? 'Обновление в бакете ' + index : 'Вставка в бакет ' + index);
+        if (count / capacity > 0.75) {
+          const old = buckets.flat();
+          capacity *= 2;
+          buckets = Array.from({length: capacity}, () => []);
+          for (const pair of old) buckets[hash(pair[0])].push(pair);
+          snapshot('Перехеширование', 'Индексы пересчитаны при новой ёмкости.');
+        }
+      }
+    }
+  },
+  audit(text, mode, frame) {
+    const a = integers(text);
+    function quick(list, fixed) {
+      if (list.length < 2) return list.slice();
+      const p = fixed ? list[Math.floor(list.length / 2)] : list[0];
+      const low = list.filter(n => n < p), high = list.filter(n => n > p);
+      const equal = fixed ? list.filter(n => n === p) : [p];
+      frame((fixed ? 'Исправление' : 'Исходник') + ' · опора ' + p,
+        ['меньше [' + low + ']', 'равно в результате [' + equal + ']', 'больше [' + high + ']'], 'Выполняем рекурсивно обе крайние части.');
+      return [...quick(low, fixed), ...equal, ...quick(high, fixed)];
+    }
+    const expected = a.slice().sort((x, y) => x - y);
+    for (const [label, fixed] of [['Исходник', false], ['Исправление', true]]) {
+      const out = quick(a, fixed);
+      frame(label + ' · результат', out, 'Ожидалось [' + expected + '] · проверка кратности ' +
+        (out.length === expected.length && out.every((n, i) => n === expected[i]) ? 'прошла' : 'не прошла'));
+    }
+  },
+  treeCompare(text, mode, frame) {
+    const keys = integers(text);
+    for (const [title, order] of [['Введённый порядок', keys], ['Возрастающий порядок', keys.slice().sort((a, b) => a - b)]]) {
+      const rows = treeRows(makeTree(order));
+      const sum = rows.reduce((total, row, depth) => total + row.length * depth, 0);
+      const nodes = rows.flat().length;
+      frame(title, rows.map((row, depth) => 'Глубина ' + depth + ' · ' + row.join(', ')),
+        'Высота ' + (rows.length - 1) + ' · средняя глубина ' + (nodes ? (sum / nodes).toFixed(3) : '0') + ' · узлов ' + nodes);
+    }
+  },
+  window(text, mode, frame) {
+    const [input, count] = twoParts(text);
+    const times = sortedInput(integers(input)), threshold = scalar(count);
+    if (threshold < 0) throw new Error('Порог должен быть неотрицательным.');
+    let right = 0;
+    for (let left = 0; left < times.length;) {
+      const start = times[left], stop = start + 10;
+      while (right < times.length && times[right] < stop) right++;
+      const n = right - left;
+      frame('Окно [' + start + ', ' + stop + ')', times, 'left=' + left + ' · right=' + right + ' · число строк=' + n +
+        (n > threshold ? ' · порог превышен' : ' · порог не превышен'), Array.from({length: n}, (_, i) => left + i));
+      while (left < times.length && times[left] === start) left++;
+    }
+    frame('Проверка границы', times, 'На визуализации одинаковые начала показаны одним кадром; порядок строк сохранён.');
+  },
+  vectors(text, mode, frame) {
+    function normalize(value) {
+      const a = integers(value, 2);
+      if (a.length !== 2 || !Math.hypot(...a)) throw new Error('Вектор должен содержать две координаты и быть ненулевым.');
+      return a.map(x => x / Math.hypot(...a));
+    }
+    const parts = text.split(';');
+    if (parts.length < 2 || parts.length > 11) throw new Error('Укажи запрос и от 1 до 10 вакансий, разделённых точкой с запятой.');
+    const q = normalize(parts.shift());
+    const planes = [[1, 0], [0, 1], [1, -1]].slice(0, mode + 1);
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
+    const signature = v => planes.map(p => Number(dot(v, p) >= 0)).join('');
+    const queries = parts.map((value, i) => {
+      const vector = normalize(value);
+      return {id: i, score: dot(q, vector), bits: signature(vector)};
+    });
+    const exact = queries.slice().sort((a, b) => b.score - a.score || a.id - b.id).slice(0, 3);
+    const qsig = signature(q);
+    const approximate = queries.filter(row => row.bits === qsig).sort((a, b) => b.score - a.score || a.id - b.id).slice(0, 3);
+    const hits = exact.filter(a => approximate.some(b => a.id === b.id)).length;
+    frame('Косинусы и подписи', queries.map(row => row.id + ': ' + row.score.toFixed(3) + ' · ' + row.bits), 'Используем фиксированные нормали для учебного примера.');
+    frame('Точный top-3', exact.map(row => row.id), 'Ранжирование по всем векторам.');
+    frame('LSH top-3', approximate.map(row => row.id), 'Подпись запроса ' + qsig + ' · recall = ' + hits + '/' + exact.length);
+  }
+});
+</script>
+<script>
+const workshops = {
+  'java/1': {
+    goal: 'Объяснить, где Java проверяет тип, где хранится состояние и почему сортировка не меняет вход.',
+    mechanism: 'Box<T> хранит одно значение типа T. Stack<T> хранит несколько в ArrayList<T> и разрешает работать только с концом списка. Параметр T связывает тип в push, pop и peek: вызов push("текст") для Stack<Integer> компилятор отклонит. В аналитике Map связывает статус со счётчиком, Set убирает повторы источников, а List сохраняет все наблюдения.',
+    example: ['Вход: S-3:READY:A:128 S-2:NEW:B:64 S-1:READY:A:128.', 'После первого READY карта содержит READY → 1. После третьей строки READY → 2. A встречается дважды, но в Set хранится один раз.', 'Сортировка копии даёт S-2 S-1 S-3. При равных 128 выигрывает меньший ID.'],
+    limit: 'peek и pop у пустого стека дают NoSuchElementException. Добавление в ArrayList иногда расширяет буфер, но амортизированное время push равно O(1). Подсчёт по статусам ожидаемо O(n), сортировка O(n log n).',
+    challenge: ['Подставь X:READY:A:7 Y:NEW:A:3 Z:READY:B:7. В каком порядке окажутся ID после сортировки?', 'Y X Z', 'Сначала 3, при равных 7 сравниваются X и Z.'],
+    lab: ['Наблюдения «ID:статус:источник:признаки» через пробел', 'S-3:READY:A:128 S-2:NEW:B:64 S-1:READY:A:128', 'collections']
+  },
+  'java/2': {
+    goal: 'Предсказывать промежуточный тип, состояние данных и результат каждого метода DataAnalytics.',
+    mechanism: 'В filter ещё приходят объекты DataSample. После map(sample → sample.label()) в потоке уже строки. sorted ждёт все подходящие элементы, а max поддерживает найденного кандидата без сортировки всего списка. groupingBy выбирает ключ группы, downstream-коллектор определяет, что накапливать в каждой группе.',
+    example: ['A: 128 и 64 признака, B: 32 признака.', 'При countBySource получаем A → 2L и B → 1L. При averageFeaturesBySource для A накапливаются сумма 192 и количество 2.', 'Результат второго метода имеет тип Map<String, Double>: A → 96.0, B → 32.0.'],
+    limit: 'После терминальной операции Stream исчерпан. max на пустом входе возвращает Optional.empty. Компаратор сначала сравнивает признаки, затем ID. Добавление в результат Stream.toList вызывает UnsupportedOperationException.',
+    challenge: ['В A пришли наблюдения с 64, 128 и 256 признаками. Удали наблюдение со 128 признаками фильтром и вычисли среднее оставшихся.', '160', 'После фильтра остаются 64 и 256. Их сумма 320 делится на 2.'],
+    lab: ['Число признаков через пробел', '64 128 256', 'pipeline', ['Больше или равно 100', 'Все', 'Меньше 100']]
+  },
+  'java/3': {
+    goal: 'Различать порядок отправки, окончания задач и чтения результатов.',
+    mechanism: 'Callable описывает работу и возвращает TaskResult. submit возвращает Future, который можно сохранить до завершения задачи. Сначала BatchProcessor отправляет все задачи, затем вызывает get в порядке отправки. Сам список results заполняется вызывающим потоком, поэтому рабочие потоки не конкурируют за ArrayList.',
+    example: ['Пул из двух потоков. A занимает 5 единиц времени, B — 1, C — 2.', 'A и B стартуют вместе. C занимает слот B в момент 1 и заканчивается в момент 3.', 'Первый get ждёт A до момента 5. Затем клиент читает уже готовые B и C. Итоговый порядок A, B, C.'],
+    limit: 'Прикладное Exception сохраняется в TaskResult.failure. Прерывание клиента во время get выходит из метода, finally запрашивает отмену незаконченных задач. shutdown вызывает владелец пула. cancel(true) требует реакции рабочего кода на interrupt.',
+    challenge: ['Два потока. A=6, B=2, C=1, D=1. Запиши порядок завершения задач через пробел.', 'B C D A', 'B освобождает второй поток в t=2. C и D заканчиваются в t=3 и t=4, A в t=6.'],
+    lab: ['Длительности задач A, B, C… через пробел', '5 1 2 3', 'batch', ['2 потока', '1 поток', '3 потока']]
+  },
+  'siaod/1': {
+    goal: 'Посчитать работу алгоритма вручную и связать счётчик с ростом размера входа.',
+    mechanism: 'Инвариант накопителя описывает значение после каждого шага. В array_sum total равен сумме уже просмотренного префикса. В count_equal_pairs для каждого i перебираются только j > i. Каждый набор двух разных индексов встречается ровно один раз. В binary_pow младший бит решает, нужно ли умножить ответ на текущую степень основания.',
+    example: ['Массив [2, 1, 2, 2]. Для i=0 проверяем три пары, для i=1 две, для i=2 одну.', 'Одинаковы пары (0,2), (0,3) и (2,3). Всего 6 сравнений и 3 совпадения.', 'Если удвоить n, число пар вырастет примерно вчетверо. Число шагов двоичной степени вырастет на один при удвоении показателя.'],
+    limit: 'Пустой массив даёт сумму 0 и максимум None. Максимум отрицательных чисел нельзя инициализировать нулём. Big O описывает рост числа операций. Время одного запуска зависит от среды и само по себе не доказывает асимптотику.',
+    challenge: ['Для [1, 2, 1, 2, 1] введи число сравнений и число равных пар через пробел.', '10 4', 'Всего 5·4/2 сравнений. Три единицы дают три пары, две двойки дают одну.'],
+    lab: ['Массив целых чисел. Для степени введи основание и показатель', '2 1 2 2', 'complexity', ['Равные пары', 'Сумма', 'Бинарная степень']],
+    walk: [['def array_sum', 'total начинается с нейтрального нуля. После каждой итерации в нём сумма пройденных элементов.'], ['max_val = a[0]', 'Первый элемент задаёт корректный максимум даже для отрицательного входа.'], ['range(i + 1, n)', 'Перебираем только вторые индексы справа и исключаем повторные пары.'], ['n >>= 1', 'Деление показателя на два отбрасывает уже обработанный бит.']]
+  },
+  'siaod/2': {
+    goal: 'Проследить кадры рекурсии, работу стека и копирование при росте буфера.',
+    mechanism: 'Рекурсивный вызов откладывает продолжение текущей функции. Базовый случай завершает спуск. Мемоизация Фибоначчи хранит ответы уже решённых подзадач. У динамического массива size — число значений, capacity — размер выделенного буфера. Дек хранит ссылки на оба края, поэтому может менять первый и последний узел без обхода списка.',
+    example: ['При factorial(3) стек вызовов растёт до factorial(0), которое возвращает 1.', 'На подъёме ответы равны 1, 2, 6. Каждый кадр использует своё n.', 'При ёмкости 4 пятое добавление копирует четыре значения в новый буфер. Шестое добавление работает в свободную ячейку.'],
+    limit: 'Если убрать базовый случай или не уменьшать аргумент, рекурсия не завершится штатно. После удаления последнего узла дека обе крайние ссылки должны стать None. При удвоении сумма копирований образует геометрический ряд O(n).',
+    challenge: ['Буфер начинается с 4 ячеек. Вставили 9 значений. Введи итоговую ёмкость и число скопированных при росте значений.', '16 12', 'На пятой вставке копируются 4 значения, на девятой — ещё 8.'],
+    lab: ['Количество добавлений от 0 до 24', '9', 'buffer', ['Добавление в конец', 'Вставка в начало']],
+    walk: [['def factorial', 'Базовый случай останавливает спуск, следующий вызов работает с меньшим n.'], ['def _grow', 'Рост переносит существующие данные, размер логической последовательности сохраняется.'], ['def append', 'Добавление ставит значение в первую свободную ячейку.'], ['def push_front', 'Операция обновляет начало дека и связи соседей.']]
+  },
+  'siaod/3': {
+    goal: 'Объяснить, что уже известно о массиве после прохода и чем отличаются метрики сортировок.',
+    mechanism: 'Пузырёк вытесняет максимум активной области вправо. Вставки поддерживают отсортированный префикс, освобождая место сдвигами. Выбор ищет минимум каждого оставшегося суффикса. В QuickSort partition3 разделяет диапазон на меньше, равно и больше опоры, а явный стек хранит необработанные диапазоны.',
+    example: ['[3, 1, 2] у пузырька становится [1, 3, 2], затем [1, 2, 3].', 'После первого прохода максимум 3 закреплён. Следующий проход сравнивает 1 и 2 и завершает алгоритм без обменов.', 'У вставок сдвиги и финальная запись ключа считаются перемещениями, даже когда финальная запись оставляет значение на месте.'],
+    limit: 'Стабильность означает сохранение порядка меток равных ключей. Пузырёк и вставки здесь стабильны из-за строгого сравнения. Выбор может нарушить порядок равных при дальнем обмене. Случайная опора QuickSort даёт ожидаемое O(n log n), худшее O(n²).',
+    challenge: ['Сколько сравнений сделает selection_sort на уже упорядоченном входе из 5 элементов?', '10', 'Остатки длиной 4, 3, 2 и 1 проверяются полностью.'],
+    lab: ['Ключи через пробел, равные числа получат разные метки', '3 1 3 2 1', 'sorts', ['Пузырёк', 'Вставки', 'Выбор', 'QuickSort']],
+    walk: [['if not changed', 'Целый проход без обменов означает, что активная область уже упорядочена.'], ['arr[j + 1] = arr[j]', 'Сдвиг сохраняет элемент, пока ключ хранится в локальной переменной.'], ['if min_i != i', 'Даже когда обмен не нужен, просмотр суффикса уже состоялся.'], ['while i <= gt', 'Индекс i указывает первый ещё не классифицированный элемент. После обмена с gt новый элемент на позиции i нужно проверить.']]
+  },
+  'siaod/4': {
+    goal: 'Проследить, как строится результат без повторного поиска минимума по всему массиву.',
+    mechanism: 'Слияние смотрит только на головы двух упорядоченных частей. MergeSort делит по индексу до размера 0 или 1 и сливает результаты. Counting Sort считает частоты и префиксными суммами определяет конец каждой группы ключей. LSD RadixSort повторяет устойчивый подсчёт для каждого разряда. HeapSort выводит максимум в хвост и восстанавливает кучу на активном префиксе.',
+    example: ['Для ключей [2a, 1b, 2c] частоты по ключам 0,1,2 равны [0,1,2], накопленные количества [0,1,3].', 'Идём с конца. 2c занимает индекс 2, 1b — индекс 0, 2a — индекс 1.', 'Получаем [1b, 2a, 2c]. Метки двух двоек сохранили порядок.'],
+    limit: 'Подсчёт занимает O(n+k) времени и памяти для диапазона k. При большом k массив счётчиков дорог. MergeSort требует O(n) дополнительной памяти, HeapSort работает на месте с O(n log n) временем, но не гарантирует стабильность.',
+    challenge: ['Для [2, 0, 2, 1] выпиши накопленные количества для ключей 0, 1 и 2.', '1 2 4', 'Частоты [1,1,2], префиксные суммы [1,2,4].'],
+    lab: ['Неотрицательные целые числа от 0 до 999', '24 2 11 2 30', 'fastSort', ['Слияние', 'Подсчёт', 'По разрядам', 'Куча']],
+    walk: [['if key(left[i]) <= key(right[j])', 'При ничьей первый элемент берём из левой части, сохраняя исходный порядок.'], ['for x in reversed(a)', 'Правые записи с тем же ключом получают более правые позиции.'], ['(x//exp)%10', 'Извлекается один десятичный разряд. Более младшие упорядочены предыдущими проходами.'], ['sift_down(a,0,j)', 'Граница j исключает отсортированный хвост из кучи.']]
+  },
+  'siaod/5': {
+    goal: 'Восстановить форму BST по порядку вставок и объяснить удаление узла с двумя детьми.',
+    mechanism: 'У каждого узла все меньшие ключи находятся слева, большие справа. Поиск и вставка идут по одной ветке. Удаление листа разрывает ссылку, удаление узла с одним ребёнком подставляет ребёнка. Для двух детей берётся минимум справа. Он больше всех ключей слева и не больше оставшихся ключей справа.',
+    example: ['Построй дерево из 5, 2, 8, 6, 9. У корня 5 два ребёнка.', 'Удаляем 5. Справа стартуем в 8, затем идём влево к минимуму 6.', 'Копируем ключ 6 в корень и убираем прежний узел 6. In-order выдаёт [2, 6, 8, 9].'],
+    limit: 'Ключи уникальны, повторная вставка ничего не добавляет. Высота считается в рёбрах: пустое дерево −1, один узел 0. Операции следуют по пути O(h+1); последовательный вход может увеличить h до n−1.',
+    challenge: ['Построй BST из 5, 2, 8, 6, 9. Какой ключ станет корнем после удаления 5?', '6', 'Преемник равен минимуму правого поддерева.'],
+    lab: ['Порядок вставки ключей. Последнее число — аргумент операции', '5 2 8 6 9 5', 'treeOps', ['Удаление', 'Поиск', 'Обходы']],
+    walk: [['while node.key != key', 'Вставка идёт по правилам BST до свободной ссылки, а при равенстве не создаёт дубликат.'], ['while successor.left is not None', 'Минимум правого поддерева находится по самой левой ветке.'], ['elif parent.left is node', 'При переподключении важно заменить именно ту ссылку, которая вела к удалённому узлу.'], ['queue.popleft()', 'Очередь FIFO обеспечивает порядок обхода по уровням.']]
+  },
+  'siaod/6': {
+    goal: 'Обосновать, почему после сравнения ключ остаётся в выбранном диапазоне.',
+    mechanism: 'Линейный поиск перебирает кандидатов по очереди и возвращает первое совпадение. Бинарный хранит включительный диапазон [lo, hi], в котором ещё может находиться ключ. Интерполяция использует значения по краям, чтобы оценить индекс, и отдельно обрабатывает равные границы.',
+    example: ['В [1, 3, 5, 7, 9] ищем 7. Бинарный сначала сравнивает ключ с 5 по индексу 2.', 'Так как 7 больше 5, обновляем lo=3. Новый mid=3, значение 7.', 'По принятому в коде счётчику первый шаг использует сравнение на равенство и сравнение на порядок. Второй шаг использует одно сравнение.'],
+    limit: 'Бинарный и интерполяционный поиски требуют отсортированного входа. При сильном перекосе интерполяция может сдвигаться почти по одному элементу и занять O(n). У линейного поиска при повторах гарантирован первый индекс. Два других метода могут найти любой.',
+    challenge: ['Для бинарного поиска 7 в [1,3,5,7,9] введи индекс и число сравнений ключа.', '3 3', 'На первом шаге два сравнения, на шаге попадания одно.'],
+    lab: ['Отсортированный массив; ключ через точку с запятой', '1 3 5 7 9; 7', 'lookup', ['Бинарный', 'Интерполяционный', 'Линейный']],
+    walk: [['mid = (lo + hi) // 2', 'Сравниваем со средней позицией текущего диапазона, а не всего массива.'], ['hi = mid - 1', 'Проверенная позиция уже исключена, поэтому нужно вычесть единицу.'], ['if left == right', 'После проверок границ равенство означает попадание и предотвращает деление на ноль.'], ['mid = lo + (key - left)', 'Формула оценивает долю пути между значениями краёв.']]
+  },
+  'siaod/7': {
+    goal: 'Предсказать совпадения и объяснить, какую работу экономит каждый переход.',
+    mechanism: 'Наивный поиск сдвигает окно на один символ. КМП хранит длину совпавшего префикса j и использует π для перехода к меньшей границе шаблона. Рабин–Карп пересчитывает хеш сдвигом и проверяет символы при совпадении хешей. Бойер–Мур сравнивает справа и вычисляет безопасный сдвиг по плохому символу и хорошему суффиксу.',
+    example: ['Для «abab» π = [0, 0, 1, 2]. В «ababab» начинаем с полного совпадения в позиции 0.', 'После результата сохраняем j=2. Хвост «ab» одновременно начало шаблона.', 'Следующие два символа завершают совпадение с началом 2. При j=0 после первого ответа оно бы потерялось.'],
+    limit: 'Пустой шаблон по контракту работы даёт []. При mod=1 Рабин–Карп проверяет каждое окно посимвольно, потому что все хеши совпадают. Счётчик символов сам по себе не включает стоимость вычисления хеша.',
+    challenge: ['Перечисли все начала шаблона aaa в aaaaa.', '0 1 2', 'Каждое окно длины 3 подходит. После полного совпадения КМП сохраняет границу длины 2.'],
+    lab: ['Текст; шаблон', 'ababab; abab', 'substring', ['КМП', 'Наивный', 'Рабин–Карп', 'Рабин–Карп с mod=1', 'Бойер–Мур']]
+  },
+  'siaod/8': {
+    goal: 'Исполнить put/get/delete вручную и проверить инварианты после изменения ёмкости.',
+    mechanism: 'Индекс бакета зависит от ключа и текущего числа бакетов. Коллизия отправляет разные пары в одну цепочку, поиск сравнивает ключи внутри неё. Обновление пары оставляет размер прежним. Новая запись увеличивает α = n / m; при α > 0,75 таблица удваивается, каждая пара вычисляет индекс заново.',
+    example: ['Ёмкость 2. Для односимвольного ключа b код 98, индекс 98 mod 2 = 0.', 'При вставке второй новой пары α становится 1. Ёмкость удваивается до 4.', 'Для b индекс меняется на 98 mod 4 = 2. Если просто расширить массив без пересчёта, get будет искать b не там.'],
+    limit: 'У плохого хеша длинная цепочка способна довести поиск до n сравнений. Средняя длина цепочки равна α, но это не определяет максимальную длину. Сравнение с dict включает различия реализаций и не измеряет только качество хеша.',
+    challenge: ['Ёмкость 4, в таблице 3 ключа. Обновили один из них, затем вставили новый. Введи окончательные количество ключей и ёмкость.', '4 8', 'Обновление не меняет n. Вставка даёт 4/4 > 0,75, затем ёмкость удваивается.'],
+    lab: ['Ёмкость; операции «ключ=число», «?ключ» и «-ключ» через пробел', '2; b=1 d=2 b=7 ?b -d ?d', 'hashOps', ['Полиномиальный хеш', 'Первый символ']]
+  },
+  'siaod/9': {
+    goal: 'Разделить доказательство корректности, контрпример и анализ сложности.',
+    mechanism: 'Порядок и сохранение мультимножества — независимые условия сортировки. Эталон sorted проверяет итог целиком. В исходнике строгое разбиение < pivot и > pivot отбрасывает повторы опоры. Исправление откладывает все равные опоре элементы отдельно. Бенчмарк проверяет разные режимы, а худшая сложность выводится из разбиений.',
+    example: ['Исходный вход [3, 1, 3, 3]. Опора 3, left=[1], right=[].', 'Исходный ответ [1,3] проходит проверку неубывания, но Counter обнаруживает потерю двух троек.', 'Исправление формирует equal=[3,3,3] и собирает [1,3,3,3].'],
+    limit: 'Опора из середины по индексу помогает на отсортированном массиве, но может оказаться экстремальным значением. Тогда T(n)=T(n−1)+O(n). На вырожденном входе исходник рискует исчерпать стек вызовов.',
+    challenge: ['Сколько элементов исчезнет в исходном коде на входе [4,4,4,1,4]?', '3', 'Четыре четвёрки заменятся одной, единица сохранится.'],
+    lab: ['Массив для сравнения исходника и исправления', '3 1 3 3', 'audit']
+  },
+  'siaod/10': {
+    goal: 'Связать порядок вставки с высотой, глубиной и стоимостью поиска.',
+    mechanism: 'Высота — максимальная глубина, средняя глубина — сумма глубин, делённая на n. Чтобы при DFS их измерить, в стек кладут пары (узел, глубина). При возрастающих вставках каждый новый ключ становится правым ребёнком. AVL поддерживает баланс высот поддеревьев и платит за него обновлениями и поворотами.',
+    example: ['Порядок [2,1,3] даёт глубины 0, 1, 1, значит h=1 и средняя 2/3.', 'Порядок [1,2,3] даёт цепочку с глубинами 0, 1, 2, значит h=2 и средняя 1.', 'Оба in-order обхода равны [1,2,3]. Форма дерева влияет на путь поиска при том же наборе ключей.'],
+    limit: 'Случайная перестановка даёт логарифмическую высоту в среднем, отдельный запуск может быть выше. Кривые log₂ n и n на графике задают ориентиры роста. Пять медиан времени по размерам не являются доказательством гарантии.',
+    challenge: ['Найди высоту и среднюю глубину возрастающей цепочки из 9 разных ключей.', '8 4', 'Глубины от 0 до 8. Их максимум 8, среднее (0+8)/2 = 4.'],
+    lab: ['Ключи в порядке вставки', '4 2 6 1 3 5 7', 'treeCompare']
+  },
+  'siaod/11': {
+    goal: 'Проследить скользящее окно, сверить результат с эталоном и объяснить ложное срабатывание.',
+    mechanism: 'Хеш-таблица считает частоты по составному ключу «процесс и тип». Для всплесков отбирают нужный тип и используют два монотонных указателя. Окно [t,t+10) включает левую границу и исключает правую. Подстроки в описаниях ищутся КМП; итоговые номера строк объединяются как множества.',
+    example: ['Времена [5,5,10,15,15], окно [5,15), порог больше 2.', 'Обе строки с t=5 и строка с t=10 дают число 3. Обе строки t=15 выходят за правую границу.', 'Окно срабатывает. Если обычная строка попала в него, сравнение с разметкой отметит её как FP.'],
+    limit: 'Файл-ответ читается после детекции. Precision = TP/(TP+FP) показывает долю верных находок, recall = TP/(TP+FN) показывает долю найденных истинных событий. Одинаковые метки времени сохраняют разные индексы строк.',
+    challenge: ['Найдено {1,2,4}, эталон {2,3,4,5}. Введи TP FP FN через пробел.', '2 1 2', 'Пересечение {2,4}, ложный индекс {1}, пропущенные {3,5}.'],
+    lab: ['Отсортированные времена; порог числа событий', '5 5 10 15 15; 2', 'window']
+  },
+  'siaod/12': {
+    goal: 'Посчитать косинус руками и увидеть, как бакетизация меняет состав top-k.',
+    mechanism: 'Норма — длина вектора. Нормализация делит координаты на длину, после чего скалярное произведение равно косинусу. Точное ранжирование просматривает всю базу, сортирует по оценке и разрешает ничьи индексом. Подпись LSH собирается из знаков произведений с нормалями. Поиск сравнивает только кандидатов с такой же подписью.',
+    example: ['q=(1,1), A=(2,0), B=(−1,3), C=(1,1). Косинусы примерно 0,707, 0,447 и 1, поэтому точный top-3 = C,A,B.', 'Плоскость с нормалью (1,0) оставляет C и A, потому что у них и у q положительная x-координата.', 'При k=3 восстановились два точных соседа из трёх. Recall@3 = 2/3.'],
+    limit: 'У нулевого вектора косинус не определён. Больше бит часто уменьшает бакет и полноту. Recall@k относительно точной выдачи и доля правильной профессии по разметке отвечают на разные вопросы.',
+    challenge: ['Точный top-4: [7,3,2,9]. Приближённый: [3,9,10]. Введи recall в процентах без знака процента.', '50', 'Два из четырёх точных соседей есть в приближённой выдаче.'],
+    lab: ['Запрос; затем векторы вакансий. В каждом векторе два числа через пробел', '1 1; 2 0; -1 3; 1 1; 0 -2', 'vectors', ['1 гиперплоскость', '2 гиперплоскости', '3 гиперплоскости']]
+  }
+};
+
+function workshopTheory(workshop) {
+  return `<div class="reading workshop-theory">
+    <p class="workshop-goal">${escapeHTML(workshop.goal)}</p>
+    <h3>Как это работает</h3><p>${escapeHTML(workshop.mechanism)}</p>
+    <h3>Разбор на маленьком входе</h3>
+    <ol>${workshop.example.map(step => `<li>${escapeHTML(step)}</li>`).join('')}</ol>
+    <h3>Границы и стоимость</h3><p>${escapeHTML(workshop.limit)}</p>
+  </div>`;
+}
+
+function mountWorkshop(element, workshop) {
+  const [label, initial, id, options] = workshop.lab;
+  element.innerHTML = `<form class="workshop-form">
+    <label> ${escapeHTML(label)}<input name="input" type="text" maxlength="400" value="${escapeHTML(initial)}" spellcheck="false" autocapitalize="off"></label>
+    ${options ? `<label>Режим<select name="mode">${options.map((option, i) => `<option value="${i}">${escapeHTML(option)}</option>`).join('')}</select></label>` : ''}
+    <div class="demo-controls"><button class="primary" type="submit">Построить шаги</button><button type="button" data-example>Вернуть пример</button></div>
+  </form>
+  <p data-trace-error role="status" hidden></p>
+  <div data-trace-panel>
+    <div class="demo-controls trace-buttons"><button data-prev>Назад</button><button class="primary" data-next>Дальше</button><button data-end>К результату</button></div>
+    <div data-trace-frame aria-live="polite"></div>
+  </div>`;
+  const form = element.querySelector('form');
+  const input = form.elements.input;
+  const previous = element.querySelector('[data-prev]');
+  const next = element.querySelector('[data-next]');
+  const end = element.querySelector('[data-end]');
+  const panel = element.querySelector('[data-trace-panel]');
+  const error = element.querySelector('[data-trace-error]');
+  let frames = [], step = 0;
+  function show() {
+    const {title, values, detail, active} = frames[step];
+    const wide = values.some(value => String(value).length > 28);
+    element.querySelector('[data-trace-frame]').innerHTML = `<p class="notice">Шаг ${step + 1} из ${frames.length}</p>
+      <h3>${escapeHTML(title)}</h3>
+      ${wide ? `<ul class="trace-list">${values.map((value, i) =>
+        `<li class="${active.includes(i) ? 'active' : ''}">${escapeHTML(value)}</li>`).join('')}</ul>` :
+        values.length ? cells(values, active) : '<p class="muted">Пусто</p>'}
+      <p>${escapeHTML(detail)}</p>`;
+    previous.disabled = step === 0;
+    next.disabled = end.disabled = step === frames.length - 1;
+  }
+  function run() {
+    frames = [];
+    step = 0;
+    try {
+      traceBuilders[id](input.value, Number(form.elements.mode?.value || 0), (title, values, detail, active = []) =>
+        frames.push({title, values: values.slice(), detail, active: active.slice()}));
+      if (!frames.length) throw new Error('Введи данные для трассировки.');
+      error.hidden = true;
+      panel.hidden = false;
+      show();
+    } catch (problem) {
+      panel.hidden = true;
+      error.hidden = false;
+      error.textContent = problem.message;
+    }
+  }
+  form.onsubmit = event => { event.preventDefault(); run(); };
+  form.elements.mode?.addEventListener('change', run);
+  element.querySelector('[data-example]').onclick = () => { input.value = initial; run(); };
+  previous.onclick = () => { step--; show(); };
+  next.onclick = () => { step++; show(); };
+  end.onclick = () => { step = frames.length - 1; show(); };
+  run();
+}
+
+function mountChallenge(workshop, key) {
+  const area = $('#new-challenge');
+  const input = area.querySelector('input');
+  const answer = area.querySelector('output');
+  const current = progress.applied[key] ??= {draft: '', solved: false};
+  input.value = current.draft;
+  input.oninput = () => { current.draft = input.value; save(); };
+  const normalize = value => value.trim().replace(/[,;\s]+/g, ' ').toLowerCase();
+  function show() {
+    answer.textContent = current.solved ? 'Решение проверено.' : '';
+  }
+  show();
+  area.onsubmit = event => {
+    event.preventDefault();
+    const [_, expected, reasoning] = workshop.challenge;
+    if (normalize(input.value) === normalize(expected)) {
+      current.solved = true;
+      save();
+      answer.textContent = 'Верно. ' + reasoning;
+    } else {
+      answer.textContent = 'Ответ расходится. Сверь условие и повтори вход в тренажёре.';
+    }
+  };
+}
+
+function mountTicket(element, course) {
+  function draw() {
+    const pool = shuffle(courses[course].lessons.map((_, i) => i)).slice(0, 3);
+    element.innerHTML = `<h2>Практический билет</h2>
+      <p>Реши три задачи из разных работ. Проверь результат и объясни, какой шаг алгоритма даёт ответ.</p>
+      ${pool.map(i => {
+        const key = lessonKey(course, i);
+        const [prompt, expected, explanation] = workshops[key].challenge;
+        return `<form class="ticket-question practice" data-key="${key}">
+          <label><strong>${lessonId(course, i)}</strong> · ${escapeHTML(prompt)}
+            <input autocomplete="off" type="text" aria-label="Ответ на ${lessonId(course, i)}"></label>
+          <button type="submit">Проверить</button><output aria-live="polite"></output>
+          <details><summary>Разбор</summary><p>${escapeHTML(expected)}. ${escapeHTML(explanation)}</p></details>
+          <a href="#${key}">Повторить тему</a></form>`;
+      }).join('')}
+      <button id="next-ticket" type="button">Другой билет</button>`;
+    element.querySelectorAll('form').forEach(form => form.onsubmit = event => {
+      event.preventDefault();
+      const [, expected, explanation] = workshops[form.dataset.key].challenge;
+      const normalize = value => value.trim().replace(/[,;\s]+/g, ' ').toLowerCase();
+      form.querySelector('output').textContent = normalize(form.querySelector('input').value) === normalize(expected) ?
+        'Верно. ' + explanation : 'Ответ расходится. Сверь исходные значения.';
+    });
+    element.querySelector('#next-ticket').onclick = draw;
+  }
+  draw();
+}
 </script>
 <script>
 const $ = selector => document.querySelector(selector);
@@ -1144,7 +2011,7 @@ const courses = {
 const courseIds = Object.keys(courses);
 
 function loadProgress() {
-  const initial = {done: [], drafts: {}, exams: {}, last: {}, rehearsals: {}};
+  const initial = {done: [], drafts: {}, exams: {}, last: {}, rehearsals: {}, applied: {}};
   try {
     const saved = JSON.parse(localStorage.getItem('pod-progress-v2'));
     if (saved && Array.isArray(saved.done)) return {...initial, ...saved};
@@ -1274,12 +2141,13 @@ function sourceLinks(bundle) {
 }
 
 function walkSources(course, i, lesson, bundle) {
-  const walk = course === 'java' ? lesson.walk : (siaodWalk[i] || []).map(([needle, note]) => [null, needle, note]);
+  const walk = course === 'java' ? lesson.walk : (workshops[lessonKey(course, i)].walk || siaodWalk[i] || []).map(([needle, note, fileName]) => [fileName, needle, note]);
   const annotations = walk.map(([fileName, needle, note]) => {
     const file = fileName ? bundle.files.find(source => source.name === fileName) : bundle.files[0];
     const lines = file.code.split('\n');
     const line = lines.findIndex(content => content.includes(needle)) + 1;
     return `<div class="theory"><h3><button data-source="${bundle.files.indexOf(file)}" data-line="${line}">${escape(file.name)}${line ? ' · строка ' + line : ''}</button></h3>
+      <pre class="source-preview"><code>${escape(lines.slice(Math.max(0, line - 2), line + 2).join('\n'))}</code></pre>
       <p class="source-note">${escape(note)}</p></div>`;
   }).join('');
   return `${annotations || `<p class="reading">${escape(lesson.explain)}</p>`}
@@ -1297,6 +2165,8 @@ function wireSources(bundle) {
     details.open = true;
     showSource(details, bundle);
     const line = details.querySelector('[data-number="' + button.dataset.line + '"]');
+    details.querySelector('.line-focus')?.classList.remove('line-focus');
+    if (line) line.classList.add('line-focus');
     (line || details).scrollIntoView({block: 'center'});
   });
 }
@@ -1319,6 +2189,7 @@ function openLesson(course, i) {
   const key = lessonKey(course, i);
   const bundle = sourceBundles[key];
   const practice = lesson.practice || siaodPractice[i];
+  const workshop = workshops[key];
   const defense = lesson.defense || siaodDefense[i];
   const theory = course === 'siaod' && siaodIntro[i] ? [siaodIntro[i], ...lesson.theory] : lesson.theory;
   progress.last[course] = i;
@@ -1326,17 +2197,32 @@ function openLesson(course, i) {
   main.innerHTML = `<p class="muted">${lessonId(course, i)} · ${escape(lesson.tag)}</p><h1>${escape(lesson.t)}</h1>
     ${sourceLinks(bundle)}<p class="quick reading">${escape(lesson.quick)}</p>
     <nav class="lesson-jump" aria-label="Разделы работы">
-      <a href="#theory" data-section="theory">Теория</a><a href="#source" data-section="source">Исходник</a>
-      <a href="#simulation" data-section="simulation">Тренажёр</a><a href="#practice" data-section="practice">Практика</a>
+      <a href="#theory" data-section="theory">Теория</a><a href="#simulation" data-section="simulation">Тренажёр</a><a href="#source" data-section="source">Исходник</a>
+     <a href="#practice" data-section="practice">Практика</a>
       <a href="#defense" data-section="defense">Защита</a>
     </nav>
     <section class="section" id="theory"><h2>С нуля</h2>
+      ${workshopTheory(workshop)}
+      <details class="theory-more"><summary>Определения и детали реализации</summary>
       ${theory.map(([title, body]) => `<div class="theory reading"><h3>${escape(title)}</h3><p>${escape(body)}</p></div>`).join('')}
+      </details>
     </section>
-    <section class="section" id="source"><h2>Как работает исходник</h2>${walkSources(course, i, lesson, bundle)}
+    <section class="section" id="simulation"><h2>Пошаговый тренажёр</h2>
+      <div id="workshop" class="demo"></div>
+      <details class="theory-more"><summary>${course === 'java' && i === 1 ? 'Все семь методов DataAnalytics' : 'Дополнительная демонстрация'}</summary>
+        <div id="demo" class="demo"></div></details>
+    </section>
+    <section class="section" id="source"><h2>Разбор исходника</h2>${walkSources(course, i, lesson, bundle)}
       <p class="reading">${escape(lesson.result)}</p></section>
-    <section class="section" id="simulation"><h2>Тренажёр</h2><div id="demo" class="demo"></div></section>
     <section class="section practice" id="practice"><h2>Реши самостоятельно</h2>
+      <form class="applied-challenge" id="new-challenge">
+        <label for="applied-draft">${escape(workshop.challenge[0])}</label>
+        <input id="applied-draft" type="text" autocomplete="off" spellcheck="false">
+        <button class="primary" type="submit">Проверить задачу</button>
+        <output aria-live="polite"></output>
+        <details><summary>Объяснение</summary><p>${escape(workshop.challenge[2])}</p></details>
+      </form>
+      <h3>Ещё один пример</h3>
       <label for="draft">${escape(practice[0])}</label><textarea id="draft" rows="2"></textarea>
       <button id="check-practice">Проверить ответ</button><output id="practice-result" aria-live="polite"></output>
       <details><summary>Ход решения</summary><p>${escape(practice[2])}</p></details>
@@ -1355,6 +2241,8 @@ function openLesson(course, i) {
     event.preventDefault();
     $('#' + link.dataset.section).scrollIntoView({block: 'start'});
   });
+  mountWorkshop($('#workshop'), workshop);
+  mountChallenge(workshop, key);
   demos[lesson.demo]($('#demo'));
   $('#draft').value = progress.drafts[key] || '';
   $('#draft').oninput = () => {
@@ -1407,12 +2295,14 @@ function exam(course) {
   const best = () => Number.isFinite(progress.exams[course]) ? `${progress.exams[course]} / ${questions.length}` : 'пока нет';
   main.innerHTML = `<h1>Экзамен</h1>
     <p class="reading">Выбери ответы на ${questions.length} вопросов. Затем проговори устную задачу и сам оцени, можешь ли показать нужные строки в коде.</p>
+    <section id="exam-ticket" class="section"></section>
     <p id="exam-best">Лучший результат в этом браузере · ${best()}</p>
     <p id="exam-score" aria-live="polite">Отвечено 0 / ${questions.length}</p>
     <div class="section">${quizzes(questions)}<button id="restart">Новая попытка</button></div>
     <section class="section"><h2>Устная часть · ${escape(lessons[oralIndex].t)}</h2>
       <p>${escape(oral[0])}</p>${promptAnswer(oral)}
       <p><a href="#${oralKey}">Сверить с исходником</a></p></section>`;
+  mountTicket($('#exam-ticket'), course);
   wireQuiz(questions, (score, answered) => {
     $('#exam-score').textContent = `Верных ${score} · отвечено ${answered} / ${questions.length}`;
     if (answered === questions.length) {

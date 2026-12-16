@@ -11,7 +11,7 @@ const courses = {
 const courseIds = Object.keys(courses);
 
 function loadProgress() {
-  const initial = {done: [], drafts: {}, exams: {}, last: {}, rehearsals: {}};
+  const initial = {done: [], drafts: {}, exams: {}, last: {}, rehearsals: {}, applied: {}};
   try {
     const saved = JSON.parse(localStorage.getItem('pod-progress-v2'));
     if (saved && Array.isArray(saved.done)) return {...initial, ...saved};
@@ -141,12 +141,13 @@ function sourceLinks(bundle) {
 }
 
 function walkSources(course, i, lesson, bundle) {
-  const walk = course === 'java' ? lesson.walk : (siaodWalk[i] || []).map(([needle, note]) => [null, needle, note]);
+  const walk = course === 'java' ? lesson.walk : (workshops[lessonKey(course, i)].walk || siaodWalk[i] || []).map(([needle, note, fileName]) => [fileName, needle, note]);
   const annotations = walk.map(([fileName, needle, note]) => {
     const file = fileName ? bundle.files.find(source => source.name === fileName) : bundle.files[0];
     const lines = file.code.split('\n');
     const line = lines.findIndex(content => content.includes(needle)) + 1;
     return `<div class="theory"><h3><button data-source="${bundle.files.indexOf(file)}" data-line="${line}">${escape(file.name)}${line ? ' · строка ' + line : ''}</button></h3>
+      <pre class="source-preview"><code>${escape(lines.slice(Math.max(0, line - 2), line + 2).join('\n'))}</code></pre>
       <p class="source-note">${escape(note)}</p></div>`;
   }).join('');
   return `${annotations || `<p class="reading">${escape(lesson.explain)}</p>`}
@@ -164,6 +165,8 @@ function wireSources(bundle) {
     details.open = true;
     showSource(details, bundle);
     const line = details.querySelector('[data-number="' + button.dataset.line + '"]');
+    details.querySelector('.line-focus')?.classList.remove('line-focus');
+    if (line) line.classList.add('line-focus');
     (line || details).scrollIntoView({block: 'center'});
   });
 }
@@ -186,6 +189,7 @@ function openLesson(course, i) {
   const key = lessonKey(course, i);
   const bundle = sourceBundles[key];
   const practice = lesson.practice || siaodPractice[i];
+  const workshop = workshops[key];
   const defense = lesson.defense || siaodDefense[i];
   const theory = course === 'siaod' && siaodIntro[i] ? [siaodIntro[i], ...lesson.theory] : lesson.theory;
   progress.last[course] = i;
@@ -193,17 +197,32 @@ function openLesson(course, i) {
   main.innerHTML = `<p class="muted">${lessonId(course, i)} · ${escape(lesson.tag)}</p><h1>${escape(lesson.t)}</h1>
     ${sourceLinks(bundle)}<p class="quick reading">${escape(lesson.quick)}</p>
     <nav class="lesson-jump" aria-label="Разделы работы">
-      <a href="#theory" data-section="theory">Теория</a><a href="#source" data-section="source">Исходник</a>
-      <a href="#simulation" data-section="simulation">Тренажёр</a><a href="#practice" data-section="practice">Практика</a>
+      <a href="#theory" data-section="theory">Теория</a><a href="#simulation" data-section="simulation">Тренажёр</a><a href="#source" data-section="source">Исходник</a>
+     <a href="#practice" data-section="practice">Практика</a>
       <a href="#defense" data-section="defense">Защита</a>
     </nav>
     <section class="section" id="theory"><h2>С нуля</h2>
+      ${workshopTheory(workshop)}
+      <details class="theory-more"><summary>Определения и детали реализации</summary>
       ${theory.map(([title, body]) => `<div class="theory reading"><h3>${escape(title)}</h3><p>${escape(body)}</p></div>`).join('')}
+      </details>
     </section>
-    <section class="section" id="source"><h2>Как работает исходник</h2>${walkSources(course, i, lesson, bundle)}
+    <section class="section" id="simulation"><h2>Пошаговый тренажёр</h2>
+      <div id="workshop" class="demo"></div>
+      <details class="theory-more"><summary>${course === 'java' && i === 1 ? 'Все семь методов DataAnalytics' : 'Дополнительная демонстрация'}</summary>
+        <div id="demo" class="demo"></div></details>
+    </section>
+    <section class="section" id="source"><h2>Разбор исходника</h2>${walkSources(course, i, lesson, bundle)}
       <p class="reading">${escape(lesson.result)}</p></section>
-    <section class="section" id="simulation"><h2>Тренажёр</h2><div id="demo" class="demo"></div></section>
     <section class="section practice" id="practice"><h2>Реши самостоятельно</h2>
+      <form class="applied-challenge" id="new-challenge">
+        <label for="applied-draft">${escape(workshop.challenge[0])}</label>
+        <input id="applied-draft" type="text" autocomplete="off" spellcheck="false">
+        <button class="primary" type="submit">Проверить задачу</button>
+        <output aria-live="polite"></output>
+        <details><summary>Объяснение</summary><p>${escape(workshop.challenge[2])}</p></details>
+      </form>
+      <h3>Ещё один пример</h3>
       <label for="draft">${escape(practice[0])}</label><textarea id="draft" rows="2"></textarea>
       <button id="check-practice">Проверить ответ</button><output id="practice-result" aria-live="polite"></output>
       <details><summary>Ход решения</summary><p>${escape(practice[2])}</p></details>
@@ -222,6 +241,8 @@ function openLesson(course, i) {
     event.preventDefault();
     $('#' + link.dataset.section).scrollIntoView({block: 'start'});
   });
+  mountWorkshop($('#workshop'), workshop);
+  mountChallenge(workshop, key);
   demos[lesson.demo]($('#demo'));
   $('#draft').value = progress.drafts[key] || '';
   $('#draft').oninput = () => {
@@ -274,12 +295,14 @@ function exam(course) {
   const best = () => Number.isFinite(progress.exams[course]) ? `${progress.exams[course]} / ${questions.length}` : 'пока нет';
   main.innerHTML = `<h1>Экзамен</h1>
     <p class="reading">Выбери ответы на ${questions.length} вопросов. Затем проговори устную задачу и сам оцени, можешь ли показать нужные строки в коде.</p>
+    <section id="exam-ticket" class="section"></section>
     <p id="exam-best">Лучший результат в этом браузере · ${best()}</p>
     <p id="exam-score" aria-live="polite">Отвечено 0 / ${questions.length}</p>
     <div class="section">${quizzes(questions)}<button id="restart">Новая попытка</button></div>
     <section class="section"><h2>Устная часть · ${escape(lessons[oralIndex].t)}</h2>
       <p>${escape(oral[0])}</p>${promptAnswer(oral)}
       <p><a href="#${oralKey}">Сверить с исходником</a></p></section>`;
+  mountTicket($('#exam-ticket'), course);
   wireQuiz(questions, (score, answered) => {
     $('#exam-score').textContent = `Верных ${score} · отвечено ${answered} / ${questions.length}`;
     if (answered === questions.length) {

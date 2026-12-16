@@ -82,3 +82,23 @@ header .subject { display: inline-flex; align-items: center; }
 .trace-method { display: grid; gap: 6px; }
 .trace-method select { max-width: 100%; }
 #stream-steps pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.workshop-goal { border-left: 3px solid var(--accent); padding-left: 14px; font-size: 1.05rem; }
+.workshop-theory li { margin-bottom: 8px; }
+.theory-more { margin-top: 20px; }
+.theory-more > .demo { margin-top: 10px; }
+.workshop-form { display: grid; gap: 12px; }
+.workshop-form label { display: grid; gap: 6px; }
+[data-trace-frame] { min-height: 120px; padding-block: 6px; }
+.trace-list { list-style: none; padding: 0; display: grid; gap: 5px; }
+.trace-list li { padding: 5px 9px; border-left: 2px solid var(--line); background: var(--card); }
+.trace-list li.active, .line-focus { background: #e3ff0b25; }
+.source-preview { margin: 8px 0; font-size: .83rem; }
+.applied-challenge, .ticket-question { border-bottom: 1px solid var(--line); padding-bottom: 15px; margin-bottom: 16px; }
+.applied-challenge input, .ticket-question input { margin: 7px 0; }
+.ticket-question > a { display: inline-block; margin-top: 7px; }
+@media (max-width: 760px) {
+  .lesson-jump { gap: 2px 13px; }
+  .trace-buttons { gap: 6px; }
+  .trace-buttons button { padding-inline: 9px; }
+}
