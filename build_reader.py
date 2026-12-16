@@ -8,6 +8,7 @@ import base64
 import re
 
 from markdown_it import MarkdownIt
+from chapter_guides import GUIDES
 
 ROOT = Path(__file__).parent
 MD = MarkdownIt("commonmark", {"html": True}).enable("table")
@@ -58,6 +59,17 @@ def chapter_html(chapter, index):
 
     body = re.sub(r"<h3>(.*?)</h3>", section_heading, body)
     outline = '<details class="chapter-outline"><summary>В этой главе</summary><ol>' + "".join(topics) + '</ol></details>'
+    goal, context, concepts = GUIDES[name]
+    lead_activity = ('<figure class="lab activity" data-activity="box"><noscript>Для расчёта включи JavaScript.</noscript></figure>'
+                     if name == "java-6" else "")
+    terms = "".join(f"<div><dt>{escape(term)}</dt><dd>{escape(definition)}</dd></div>"
+                    for term, definition in concepts)
+    start = f'''<section id="start-{name}" class="chapter-start" aria-labelledby="goal-{name}">
+      <div class="goal"><h3 id="goal-{name}">Зачем эта работа</h3><p><strong>{escape(goal)}</strong></p><p>{escape(context)}</p></div>
+      <h3>Основные понятия</h3><dl class="term-grid">{terms}</dl>
+      {lead_activity}
+      <a class="file-index-link" href="#files-{anchor.replace('/', '-')}">Что делает каждый файл <span aria-hidden="true">→</span></a>
+    </section>'''
     next_chapter = CHAPTERS[index + 1] if index + 1 < len(CHAPTERS) else None
     next_link = (
         f'<a class="next" href="#{next_chapter[1]}">Дальше · {escape(next_chapter[3])}</a>'
@@ -68,16 +80,21 @@ def chapter_html(chapter, index):
         <p class="subject">{subject} · {number}</p>
         <h2 id="heading-{name}">{escape(title)}</h2>
         <p class="chapter-lead">{escape(lead)}</p>
-        <nav class="chapter-actions" aria-label="Разделы работы">
-          <a href="#scheme-{name}">Схема по шагам</a>
-          <a href="#code-{anchor.replace('/', '-')}">Разбор кода</a>
-        </nav>
       </header>
-      {outline}
+      <nav class="chapter-actions" aria-label="Разделы работы">
+        <a href="#start-{name}">Основы</a>
+        <a href="#scheme-{name}">Схема</a>
+        <a href="#theory-{name}">Теория</a>
+        <a href="#code-{anchor.replace('/', '-')}">Исходник</a>
+      </nav>
+      {start}
       <section id="scheme-{name}" class="diagram lab" data-diagram="{anchor}"></section>
-      <div class="prose">{body}</div>
+      <section id="theory-{name}" class="theory-section" aria-label="Теория">
+        {outline}
+        <div class="prose">{body}</div>
+      </section>
       <section id="code-{anchor.replace('/', '-')}" class="source-book" aria-label="Построчный разбор">
-        <p><a href="#scheme-{name}">К схеме</a></p>
+
         <div data-sources="{anchor}"></div>
       </section>
       <footer class="chapter-end">{next_link}</footer>
@@ -104,11 +121,11 @@ def render(offline=False):
         css = (ROOT / "style.css").read_text().replace("./fonts/onest.ttf", "data:font/ttf;base64," + onest)
         assets = f"<style>{css}</style>"
         scripts = "".join("<script>\n" + (ROOT / f"{name}.js").read_text().replace("</script", "<\\/script") + "\n</script>"
-                          for name in ("traces", "reader", "activities", "source-book", "diagrams", "source-reader"))
+                          for name in ("traces", "reader", "activities", "source-book", "diagrams", "source-reader", "navigation"))
     else:
-        assets = '<link rel="stylesheet" href="./style.css?v=8">'
-        scripts = "".join(f'<script src="./{name}.js?v=7"></script>'
-                          for name in ("traces", "reader", "activities", "source-book", "diagrams", "source-reader"))
+        assets = '<link rel="stylesheet" href="./style.css?v=9">'
+        scripts = "".join(f'<script src="./{name}.js?v=9"></script>'
+                          for name in ("traces", "reader", "activities", "source-book", "diagrams", "source-reader", "navigation"))
     contents = "".join(
         '<li><a href="#' + chapter[1] + '">' + escape(chapter[2] + ' · ' + chapter[3]) + '</a></li>'
         for chapter in CHAPTERS
@@ -126,13 +143,31 @@ def render(offline=False):
   <a class="skip" href="#main">К содержанию</a>
   <header class="topbar"><div class="topbar-inner">
     <a class="brand" href="#home" aria-label="POD, главная">P<span>O</span>D<small>FLAMEEK</small></a>
-    <nav aria-label="Предметы"><a href="#java">Java / ИТиП</a><a href="#siaod">СИАОД</a><a href="#tasks">Задачи</a></nav>
+    <nav class="subject-links" aria-label="Предметы"><a href="#java">Java / ИТиП</a><a href="#siaod">СИАОД</a><a href="#tasks">Задачи</a></nav>
+    <details class="quick-nav"><summary>Главы<span aria-hidden="true">⌄</span></summary>
+      <nav aria-label="Быстрый переход к главе"><a href="#plan">План обучения</a><ol>{contents}</ol></nav>
+    </details>
   </div></header>
   <main id="main">
     <div class="intro" id="home">
-      <h1>Понять<br><em>лабораторные</em></h1>
-      <p>Девять глав по Java и СИАОД. Смотри, как меняются данные на схеме, и переходи к строке, которая за это отвечает. Полные исходники разобраны в каждой главе.</p>
-      <a class="primary intro-action" href="#plan">Открыть план</a>
+      <div class="intro-copy">
+        <h1>Разбери<br>свой <em>код</em></h1>
+        <p>Девять глав по Java и СИАОД. Пройди схему по шагам и посмотри, какая строка создаёт каждый результат.</p>
+        <a class="primary intro-action" href="#plan">К плану обучения <span aria-hidden="true">↓</span></a>
+      </div>
+      <a class="graph-preview" href="#scheme-task-2">
+        <span class="preview-top"><span>ДЗ 2 · дерево поиска</span><span aria-hidden="true">↗</span></span>
+        <span class="preview-tree" aria-hidden="true">
+          <svg viewBox="0 0 360 174"><path d="M170 40L103 82M170 40L252 82"/><path class="active-edge" d="M103 82L146 133"/>
+            <g><circle cx="170" cy="40" r="20"/><text x="170" y="40">8</text></g>
+            <g><circle cx="103" cy="82" r="20"/><text x="103" y="82">3</text></g>
+            <g><circle cx="252" cy="82" r="20"/><text x="252" y="82">10</text></g>
+            <g class="preview-active"><circle cx="146" cy="133" r="20"/><text x="146" y="133">6</text></g>
+          </svg>
+        </span>
+        <span class="preview-code"><code>node.right = Node(key)</code><span>Узел 6 становится правым ребёнком 3.</span></span>
+        <span class="preview-open">Открыть схему BST <span aria-hidden="true">→</span></span>
+      </a>
     </div>
     <section class="plan" id="plan" aria-labelledby="plan-heading">
       <h2 id="plan-heading">План обучения</h2>

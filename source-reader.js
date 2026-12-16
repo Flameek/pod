@@ -51,6 +51,17 @@ const workMaps = {
   ]],
 };
 
+const testPurposes = {
+  'BoxTest.java': 'Проверяет одну и ту же коробку со строками и целыми числами, включая замену значения.',
+  'StackTest.java': 'Проверяет, что стек снимает последнего добавленного и одинаково работает с разными типами.',
+  'SampleAnalyticsTest.java': 'Сверяет счётчики и источники, проверяет два ключа сортировки и сохранность исходного списка.',
+  'DataAnalyticsTest.java': 'Проверяет результаты Stream на пустом входе, одном наблюдении и наборе с повторами.',
+  'BatchProcessorTest.java': 'Проверяет порядок выдачи, частичную ошибку, владение пулом и прерывание ожидающего потока.'
+};
+function filePurpose(file) {
+  return file.description || testPurposes[file.name] || 'Вспомогательный исходник этой работы.';
+}
+
 const openedSources = new Map();
 
 function sourceId(key) {
@@ -62,8 +73,11 @@ function mountSourceReader(element) {
   const [first, map] = workMaps[key];
   element.innerHTML = `<h3>Как устроен код этой работы</h3>
     <dl class="work-map">${map.map(([title, detail]) => `<div><dt>${escapeHTML(title)}</dt><dd>${escapeHTML(detail)}</dd></div>`).join('')}</dl>
-    <h3>Весь исходник построчно</h3>
-    <p>Выбери файл и, если нужно, перейди к конкретному номеру. Под каждой строкой коротко написано, что она делает.</p>
+    <h3 id="files-${key.replace('/', '-')}">Зачем нужен каждый файл</h3>
+    <ul class="file-catalog">${files.map((file, i) => `<li><button data-file-pick="${i}">${escapeHTML(file.name)} <span aria-hidden="true">→</span></button>
+      <p>${escapeHTML(filePurpose(file))}</p></li>`).join('')}</ul>
+    <h3>Построчный разбор</h3>
+    <p>Выбери файл или сразу перейди к нужной функции. Пояснение находится под каждой строкой кода.</p>
     <form class="source-controls"><label>Файл<select name="file">${files.map((file,i)=>`<option value="${i}">${escapeHTML(file.name)} · ${file.rows.length} строк</option>`).join('')}</select></label>
       <label data-source-sections>Перейти к разделу<select name="section"></select></label>
       <label>Строка<input name="line" type="number" step="1" min="1" value="1"></label>
@@ -82,8 +96,7 @@ function mountSourceReader(element) {
     element.querySelector('[data-source-sections]').hidden = !sections.length;
     form.elements.section.innerHTML = '<option value="">Выбери раздел</option>' +
       sections.map(([line, name]) => `<option value="${line}">${escapeHTML(name)} · ${line}</option>`).join('');
-    context.innerHTML = `<p>${escapeHTML(file.description || (file.name.endsWith('Test.java') ?
-      'Проверки этой работы на JUnit. Каждый тест готовит вход, выполняет метод и сравнивает результат с контрактом.' : 'Файл этой работы.'))}
+    context.innerHTML = `<p>${escapeHTML(filePurpose(file))}
       ${file.url ? ` <a href="${escapeHTML(file.url)}">Посмотреть оригинал на GitHub</a>` : ''}</p>`;
     output.innerHTML = file.rows.map(([code, note], i) => `<div class="file-row${!code.trim() ? ' blank' : ''}" data-line="${i+1}">
       <span class="line-counter">${i+1}</span><div><pre><code>${escapeHTML(code || ' ')}</code></pre>
@@ -104,6 +117,12 @@ function mountSourceReader(element) {
     }
   };
   form.onsubmit = event => {event.preventDefault();focus(form.elements.line.valueAsNumber);};
+  element.querySelectorAll('[data-file-pick]').forEach(button => button.onclick = () => {
+    form.elements.file.value = button.dataset.filePick;
+    form.elements.line.value = 1;
+    renderFile();
+    form.scrollIntoView({block:'start'});
+  });
   form.elements.file.value = Math.max(0, files.findIndex(file => file.name === first));
   renderFile();
   openedSources.set(key, (fileName, line) => {

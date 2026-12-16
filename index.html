@@ -5,19 +5,37 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090a0d">
   <title>POD — учебник FLAMEEK</title>
-  <link rel="stylesheet" href="./style.css?v=8">
+  <link rel="stylesheet" href="./style.css?v=9">
 </head>
 <body>
   <a class="skip" href="#main">К содержанию</a>
   <header class="topbar"><div class="topbar-inner">
     <a class="brand" href="#home" aria-label="POD, главная">P<span>O</span>D<small>FLAMEEK</small></a>
-    <nav aria-label="Предметы"><a href="#java">Java / ИТиП</a><a href="#siaod">СИАОД</a><a href="#tasks">Задачи</a></nav>
+    <nav class="subject-links" aria-label="Предметы"><a href="#java">Java / ИТиП</a><a href="#siaod">СИАОД</a><a href="#tasks">Задачи</a></nav>
+    <details class="quick-nav"><summary>Главы<span aria-hidden="true">⌄</span></summary>
+      <nav aria-label="Быстрый переход к главе"><a href="#plan">План обучения</a><ol><li><a href="#java/1">ЛР 6 · Дженерики и коллекции</a></li><li><a href="#java/2">ЛР 7 · Лямбды и Stream API</a></li><li><a href="#java/3">ЛР 8 · Задачи, потоки и Future</a></li><li><a href="#siaod/7">ЛР 7 · Поиск подстрок</a></li><li><a href="#siaod/8">ЛР 8 · Хеш-таблица с цепочками</a></li><li><a href="#siaod/9">ДЗ 1 · Как проверить QuickSort</a></li><li><a href="#siaod/10">ДЗ 2 · Высота дерева поиска</a></li><li><a href="#siaod/11">ДЗ 3 · Аномалии в журнале</a></li><li><a href="#siaod/12">ДЗ 4 · Косинусная близость и LSH</a></li></ol></nav>
+    </details>
   </div></header>
   <main id="main">
     <div class="intro" id="home">
-      <h1>Понять<br><em>лабораторные</em></h1>
-      <p>Девять глав по Java и СИАОД. Смотри, как меняются данные на схеме, и переходи к строке, которая за это отвечает. Полные исходники разобраны в каждой главе.</p>
-      <a class="primary intro-action" href="#plan">Открыть план</a>
+      <div class="intro-copy">
+        <h1>Разбери<br>свой <em>код</em></h1>
+        <p>Девять глав по Java и СИАОД. Пройди схему по шагам и посмотри, какая строка создаёт каждый результат.</p>
+        <a class="primary intro-action" href="#plan">К плану обучения <span aria-hidden="true">↓</span></a>
+      </div>
+      <a class="graph-preview" href="#scheme-task-2">
+        <span class="preview-top"><span>ДЗ 2 · дерево поиска</span><span aria-hidden="true">↗</span></span>
+        <span class="preview-tree" aria-hidden="true">
+          <svg viewBox="0 0 360 174"><path d="M170 40L103 82M170 40L252 82"/><path class="active-edge" d="M103 82L146 133"/>
+            <g><circle cx="170" cy="40" r="20"/><text x="170" y="40">8</text></g>
+            <g><circle cx="103" cy="82" r="20"/><text x="103" y="82">3</text></g>
+            <g><circle cx="252" cy="82" r="20"/><text x="252" y="82">10</text></g>
+            <g class="preview-active"><circle cx="146" cy="133" r="20"/><text x="146" y="133">6</text></g>
+          </svg>
+        </span>
+        <span class="preview-code"><code>node.right = Node(key)</code><span>Узел 6 становится правым ребёнком 3.</span></span>
+        <span class="preview-open">Открыть схему BST <span aria-hidden="true">→</span></span>
+      </a>
     </div>
     <section class="plan" id="plan" aria-labelledby="plan-heading">
       <h2 id="plan-heading">План обучения</h2>
@@ -33,20 +51,28 @@
         <p class="subject">Java / ИТиП · ЛР 6</p>
         <h2 id="heading-java-6">Дженерики и коллекции</h2>
         <p class="chapter-lead">Выбрать тип, стек и коллекцию под задачу.</p>
-        <nav class="chapter-actions" aria-label="Разделы работы">
-          <a href="#scheme-java-6">Схема по шагам</a>
-          <a href="#code-java-1">Разбор кода</a>
-        </nav>
       </header>
-      <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#java-6-part-1">Зачем здесь типы и коллекции</a></li><li><a href="#java-6-part-2">Как прочитать объявление Box</a></li><li><a href="#java-6-part-3">Стек как список с одной рабочей стороной</a></li><li><a href="#java-6-part-4">Как выбрать List, Set и Map</a></li><li><a href="#java-6-part-5">Разбор Stack и SampleAnalytics по методам</a></li><li><a href="#java-6-part-6">Какие проверки подтверждают контракт</a></li><li><a href="#java-6-part-7">Что важно унести дальше</a></li></ol></details>
+      <nav class="chapter-actions" aria-label="Разделы работы">
+        <a href="#start-java-6">Основы</a>
+        <a href="#scheme-java-6">Схема</a>
+        <a href="#theory-java-6">Теория</a>
+        <a href="#code-java-1">Исходник</a>
+      </nav>
+      <section id="start-java-6" class="chapter-start" aria-labelledby="goal-java-6">
+      <div class="goal"><h3 id="goal-java-6">Зачем эта работа</h3><p><strong>Научиться писать один контейнер для разных типов данных и выбирать коллекцию под задачу.</strong></p><p>Представь одну коробку для строк и другую для чисел. У обеих есть «положить» и «достать». Дженерик позволяет описать коробку один раз, а Java проверит, что в каждую кладут подходящие значения. В этой работе ты сначала строишь такую коробку, потом стек и применяешь коллекции к списку наблюдений.</p></div>
+      <h3>Основные понятия</h3><dl class="term-grid"><div><dt>Дженерик</dt><dd>Класс или метод с параметром типа. В Box&lt;T&gt; буква T — место для типа. В Box&lt;String&gt; на этом месте String, поэтому Java остановит попытку положить число ещё до запуска.</dd></div><div><dt>Контейнер</dt><dd>Объект, который хранит другие значения. Box хранит одно, стек хранит несколько. Стек позволяет работать с последним добавленным значением, как со стопкой тарелок.</dd></div><div><dt>Коллекция</dt><dd>Контейнер для нескольких значений. List хранит порядок, Set оставляет уникальные значения, Map связывает ключ со значением, например статус с количеством записей.</dd></div></dl>
+      <figure class="lab activity" data-activity="box"><noscript>Для расчёта включи JavaScript.</noscript></figure>
+      <a class="file-index-link" href="#files-java-1">Что делает каждый файл <span aria-hidden="true">→</span></a>
+    </section>
       <section id="scheme-java-6" class="diagram lab" data-diagram="java/1"></section>
-      <div class="prose"><h3 id="java-6-part-1">Зачем здесь типы и коллекции</h3>
+      <section id="theory-java-6" class="theory-section" aria-label="Теория">
+        <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#java-6-part-1">Зачем здесь типы и коллекции</a></li><li><a href="#java-6-part-2">Как прочитать объявление Box</a></li><li><a href="#java-6-part-3">Стек как список с одной рабочей стороной</a></li><li><a href="#java-6-part-4">Как выбрать List, Set и Map</a></li><li><a href="#java-6-part-5">Разбор Stack и SampleAnalytics по методам</a></li><li><a href="#java-6-part-6">Какие проверки подтверждают контракт</a></li><li><a href="#java-6-part-7">Что важно унести дальше</a></li></ol></details>
+        <div class="prose"><h3 id="java-6-part-1">Зачем здесь типы и коллекции</h3>
 <p>Представь, что программа принимает наблюдения с камер. У каждого наблюдения есть ID, статус, источник и число признаков. Нам нужно посчитать наблюдения по статусам, собрать уникальные источники и выстроить наблюдения по числу признаков. Для этих трёх действий нужны разные операции над данными.</p>
 <p>Обычный тип вроде <code>String</code> описывает, какие значения разрешены. <strong>Параметр типа</strong> <code>T</code> позволяет объявить это правило один раз для целого класса. Внутри <code>Box&lt;T&gt;</code> значение имеет тип <code>T</code>. В коде <code>Box&lt;String&gt; box = new Box&lt;&gt;(&quot;cat&quot;)</code> вместо <code>T</code> подставляется <code>String</code>. Вызов <code>box.set(123)</code> компилятор отклонит. <code>Box&lt;Integer&gt;</code> использует тот же класс с другим типом содержимого. <code>Integer</code> — объектная обёртка для значения <code>int</code>.</p>
 <h3 id="java-6-part-2">Как прочитать объявление Box</h3>
 <p>В записи <code>class Box&lt;T&gt;</code> имя <code>T</code> действует внутри класса. Когда написано <code>private T value</code>, поле хранит значение этого типа. Конструктор принимает <code>T value</code>, а <code>this.value = value</code> означает «запиши параметр в поле этого объекта». <code>get</code> возвращает значение, <code>set</code> заменяет его. Если создать два контейнера, у них будут отдельные поля, даже если оба имеют один и тот же параметр типа.</p>
 <p>Например, после <code>Box&lt;String&gt; a = new Box&lt;&gt;(&quot;cat&quot;)</code> и <code>Box&lt;String&gt; b = new Box&lt;&gt;(&quot;dog&quot;)</code> вызов <code>a.set(&quot;owl&quot;)</code> меняет только <code>a</code>. А <code>Box&lt;Number&gt;</code> может принять <code>Integer</code> или <code>Double</code>, потому что оба являются числами. При этом <code>Box&lt;Integer&gt;</code> нельзя подставить вместо <code>Box&lt;Number&gt;</code>: иначе через более общий тип можно было бы положить в него <code>Double</code>.</p>
-<figure class="lab activity" data-activity="box"><noscript>Для расчёта включи JavaScript.</noscript></figure>
 <h3 id="java-6-part-3">Стек как список с одной рабочей стороной</h3>
 <p>Стек работает по правилу <strong>LIFO</strong> — последним добавился, первым вышел. Если сделать <code>push(10)</code>, затем <code>push(20)</code>, вершина равна 20. <code>peek()</code> прочитает 20, а <code>pop()</code> прочитает и удалит 20. Следующий <code>peek()</code> вернёт 10.</p>
 <p>В реализации вершина — конец <code>ArrayList&lt;T&gt;</code>. Когда в списке два элемента, их индексы 0 и 1. Формула <code>items.size() - 1</code> даёт 1, то есть индекс вершины. <code>get</code> читает эту ячейку, <code>remove</code> удаляет. У пустого стека вершины нет, поэтому оба метода выбрасывают <code>NoSuchElementException</code>. <code>push</code> отдельно запрещает <code>null</code>.</p>
@@ -131,8 +157,9 @@ counts.put(status, counts.getOrDefault(status, 0) + 1);
 <p>Добавление в конец массива иногда требует переноса всех элементов в буфер большего размера. В среднем по длинной серии добавлений стоимость одного <code>push</code> амортизированно O(1). Чтение и удаление конца O(1). Подсчёт и сбор уникальных источников ожидаемо линейны по числу наблюдений. Для произвольного входа оценка сортировки — O(n log n).</p>
 <p>В следующей работе оставим ту же логику обработки записей и выразим её как конвейер. <a href="https://github.com/Flameek/java-labs-flameek/tree/lab/06-generics/lab06">Код ЛР 6</a></p>
 </div>
+      </section>
       <section id="code-java-1" class="source-book" aria-label="Построчный разбор">
-        <p><a href="#scheme-java-6">К схеме</a></p>
+
         <div data-sources="java/1"></div>
       </section>
       <footer class="chapter-end"><a class="next" href="#java/2">Дальше · Лямбды и Stream API</a></footer>
@@ -141,14 +168,23 @@ counts.put(status, counts.getOrDefault(status, 0) + 1);
         <p class="subject">Java / ИТиП · ЛР 7</p>
         <h2 id="heading-java-7">Лямбды и Stream API</h2>
         <p class="chapter-lead">Проследить, как меняются данные в конвейере.</p>
-        <nav class="chapter-actions" aria-label="Разделы работы">
-          <a href="#scheme-java-7">Схема по шагам</a>
-          <a href="#code-java-2">Разбор кода</a>
-        </nav>
       </header>
-      <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#java-7-part-1">От обычного цикла к конвейеру</a></li><li><a href="#java-7-part-2">Проследи один элемент до конца</a></li><li><a href="#java-7-part-3">Одна таблица, разные ответы</a></li><li><a href="#java-7-part-4">Карта методов DataAnalytics</a></li><li><a href="#java-7-part-5">Что важно понять про выполнение</a></li></ol></details>
+      <nav class="chapter-actions" aria-label="Разделы работы">
+        <a href="#start-java-7">Основы</a>
+        <a href="#scheme-java-7">Схема</a>
+        <a href="#theory-java-7">Теория</a>
+        <a href="#code-java-2">Исходник</a>
+      </nav>
+      <section id="start-java-7" class="chapter-start" aria-labelledby="goal-java-7">
+      <div class="goal"><h3 id="goal-java-7">Зачем эта работа</h3><p><strong>Научиться обрабатывать список наблюдений через последовательность понятных операций.</strong></p><p>Есть список записей. Из него нужно оставить подходящие, изменить часть данных или собрать итог. В ЛР 6 эту работу делал цикл. Здесь ту же логику описываем шагами, которые можно читать сверху вниз.</p></div>
+      <h3>Основные понятия</h3><dl class="term-grid"><div><dt>Stream</dt><dd>Конвейер обработки элементов. Список хранит значения, а Stream описывает операции над входом.</dd></div><div><dt>Лямбда</dt><dd>Короткая функция без отдельного имени. Например, x → x больше 10 отвечает «да» или «нет» для каждого числа.</dd></div><div><dt>Терминальная операция</dt><dd>Последняя команда, которая запускает конвейер и получает ответ. Например, собрать список, посчитать элементы или найти максимум.</dd></div></dl>
+
+      <a class="file-index-link" href="#files-java-2">Что делает каждый файл <span aria-hidden="true">→</span></a>
+    </section>
       <section id="scheme-java-7" class="diagram lab" data-diagram="java/2"></section>
-      <div class="prose"><h3 id="java-7-part-1">От обычного цикла к конвейеру</h3>
+      <section id="theory-java-7" class="theory-section" aria-label="Теория">
+        <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#java-7-part-1">От обычного цикла к конвейеру</a></li><li><a href="#java-7-part-2">Проследи один элемент до конца</a></li><li><a href="#java-7-part-3">Одна таблица, разные ответы</a></li><li><a href="#java-7-part-4">Карта методов DataAnalytics</a></li><li><a href="#java-7-part-5">Что важно понять про выполнение</a></li></ol></details>
+        <div class="prose"><h3 id="java-7-part-1">От обычного цикла к конвейеру</h3>
 <p>В ЛР 6 был цикл: взять наблюдение, проверить условие, решить, что записать в результат. <strong>Stream</strong> позволяет описать те же действия как цепочку. Список хранит данные, а поток задаёт способ их обработки.</p>
 <p>Лямбда <code>sample -&gt; sample.status() == status</code> принимает наблюдение и отвечает «да» или «нет». <code>filter</code> сохраняет элемент, если ответ <code>true</code>. <code>map</code> преобразует каждый элемент. Ссылка <code>DataSample::source</code> — краткая запись для <code>sample -&gt; sample.source()</code>.</p>
 <pre><code class="language-java">return samples.stream()
@@ -261,8 +297,9 @@ counts.put(status, counts.getOrDefault(status, 0) + 1);
 <p><code>filter</code>, <code>map</code>, <code>max</code> работают за линейное число шагов по входу при постоянной стоимости обработки одного элемента. <code>sorted</code> должен накопить элементы и сравнить их, в общем случае это O(n log n). Поток используется один раз: после <code>count()</code> для нового <code>toList()</code> нужен новый <code>stream()</code>. А исходный список сохраняется, поскольку методы аналитики его не меняют.</p>
 <p>Следующая глава добавляет исполнение нескольких независимых задач. Начни её с простого различия: последовательные конвейеры из ЛР 7 выполняются обычным проходом, а в ЛР 8 способ распределения работы задаёт пул. <a href="https://github.com/Flameek/java-labs-flameek/tree/lab/07-streams/lab07">Код ЛР 7</a></p>
 </div>
+      </section>
       <section id="code-java-2" class="source-book" aria-label="Построчный разбор">
-        <p><a href="#scheme-java-7">К схеме</a></p>
+
         <div data-sources="java/2"></div>
       </section>
       <footer class="chapter-end"><a class="next" href="#java/3">Дальше · Задачи, потоки и Future</a></footer>
@@ -271,14 +308,23 @@ counts.put(status, counts.getOrDefault(status, 0) + 1);
         <p class="subject">Java / ИТиП · ЛР 8</p>
         <h2 id="heading-java-8">Задачи, потоки и Future</h2>
         <p class="chapter-lead">Разобраться, кто выполняет задачу и когда готов ответ.</p>
-        <nav class="chapter-actions" aria-label="Разделы работы">
-          <a href="#scheme-java-8">Схема по шагам</a>
-          <a href="#code-java-3">Разбор кода</a>
-        </nav>
       </header>
-      <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#java-8-part-1">Что происходит, когда задач несколько</a></li><li><a href="#java-8-part-2">От отправки до результата</a></li><li><a href="#java-8-part-3">Разбор возвращаемых типов</a></li><li><a href="#java-8-part-4">Ошибка одного массива и остановка всей обработки</a></li><li><a href="#java-8-part-5">Три вида отказа и их пути</a></li><li><a href="#java-8-part-6">Почему в тесте важнее порядок, чем скорость</a></li></ol></details>
+      <nav class="chapter-actions" aria-label="Разделы работы">
+        <a href="#start-java-8">Основы</a>
+        <a href="#scheme-java-8">Схема</a>
+        <a href="#theory-java-8">Теория</a>
+        <a href="#code-java-3">Исходник</a>
+      </nav>
+      <section id="start-java-8" class="chapter-start" aria-labelledby="goal-java-8">
+      <div class="goal"><h3 id="goal-java-8">Зачем эта работа</h3><p><strong>Запустить независимые задачи и сохранить порядок результатов, даже если задачи заканчиваются в разное время.</strong></p><p>Есть три части набора данных. Каждую можно посчитать отдельно. Мы поручаем их рабочим потокам, а затем собираем результаты так, чтобы было понятно, к какой части относится каждое число или ошибка.</p></div>
+      <h3>Основные понятия</h3><dl class="term-grid"><div><dt>Задача</dt><dd>Описание работы, например «посчитать сумму и среднее этого массива». Callable возвращает ответ.</dd></div><div><dt>Рабочий поток</dt><dd>Исполнитель задач. Пул даёт ему следующую задачу, когда он освобождается.</dd></div><div><dt>Future</dt><dd>Объект, через который клиент узнаёт результат. Если вычисление ещё идёт, get ждёт.</dd></div></dl>
+
+      <a class="file-index-link" href="#files-java-3">Что делает каждый файл <span aria-hidden="true">→</span></a>
+    </section>
       <section id="scheme-java-8" class="diagram lab" data-diagram="java/3"></section>
-      <div class="prose"><h3 id="java-8-part-1">Что происходит, когда задач несколько</h3>
+      <section id="theory-java-8" class="theory-section" aria-label="Теория">
+        <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#java-8-part-1">Что происходит, когда задач несколько</a></li><li><a href="#java-8-part-2">От отправки до результата</a></li><li><a href="#java-8-part-3">Разбор возвращаемых типов</a></li><li><a href="#java-8-part-4">Ошибка одного массива и остановка всей обработки</a></li><li><a href="#java-8-part-5">Три вида отказа и их пути</a></li><li><a href="#java-8-part-6">Почему в тесте важнее порядок, чем скорость</a></li></ol></details>
+        <div class="prose"><h3 id="java-8-part-1">Что происходит, когда задач несколько</h3>
 <p>Допустим, у программы есть три массива с числами. Для каждого надо вычислить сумму и среднее. Части независимы: вычисление для массива A не использует результат массива B. Последовательная версия обработает A, затем B и C в текущем потоке. Конкурентная может запустить несколько вычислений одновременно, если у неё есть свободные рабочие потоки.</p>
 <p><strong>Задача</strong> описывает, что выполнить. <strong>Поток</strong> исполняет команды. <strong>Пул</strong> управляет набором рабочих потоков и очередью задач. <code>Callable&lt;R&gt;</code> может вернуть результат, а <code>Future&lt;R&gt;</code> представляет результат, который может быть пока не готов.</p>
 <h3 id="java-8-part-2">От отправки до результата</h3>
@@ -344,8 +390,9 @@ for (Future&lt;TaskResult&lt;R&gt;&gt; future : futures) {
 <h3 id="java-8-part-6">Почему в тесте важнее порядок, чем скорость</h3>
 <p>Список результатов заполняет только клиент. Рабочие задачи возвращают значения через futures. Если бы задачи параллельно меняли общий счётчик через <code>count++</code>, они могли бы прочитать одно старое значение и потерять одно обновление. В тесте намеренно организуют обратный порядок завершения через синхронизацию, затем проверяют порядок выдачи. Ускорение зависит от объёма задач и накладных расходов, поэтому его нельзя требовать от теста маленького примера. <a href="https://github.com/Flameek/java-labs-flameek/blob/main/assignments/lab08-concurrency.md">Задание ЛР 8</a></p>
 </div>
+      </section>
       <section id="code-java-3" class="source-book" aria-label="Построчный разбор">
-        <p><a href="#scheme-java-8">К схеме</a></p>
+
         <div data-sources="java/3"></div>
       </section>
       <footer class="chapter-end"><a class="next" href="#siaod/7">Дальше · Поиск подстрок</a></footer>
@@ -354,14 +401,23 @@ for (Future&lt;TaskResult&lt;R&gt;&gt; future : futures) {
         <p class="subject">СИАОД · ЛР 7</p>
         <h2 id="heading-siaod-7">Поиск подстрок</h2>
         <p class="chapter-lead">Найти все вхождения и понять безопасные сдвиги.</p>
-        <nav class="chapter-actions" aria-label="Разделы работы">
-          <a href="#scheme-siaod-7">Схема по шагам</a>
-          <a href="#code-siaod-7">Разбор кода</a>
-        </nav>
       </header>
-      <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#siaod-7-part-1">Что именно ищет программа</a></li><li><a href="#siaod-7-part-2">КМП: сохранить уже проделанную работу</a></li><li><a href="#siaod-7-part-3">Как строятся π и переходы по ней</a></li><li><a href="#siaod-7-part-4">Сравнение альтернатив</a></li><li><a href="#siaod-7-part-5">Математика сдвига окна и сдвиг Бойера–Мура</a></li><li><a href="#siaod-7-part-6">Какие входы показывают разницу</a></li><li><a href="#siaod-7-part-7">Как читать результаты замеров</a></li></ol></details>
+      <nav class="chapter-actions" aria-label="Разделы работы">
+        <a href="#start-siaod-7">Основы</a>
+        <a href="#scheme-siaod-7">Схема</a>
+        <a href="#theory-siaod-7">Теория</a>
+        <a href="#code-siaod-7">Исходник</a>
+      </nav>
+      <section id="start-siaod-7" class="chapter-start" aria-labelledby="goal-siaod-7">
+      <div class="goal"><h3 id="goal-siaod-7">Зачем эта работа</h3><p><strong>Найти все места, где шаблон встречается в тексте, и понять, как ускорить поиск.</strong></p><p>В строке ababa подстрока aba начинается дважды. Задача — вернуть оба индекса, даже когда вхождения делят один символ, и сравнить четыре способа поиска.</p></div>
+      <h3>Основные понятия</h3><dl class="term-grid"><div><dt>Шаблон</dt><dd>Строка, которую ищем. Индекс ответа — позиция её первого символа, начиная с нуля.</dd></div><div><dt>Окно</dt><dd>Отрезок текста длиной с шаблон. В наивном поиске перебираются все допустимые окна.</dd></div><div><dt>Граница строки</dt><dd>Кусок, который одновременно совпадает с началом и концом строки. КМП использует длину границы, чтобы сохранить часть уже совпавших символов.</dd></div></dl>
+
+      <a class="file-index-link" href="#files-siaod-7">Что делает каждый файл <span aria-hidden="true">→</span></a>
+    </section>
       <section id="scheme-siaod-7" class="diagram lab" data-diagram="siaod/7"></section>
-      <div class="prose"><h3 id="siaod-7-part-1">Что именно ищет программа</h3>
+      <section id="theory-siaod-7" class="theory-section" aria-label="Теория">
+        <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#siaod-7-part-1">Что именно ищет программа</a></li><li><a href="#siaod-7-part-2">КМП: сохранить уже проделанную работу</a></li><li><a href="#siaod-7-part-3">Как строятся π и переходы по ней</a></li><li><a href="#siaod-7-part-4">Сравнение альтернатив</a></li><li><a href="#siaod-7-part-5">Математика сдвига окна и сдвиг Бойера–Мура</a></li><li><a href="#siaod-7-part-6">Какие входы показывают разницу</a></li><li><a href="#siaod-7-part-7">Как читать результаты замеров</a></li></ol></details>
+        <div class="prose"><h3 id="siaod-7-part-1">Что именно ищет программа</h3>
 <p>Текст — строка, <strong>шаблон</strong> — строка, которую ищем внутри неё. Ответ состоит из индексов, с которых начинается шаблон, с нумерацией от нуля. В <code>ababa</code> шаблон <code>aba</code> начинается в 0 и 2. Совпадения пересекаются: символ с индексом 2 принадлежит обоим.</p>
 <p>Наивный алгоритм перебирает все допустимые позиции начала и проверяет каждое окно слева направо. Для <code>ababa</code> окна длины 3 — <code>aba</code>, <code>bab</code>, <code>aba</code>. Если длины текста и шаблона равны n и m, окон n−m+1. Работа до m сравнений на окно даёт худшую оценку O(nm). Этот алгоритм удобно использовать как эталон.</p>
 <h3 id="siaod-7-part-2">КМП: сохранить уже проделанную работу</h3>
@@ -406,8 +462,9 @@ for (Future&lt;TaskResult&lt;R&gt;&gt; future : futures) {
 <h3 id="siaod-7-part-7">Как читать результаты замеров</h3>
 <p>Сначала проверь, что у всех режимов одинаковые позиции. Затем сравни число посимвольных проверок и время. В Рабине–Карпе небольшой счётчик сравнений уживается с заметным временем на пересчёт хеша. В эксперименте используют один текст и шаблон для всех алгоритмов, прогрев и медиану пяти запусков. Так объяснение опирается на конкретный вход, а не на название метода. <a href="https://github.com/Flameek/second_year/tree/main/lab_07">Код и результаты ЛР 7</a></p>
 </div>
+      </section>
       <section id="code-siaod-7" class="source-book" aria-label="Построчный разбор">
-        <p><a href="#scheme-siaod-7">К схеме</a></p>
+
         <div data-sources="siaod/7"></div>
       </section>
       <footer class="chapter-end"><a class="next" href="#siaod/8">Дальше · Хеш-таблица с цепочками</a></footer>
@@ -416,14 +473,23 @@ for (Future&lt;TaskResult&lt;R&gt;&gt; future : futures) {
         <p class="subject">СИАОД · ЛР 8</p>
         <h2 id="heading-siaod-8">Хеш-таблица с цепочками</h2>
         <p class="chapter-lead">Пройти путь от ключа к бакету и обратно.</p>
-        <nav class="chapter-actions" aria-label="Разделы работы">
-          <a href="#scheme-siaod-8">Схема по шагам</a>
-          <a href="#code-siaod-8">Разбор кода</a>
-        </nav>
       </header>
-      <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#siaod-8-part-1">Из строки в номер ячейки</a></li><li><a href="#siaod-8-part-2">От поля объекта к бакету</a></li><li><a href="#siaod-8-part-3">Что делают put, get и delete</a></li><li><a href="#siaod-8-part-4">Почему при росте меняются индексы</a></li><li><a href="#siaod-8-part-5">Проследи одну последовательность изменений</a></li><li><a href="#siaod-8-part-6">Проверка эксперимента</a></li><li><a href="#siaod-8-part-7">Гарантии и цена</a></li></ol></details>
+      <nav class="chapter-actions" aria-label="Разделы работы">
+        <a href="#start-siaod-8">Основы</a>
+        <a href="#scheme-siaod-8">Схема</a>
+        <a href="#theory-siaod-8">Теория</a>
+        <a href="#code-siaod-8">Исходник</a>
+      </nav>
+      <section id="start-siaod-8" class="chapter-start" aria-labelledby="goal-siaod-8">
+      <div class="goal"><h3 id="goal-siaod-8">Зачем эта работа</h3><p><strong>Хранить пары «ключ и значение» и быстро находить значение по ключу.</strong></p><p>Пусть ключ — имя пользователя, а значение — его счёт. Массив умеет искать по номеру ячейки. Хеш-таблица сама переводит имя в номер и умеет хранить несколько ключей рядом, если номера совпали.</p></div>
+      <h3>Основные понятия</h3><dl class="term-grid"><div><dt>Бакет</dt><dd>Ячейка массива таблицы. В этой работе внутри неё лежит список пар.</dd></div><div><dt>Хеш и коллизия</dt><dd>Хеш вычисляет номер бакета по ключу. Коллизия происходит, когда два разных ключа получили один номер.</dd></div><div><dt>Перехеширование</dt><dd>Перенос пар после роста массива. Номер бакета зависит от ёмкости, поэтому его вычисляют заново.</dd></div></dl>
+
+      <a class="file-index-link" href="#files-siaod-8">Что делает каждый файл <span aria-hidden="true">→</span></a>
+    </section>
       <section id="scheme-siaod-8" class="diagram lab" data-diagram="siaod/8"></section>
-      <div class="prose"><h3 id="siaod-8-part-1">Из строки в номер ячейки</h3>
+      <section id="theory-siaod-8" class="theory-section" aria-label="Теория">
+        <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#siaod-8-part-1">Из строки в номер ячейки</a></li><li><a href="#siaod-8-part-2">От поля объекта к бакету</a></li><li><a href="#siaod-8-part-3">Что делают put, get и delete</a></li><li><a href="#siaod-8-part-4">Почему при росте меняются индексы</a></li><li><a href="#siaod-8-part-5">Проследи одну последовательность изменений</a></li><li><a href="#siaod-8-part-6">Проверка эксперимента</a></li><li><a href="#siaod-8-part-7">Гарантии и цена</a></li></ol></details>
+        <div class="prose"><h3 id="siaod-8-part-1">Из строки в номер ячейки</h3>
 <p>В обычном массиве быстро получить значение по числовому индексу. Хеш-таблица позволяет искать по строковому <strong>ключу</strong>, например <code>&quot;cat&quot;</code>. Сначала хеш-функция переводит ключ в номер ячейки, или <strong>бакета</strong>. Внутри бакета хранится цепочка пар «ключ, значение».</p>
 <p>Полиномиальный хеш в работе вычисляется так:</p>
 <pre><code class="language-python">result = 0
@@ -457,8 +523,9 @@ for char in key:
 <p>При длине ключа k хеш вычисляется за O(k). При хорошем распределении ожидаемое число проверок в цепочке связано с α. Если все n ключей попали в один бакет, приходится проверить до n ключей. Удвоение делает перестройки редкими: отдельный rehash дорогой, но по длинной серии вставок его стоимость амортизируется.</p>
 <p>В ДЗ 3 эта таблица будет хранить счётчики событий. В ДЗ 4 — списки кандидатов по битовой подписи. <a href="https://github.com/Flameek/second_year/tree/main/lab_08">Код и результаты ЛР 8</a></p>
 </div>
+      </section>
       <section id="code-siaod-8" class="source-book" aria-label="Построчный разбор">
-        <p><a href="#scheme-siaod-8">К схеме</a></p>
+
         <div data-sources="siaod/8"></div>
       </section>
       <footer class="chapter-end"><a class="next" href="#siaod/9">Дальше · Как проверить QuickSort</a></footer>
@@ -467,14 +534,23 @@ for char in key:
         <p class="subject">СИАОД · ДЗ 1</p>
         <h2 id="heading-task-1">Как проверить QuickSort</h2>
         <p class="chapter-lead">Найти контрпример и объяснить сложность.</p>
-        <nav class="chapter-actions" aria-label="Разделы работы">
-          <a href="#scheme-task-1">Схема по шагам</a>
-          <a href="#code-siaod-9">Разбор кода</a>
-        </nav>
       </header>
-      <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#task-1-part-1">Как проверить сортировку</a></li><li><a href="#task-1-part-2">Как устроена проверка verify</a></li><li><a href="#task-1-part-3">Где ошибка исходного QuickSort</a></li><li><a href="#task-1-part-4">Почему исправление кратностей не решает худший случай</a></li><li><a href="#task-1-part-5">Куда уходит время и память</a></li><li><a href="#task-1-part-6">Как читать итог работы</a></li></ol></details>
+      <nav class="chapter-actions" aria-label="Разделы работы">
+        <a href="#start-task-1">Основы</a>
+        <a href="#scheme-task-1">Схема</a>
+        <a href="#theory-task-1">Теория</a>
+        <a href="#code-siaod-9">Исходник</a>
+      </nav>
+      <section id="start-task-1" class="chapter-start" aria-labelledby="goal-task-1">
+      <div class="goal"><h3 id="goal-task-1">Зачем эта работа</h3><p><strong>Найти ошибку в сортировке, дать проверяемый контрпример и объяснить сложность исправления.</strong></p><p>Исходная программа выглядит правдоподобно. На части массивов выдаёт хороший ответ. Чтобы проверить её, нужно отдельно проверить порядок и убедиться, что ни один входной элемент не исчез.</p></div>
+      <h3>Основные понятия</h3><dl class="term-grid"><div><dt>Кратность</dt><dd>Сколько раз значение встречается. В [2, 1, 2] двойка встречается дважды.</dd></div><div><dt>Опора</dt><dd>Элемент, относительно которого QuickSort делит массив на группы.</dd></div><div><dt>Контрпример</dt><dd>Конкретный вход, на котором программа нарушает своё обещание. Для потери дублей хватит [1, 1].</dd></div></dl>
+
+      <a class="file-index-link" href="#files-siaod-9">Что делает каждый файл <span aria-hidden="true">→</span></a>
+    </section>
       <section id="scheme-task-1" class="diagram lab" data-diagram="siaod/9"></section>
-      <div class="prose"><h3 id="task-1-part-1">Как проверить сортировку</h3>
+      <section id="theory-task-1" class="theory-section" aria-label="Теория">
+        <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#task-1-part-1">Как проверить сортировку</a></li><li><a href="#task-1-part-2">Как устроена проверка verify</a></li><li><a href="#task-1-part-3">Где ошибка исходного QuickSort</a></li><li><a href="#task-1-part-4">Почему исправление кратностей не решает худший случай</a></li><li><a href="#task-1-part-5">Куда уходит время и память</a></li><li><a href="#task-1-part-6">Как читать итог работы</a></li></ol></details>
+        <div class="prose"><h3 id="task-1-part-1">Как проверить сортировку</h3>
 <p>Результат сортировки должен выполнять два условия одновременно: числа идут по неубыванию, а каждое значение встречается столько же раз, сколько во входе. Массив <code>[1, 3]</code> упорядочен, но для входа <code>[3, 1, 3, 3]</code> он потерял две тройки. Поэтому программа отдельно проверяет соседние элементы, кратности через <code>Counter</code> и результат через эталон <code>sorted()</code>. Копия <code>saved</code> нужна, чтобы также обнаружить изменение входного массива.</p>
 <h3 id="task-1-part-2">Как устроена проверка verify</h3>
 <p>Функция получает проверяемую сортировку fn. Она строит одни и те же классы случаев: пустой, один элемент, все равны, два направления порядка, случайные числа с отрицательными значениями и повторами. Перед вызовом сохраняет saved. Упорядоченность проверяется по соседним элементам. Counter проверяет кратности. Сравнение с sorted(saved) даёт независимый эталон, а xs == saved подтверждает сохранность входа.</p>
@@ -494,8 +570,9 @@ for char in key:
 <h3 id="task-1-part-6">Как читать итог работы</h3>
 <p>Граничные примеры показывают конкретную ошибку, а случайные входы с фиксированным seed расширяют проверенное множество. В опубликованном прогоне исходная версия дала 288 ошибок из 308 тестов, исправленная — ноль на тех же входах. Замеры отдельно показывают деградацию на прямом и обратном порядке. Проход тестов подтверждает поведение на проверенных входах; вывод о худшей сложности следует из анализа разбиений. <a href="https://github.com/Flameek/second_year/tree/main/tasks/01">Код и протокол ДЗ 1</a></p>
 </div>
+      </section>
       <section id="code-siaod-9" class="source-book" aria-label="Построчный разбор">
-        <p><a href="#scheme-task-1">К схеме</a></p>
+
         <div data-sources="siaod/9"></div>
       </section>
       <footer class="chapter-end"><a class="next" href="#siaod/10">Дальше · Высота дерева поиска</a></footer>
@@ -504,14 +581,23 @@ for char in key:
         <p class="subject">СИАОД · ДЗ 2</p>
         <h2 id="heading-task-2">Высота дерева поиска</h2>
         <p class="chapter-lead">Связать порядок вставок со стоимостью поиска.</p>
-        <nav class="chapter-actions" aria-label="Разделы работы">
-          <a href="#scheme-task-2">Схема по шагам</a>
-          <a href="#code-siaod-10">Разбор кода</a>
-        </nav>
       </header>
-      <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#task-2-part-1">Минимум теории про дерево поиска</a></li><li><a href="#task-2-part-2">Одни ключи, две формы</a></li><li><a href="#task-2-part-3">Свяжи глубину с одним конкретным поиском</a></li><li><a href="#task-2-part-4">Как программа измеряет глубину</a></li><li><a href="#task-2-part-5">Разбор metrics и контрольных ответов</a></li><li><a href="#task-2-part-6">Зачем нужны повороты</a></li><li><a href="#task-2-part-7">Что показывают графики</a></li></ol></details>
+      <nav class="chapter-actions" aria-label="Разделы работы">
+        <a href="#start-task-2">Основы</a>
+        <a href="#scheme-task-2">Схема</a>
+        <a href="#theory-task-2">Теория</a>
+        <a href="#code-siaod-10">Исходник</a>
+      </nav>
+      <section id="start-task-2" class="chapter-start" aria-labelledby="goal-task-2">
+      <div class="goal"><h3 id="goal-task-2">Зачем эта работа</h3><p><strong>Объяснить, почему одинаковые ключи могут дать быстрый поиск в одном дереве и медленный в другом.</strong></p><p>Обычное дерево поиска строится из последовательности вставок. Первое число становится корнем. Остальные идут влево либо вправо. Те же числа в другом порядке могут дать совсем другую форму.</p></div>
+      <h3>Основные понятия</h3><dl class="term-grid"><div><dt>Узел и ссылки</dt><dd>Узел хранит ключ и две ссылки. По ссылкам можно перейти к левому и правому детям.</dd></div><div><dt>Глубина</dt><dd>Сколько переходов от корня до конкретного узла. У корня глубина 0.</dd></div><div><dt>Высота</dt><dd>Максимальная глубина в дереве. Она объясняет длину самого длинного пути, который может понадобиться при поиске.</dd></div></dl>
+
+      <a class="file-index-link" href="#files-siaod-10">Что делает каждый файл <span aria-hidden="true">→</span></a>
+    </section>
       <section id="scheme-task-2" class="diagram lab" data-diagram="siaod/10"></section>
-      <div class="prose"><h3 id="task-2-part-1">Минимум теории про дерево поиска</h3>
+      <section id="theory-task-2" class="theory-section" aria-label="Теория">
+        <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#task-2-part-1">Минимум теории про дерево поиска</a></li><li><a href="#task-2-part-2">Одни ключи, две формы</a></li><li><a href="#task-2-part-3">Свяжи глубину с одним конкретным поиском</a></li><li><a href="#task-2-part-4">Как программа измеряет глубину</a></li><li><a href="#task-2-part-5">Разбор metrics и контрольных ответов</a></li><li><a href="#task-2-part-6">Зачем нужны повороты</a></li><li><a href="#task-2-part-7">Что показывают графики</a></li></ol></details>
+        <div class="prose"><h3 id="task-2-part-1">Минимум теории про дерево поиска</h3>
 <p>Узел бинарного дерева хранит ключ и две ссылки. В <strong>бинарном дереве поиска</strong> все ключи его левого поддерева меньше ключа узла, все ключи правого — больше. Поэтому при поиске сравнение с текущим ключом выбирает одну ветку. Вставка идёт тем же путём до свободной ссылки. В реализации ЛР 5 повторный ключ не добавляет новый узел.</p>
 <p><strong>Глубина</strong> узла — число переходов от корня. У корня глубина 0. <strong>Высота</strong> дерева — максимальная глубина, для пустого дерева в работе используется −1. Средняя глубина — сумма глубин, делённая на число узлов.</p>
 <h3 id="task-2-part-2">Одни ключи, две формы</h3>
@@ -534,8 +620,9 @@ for char in key:
 <p>Для случайного и возрастающего порядка строят деревья на нескольких размерах и сравнивают измерения. При 10 000 ключей в опубликованном варианте случайная перестановка дала высоту 28, возрастающая — 9999. Это объясняет разницу в числе посещённых узлов: стоимость вставки, поиска и удаления зависит от длины пути O(h+1).</p>
 <p>Обычное BST может быть низким на удачной перестановке, но сама структура не ограничивает его высоту логарифмом. AVL дополнительно ограничивает разность высот детей единицей. При нарушении условия дерево восстанавливает баланс поворотами, которые сохраняют порядок ключей. За это приходится хранить сведения о высоте или балансе и обновлять их при изменениях. <a href="https://github.com/Flameek/second_year/tree/main/tasks/02">Код и замеры ДЗ 2</a></p>
 </div>
+      </section>
       <section id="code-siaod-10" class="source-book" aria-label="Построчный разбор">
-        <p><a href="#scheme-task-2">К схеме</a></p>
+
         <div data-sources="siaod/10"></div>
       </section>
       <footer class="chapter-end"><a class="next" href="#siaod/11">Дальше · Аномалии в журнале</a></footer>
@@ -544,14 +631,23 @@ for char in key:
         <p class="subject">СИАОД · ДЗ 3</p>
         <h2 id="heading-task-3">Аномалии в журнале</h2>
         <p class="chapter-lead">Соединить хеш-таблицу, окно и поиск подстрок.</p>
-        <nav class="chapter-actions" aria-label="Разделы работы">
-          <a href="#scheme-task-3">Схема по шагам</a>
-          <a href="#code-siaod-11">Разбор кода</a>
-        </nav>
       </header>
-      <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#task-3-part-1">Как устроен журнал</a></li><li><a href="#task-3-part-2">Что делает read_log и зачем сохранять индекс строки</a></li><li><a href="#task-3-part-3">Окно и два указателя</a></li><li><a href="#task-3-part-4">Как объединяются два способа поиска</a></li><li><a href="#task-3-part-5">Почему объединение окон не обязано повторно обходить строки</a></li><li><a href="#task-3-part-6">Как читать precision и recall</a></li></ol></details>
+      <nav class="chapter-actions" aria-label="Разделы работы">
+        <a href="#start-task-3">Основы</a>
+        <a href="#scheme-task-3">Схема</a>
+        <a href="#theory-task-3">Теория</a>
+        <a href="#code-siaod-11">Исходник</a>
+      </nav>
+      <section id="start-task-3" class="chapter-start" aria-labelledby="goal-task-3">
+      <div class="goal"><h3 id="goal-task-3">Зачем эта работа</h3><p><strong>Обнаружить подозрительные строки в синтетическом журнале и измерить, насколько хорошо это получилось.</strong></p><p>Журнал — список событий с временем, процессом, типом и текстом. Работа ищет всплески одинаковых событий и отдельные текстовые совпадения. После этого сравнивает находки с известным ответом.</p></div>
+      <h3>Основные понятия</h3><dl class="term-grid"><div><dt>Частота</dt><dd>Сколько раз произошло событие. Здесь считаем отдельно по сочетанию процесса и типа.</dd></div><div><dt>Окно</dt><dd>Промежуток в десять секунд. По нему можно заметить несколько событий, которые происходят слишком близко по времени.</dd></div><div><dt>Точность и полнота</dt><dd>Точность отвечает, сколько находок верны. Полнота отвечает, какую долю настоящих событий удалось найти.</dd></div></dl>
+
+      <a class="file-index-link" href="#files-siaod-11">Что делает каждый файл <span aria-hidden="true">→</span></a>
+    </section>
       <section id="scheme-task-3" class="diagram lab" data-diagram="siaod/11"></section>
-      <div class="prose"><h3 id="task-3-part-1">Как устроен журнал</h3>
+      <section id="theory-task-3" class="theory-section" aria-label="Теория">
+        <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#task-3-part-1">Как устроен журнал</a></li><li><a href="#task-3-part-2">Что делает read_log и зачем сохранять индекс строки</a></li><li><a href="#task-3-part-3">Окно и два указателя</a></li><li><a href="#task-3-part-4">Как объединяются два способа поиска</a></li><li><a href="#task-3-part-5">Почему объединение окон не обязано повторно обходить строки</a></li><li><a href="#task-3-part-6">Как читать precision и recall</a></li></ol></details>
+        <div class="prose"><h3 id="task-3-part-1">Как устроен журнал</h3>
 <p>Журнал — таблица событий. В каждой строке есть время, процесс, тип события и текстовое описание. В работе используется синтетический журнал. Ищут два вида отклонений: необычно много событий одного типа за короткое время и появление заданного текста в описании.</p>
 <p>Первый проход отвечает на вопрос «сколько событий каждого типа было у каждого процесса?». Составной ключ склеивает процесс и тип через разделитель. Например, <code>app + разделитель + login</code> становится отдельным ключом хеш-таблицы. <code>get(key, 0) + 1</code> читает прежний счётчик или ноль, затем <code>put</code> сохраняет значение. Итог сверяют с <code>collections.Counter</code>.</p>
 <h3 id="task-3-part-2">Что делает read_log и зачем сохранять индекс строки</h3>
@@ -573,8 +669,9 @@ for char in key:
 <p>Допустим, детектор отметил <code>{2, 3, 7, 9}</code>, а генератор внедрил аномалии в <code>{2, 7, 8}</code>. Верные находки TP — 2 и 7. Ложные находки FP — 3 и 9, пропуск FN — 8. <strong>Precision</strong> равен 2/4, доле верных среди отмеченных. <strong>Recall</strong> равен 2/3, доле найденных среди всех истинных.</p>
 <p>В опубликованном прогоне TP=189, FP=2, FN=0. Две обычные строки оказались внутри интервала всплеска. Файл-ответ читается после детекции: иначе программа могла бы использовать правильные индексы вместо правил обнаружения. <a href="https://github.com/Flameek/second_year/tree/main/tasks/03">Код и результаты ДЗ 3</a></p>
 </div>
+      </section>
       <section id="code-siaod-11" class="source-book" aria-label="Построчный разбор">
-        <p><a href="#scheme-task-3">К схеме</a></p>
+
         <div data-sources="siaod/11"></div>
       </section>
       <footer class="chapter-end"><a class="next" href="#siaod/12">Дальше · Косинусная близость и LSH</a></footer>
@@ -583,14 +680,23 @@ for char in key:
         <p class="subject">СИАОД · ДЗ 4</p>
         <h2 id="heading-task-4">Косинусная близость и LSH</h2>
         <p class="chapter-lead">Понять, как быстрый поиск теряет часть точных соседей.</p>
-        <nav class="chapter-actions" aria-label="Разделы работы">
-          <a href="#scheme-task-4">Схема по шагам</a>
-          <a href="#code-siaod-12">Разбор кода</a>
-        </nav>
       </header>
-      <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#task-4-part-1">От вектора к сходству</a></li><li><a href="#task-4-part-2">Как вычислить одну оценку вручную</a></li><li><a href="#task-4-part-3">Точный поиск и приближённый поиск</a></li><li><a href="#task-4-part-4">Что конкретно делают normalize, sign, index и top</a></li><li><a href="#task-4-part-5">Цена ускорения и как её измерить</a></li></ol></details>
+      <nav class="chapter-actions" aria-label="Разделы работы">
+        <a href="#start-task-4">Основы</a>
+        <a href="#scheme-task-4">Схема</a>
+        <a href="#theory-task-4">Теория</a>
+        <a href="#code-siaod-12">Исходник</a>
+      </nav>
+      <section id="start-task-4" class="chapter-start" aria-labelledby="goal-task-4">
+      <div class="goal"><h3 id="goal-task-4">Зачем эта работа</h3><p><strong>Найти похожие вакансии и увидеть, как ускорение меняет качество выдачи.</strong></p><p>Резюме и вакансии представлены наборами чисел. Сначала сравниваем запрос со всеми вакансиями. Затем пробуем заранее распределить их по группам и проверять только одну подходящую группу.</p></div>
+      <h3>Основные понятия</h3><dl class="term-grid"><div><dt>Вектор</dt><dd>Набор координат. В двумерном примере его можно представить стрелкой от начала координат.</dd></div><div><dt>Косинусная близость</dt><dd>Показывает, похожи ли направления двух векторов. Одинаковое направление даёт 1, перпендикулярное — 0.</dd></div><div><dt>LSH и recall</dt><dd>LSH быстро отбирает кандидатов по подписи. Recall показывает, какая доля точных соседей осталась в приближённом ответе.</dd></div></dl>
+
+      <a class="file-index-link" href="#files-siaod-12">Что делает каждый файл <span aria-hidden="true">→</span></a>
+    </section>
       <section id="scheme-task-4" class="diagram lab" data-diagram="siaod/12"></section>
-      <div class="prose"><h3 id="task-4-part-1">От вектора к сходству</h3>
+      <section id="theory-task-4" class="theory-section" aria-label="Теория">
+        <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#task-4-part-1">От вектора к сходству</a></li><li><a href="#task-4-part-2">Как вычислить одну оценку вручную</a></li><li><a href="#task-4-part-3">Точный поиск и приближённый поиск</a></li><li><a href="#task-4-part-4">Что конкретно делают normalize, sign, index и top</a></li><li><a href="#task-4-part-5">Цена ускорения и как её измерить</a></li></ol></details>
+        <div class="prose"><h3 id="task-4-part-1">От вектора к сходству</h3>
 <p>Вектор — упорядоченный список чисел. В работе каждый вектор представляет резюме или вакансию. Нужно выбрать вакансии, чьи векторы направлены примерно туда же, куда вектор резюме.</p>
 <p>Для векторов <code>(a,b)</code> и <code>(c,d)</code> <strong>скалярное произведение</strong> равно <code>a·c + b·d</code>. Чтобы сравнивать направления, делим это произведение на длины обоих векторов. Получается <strong>косинусная близость</strong>. Если длины равны 1, скалярное произведение уже равно косинусу. Поэтому в <code>normalize</code> каждый вектор заранее делят на его длину. Нулевой вектор такая функция отклоняет, поскольку деление на ноль не определено.</p>
 <h3 id="task-4-part-2">Как вычислить одну оценку вручную</h3>
@@ -647,14 +753,15 @@ for char in key:
 <p>При большем числе плоскостей бакеты часто мельче. Кандидатов меньше, а шанс потерять хорошего соседа выше. В опубликованном опыте для 4 плоскостей recall@10 составил около 96%, для 16 — около 61%. Это результат конкретного набора данных, числа плоскостей и способа поиска в одном бакете.</p>
 <p>Для N вакансий размерности d точный просмотр оценивает все N векторов за O(Nd), затем полная сортировка в этом коде добавляет O(N log N). Индекс LSH строится заранее с O(Nmd) вычислений для m плоскостей. Запрос тратит O(md) на подпись, затем оценивает и сортирует B кандидатов. Поэтому выигрыш зависит от B и от того, сколько запросов успеют окупить построение индекса. <a href="https://github.com/Flameek/second_year/tree/main/tasks/04">Код и замеры ДЗ 4</a></p>
 </div>
+      </section>
       <section id="code-siaod-12" class="source-book" aria-label="Построчный разбор">
-        <p><a href="#scheme-task-4">К схеме</a></p>
+
         <div data-sources="siaod/12"></div>
       </section>
       <footer class="chapter-end"><a class="next" href="#plan">Вернуться к плану</a></footer>
     </article></div>
     </div>
   </main>
-  <script src="./traces.js?v=7"></script><script src="./reader.js?v=7"></script><script src="./activities.js?v=7"></script><script src="./source-book.js?v=7"></script><script src="./diagrams.js?v=7"></script><script src="./source-reader.js?v=7"></script>
+  <script src="./traces.js?v=9"></script><script src="./reader.js?v=9"></script><script src="./activities.js?v=9"></script><script src="./source-book.js?v=9"></script><script src="./diagrams.js?v=9"></script><script src="./source-reader.js?v=9"></script><script src="./navigation.js?v=9"></script>
 </body>
 </html>

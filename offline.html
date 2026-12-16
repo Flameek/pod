@@ -213,19 +213,142 @@ main { width: min(100% - 48px, 1180px); margin: 0 auto; padding-bottom: 60px; }
 @media (max-width: 760px) {
   .diagram-form, .source-controls { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* The reading layout keeps an editorial column and gives diagrams their own stage. */
+.topbar { background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(14px); }
+.topbar-inner { min-height: 60px; }
+.topbar .subject-links { margin-left: auto; }
+.quick-nav { position: relative; }
+.quick-nav summary { display: flex; gap: 7px; align-items: center; padding: 8px 11px; min-height: 44px; list-style: none; cursor: pointer; border: 1px solid var(--rule); border-radius: 7px; }
+.quick-nav summary::-webkit-details-marker { display: none; }
+.quick-nav[open] summary { border-color: var(--acid); color: var(--acid); }
+.quick-nav > nav { position: absolute; z-index: 4; display: block; right: 0; top: calc(100% + 9px); width: min(320px, 91vw); max-height: 70dvh; overflow: auto; background: var(--surface); padding: 8px 13px; border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 14px 40px #0008; }
+.quick-nav ol { list-style: none; padding: 0; margin: 0; }
+.quick-nav nav a { display: flex; padding-inline: 8px; white-space: normal; border-radius: 5px; }
+.quick-nav a[aria-current], .book-nav a[aria-current] { color: var(--acid); background: #e3ff0b0d; }
+
+.intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .92fr); gap: clamp(24px, 7vw, 110px); align-items: center; }
+.intro h1 { font-size: clamp(3.35rem, 8.5vw, 8rem); letter-spacing: -.059em; margin-bottom: 20px; }
+.intro-action { gap: 14px; }
+.graph-preview { min-width: 0; display: grid; grid-template-rows: auto minmax(150px, 1fr) auto auto; min-height: 348px; color: var(--ink); text-decoration: none; background: var(--surface); border: 1px solid var(--rule); border-radius: 13px; overflow: hidden; }
+.graph-preview:hover { color: var(--ink); border-color: var(--acid); }
+.preview-top, .preview-open { display: flex; justify-content: space-between; gap: 12px; padding: 12px 15px; font-size: .85rem; }
+.preview-top { color: var(--text); border-bottom: 1px solid var(--rule); }
+.preview-open { color: var(--acid); font-weight: 650; border-top: 1px solid var(--rule); }
+.preview-tree { position: relative; background: radial-gradient(circle, #53564b 1px, transparent 1px) 0 0/19px 19px, #0d1010; min-height: 170px; }
+.preview-tree svg { width: 100%; max-height: 235px; height: 100%; display: block; }
+.preview-tree svg path { stroke: #8d9787; stroke-width: 1.6; }
+.preview-tree svg .active-edge { stroke: var(--acid); stroke-width: 2; }
+.preview-tree circle { fill: #14171a; stroke: #8d9787; stroke-width: 1.25; }
+.preview-tree text { fill: var(--ink); font: 700 15px Onest, sans-serif; text-anchor: middle; dominant-baseline: middle; }
+.preview-tree .preview-active circle { fill: var(--acid); stroke: var(--acid); }
+.preview-tree .preview-active text { fill: var(--bg); }
+.preview-code { display: grid; gap: 4px; padding: 11px 15px; font-size: .83rem; color: var(--text); }
+.preview-code code { color: var(--ink); }
+.plan { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
+.plan > h2, .plan > .plan-lead { grid-column: 1/-1; }
+.plan > .plan-lead { margin: 0; }
+.plan-group { display: flex; flex-direction: column; min-width: 0; margin-top: 4px; padding: 15px; background: var(--surface); border: 1px solid var(--rule); border-radius: 9px; }
+.plan-group > p:last-of-type { min-height: 3.1em; }
+.plan-group ol { margin-top: 12px; }
+.plan-group li:first-child { border-top: 1px solid var(--rule); }
+.plan-group li a { padding-block: 4px; }
+.book { grid-template-columns: minmax(182px, 1fr) minmax(0,4fr); gap: clamp(20px,4vw,55px); }
+.book-nav a { display: flex; padding-inline: 8px; border-left: 2px solid transparent; }
+.book-nav a[aria-current] { border-left-color: var(--acid); }
+.chapters { max-width: 940px; }
+.chapter-head { margin: 0 0 16px; }
+.chapter-actions { position: sticky; z-index: 2; top: 60px; margin: 0 0 18px; padding: 4px 0; flex-wrap: nowrap; gap: 4px; background: var(--bg); border-bottom: 1px solid var(--rule); }
+.chapter-actions a { padding: 0 12px; text-decoration: none; color: var(--text); border-bottom: 2px solid transparent; white-space: nowrap; }
+.chapter-actions a[aria-current], .chapter-actions a:hover { color: var(--acid); border-bottom-color: var(--acid); }
+.chapter-start, .diagram, .theory-section, .source-book, .prose > h3, .source-controls, .file-row { scroll-margin-top: 55px; }
+.chapter-start { margin-bottom: 22px; }
+.chapter-start h3 { font-size: 1.28rem; margin: 16px 0 9px; }
+.goal p { max-width: 71ch; margin: 6px 0; line-height: 1.55; color: var(--text); }
+.goal strong { color: var(--ink); }
+.term-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; margin: 0; }
+.term-grid div { background: var(--surface); border: 1px solid var(--rule); border-radius: 7px; padding: 11px 12px; }
+.term-grid dt { color: var(--acid); font-weight: 650; }
+.term-grid dd { color: var(--text); margin: 6px 0 0; font-size: .94rem; line-height: 1.52; }
+.prose { max-width: 74ch; }
+.diagram { border: 1px solid var(--rule); border-radius: 11px; }
+.diagram-examples { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+.diagram-input { margin: 10px 0; color: var(--text); }
+.diagram-input summary { cursor: pointer; padding: 7px 0; }
+.stack-actions { display: grid; grid-template-columns: minmax(95px, 130px) 1fr; gap: 0 10px; align-items: end; }
+.stack-actions .demo-controls { margin: 8px 0; }
+.diagram-playback { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; padding-top: 4px; border-top: 1px solid var(--rule); }
+.diagram-playback .demo-controls { margin: 7px 0; }
+.lab .step-scrubber { display: flex; gap: 9px; align-items: center; flex: 1; min-width: min(100%,160px); }
+.lab .step-scrubber span { white-space: nowrap; font-size: .82rem; }
+.lab .step-scrubber input { accent-color: var(--acid); padding: 0; min-height: 28px; background: transparent; border: 0; }
+[data-diagram-frame] { display: grid; grid-template-columns: minmax(0,1.22fr) minmax(0,1fr); gap: 9px; }
+.diagram-state { min-width: 0; background: #0e1013; border-top: 2px solid var(--rule); border-radius: 5px; padding: 10px 12px; }
+.diagram-state h4 { margin: 0 0 8px; }
+.diagram .diagram-source { min-width: 0; margin-top: 0; border-top: 2px solid var(--acid); }
+.diagram-source p { font-size: .93rem; }
+.diagram-source button { margin-top: 8px; }
+.source-book { margin-top: 26px; }
+.file-catalog { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,220px),1fr)); list-style: none; margin: 0; padding: 0; gap: 8px; }
+.file-catalog li { min-width: 0; background: var(--surface); padding: 8px 10px; border: 1px solid var(--rule); border-radius: 6px; }
+.file-catalog button { display: flex; width: 100%; gap: 7px; justify-content: space-between; align-items: center; text-align: left; min-height: 40px; padding: 0; border: 0; background: none; color: var(--acid); font: inherit; overflow-wrap: anywhere; cursor: pointer; }
+.file-catalog p { margin: 1px 0 5px; font-size: .91rem; }
+
+@media (max-width: 760px) {
+  .topbar-inner { min-height: 56px; justify-content: space-between; }
+  .topbar .subject-links { display: none; }
+  .quick-nav nav a { font-size: .95rem; }
+  .intro, .plan { grid-template-columns: minmax(0,1fr); gap: 13px; }
+  .intro { padding-block: 40px; gap: 24px; }
+  .intro h1 { font-size: clamp(3.3rem, 14vw, 5rem); }
+  .graph-preview { min-height: 270px; grid-template-rows: auto minmax(140px,1fr) auto auto; }
+  .preview-tree { min-height: 145px; }
+  .plan-group > p:last-of-type { min-height: 0; }
+  .chapter-actions { top: 56px; margin-bottom: 15px; }
+  .chapter-actions a { padding-inline: 9px; font-size: .93rem; }
+  .term-grid, [data-diagram-frame] { grid-template-columns: 1fr; }
+  .stack-actions { grid-template-columns: 1fr; }
+  .stack-actions input { max-width: 160px; }
+  .lab .step-scrubber { min-width: 100%; }
+}
+@media print {
+  .chapter-actions { display: none; }
+  .intro { display: block; }
+  .graph-preview { display: none; }
+}
+.file-index-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 5px; color: var(--acid); font-weight: 650; }
+.source-book h3[id] { scroll-margin-top: 55px; }
 </style>
 </head>
 <body>
   <a class="skip" href="#main">К содержанию</a>
   <header class="topbar"><div class="topbar-inner">
     <a class="brand" href="#home" aria-label="POD, главная">P<span>O</span>D<small>FLAMEEK</small></a>
-    <nav aria-label="Предметы"><a href="#java">Java / ИТиП</a><a href="#siaod">СИАОД</a><a href="#tasks">Задачи</a></nav>
+    <nav class="subject-links" aria-label="Предметы"><a href="#java">Java / ИТиП</a><a href="#siaod">СИАОД</a><a href="#tasks">Задачи</a></nav>
+    <details class="quick-nav"><summary>Главы<span aria-hidden="true">⌄</span></summary>
+      <nav aria-label="Быстрый переход к главе"><a href="#plan">План обучения</a><ol><li><a href="#java/1">ЛР 6 · Дженерики и коллекции</a></li><li><a href="#java/2">ЛР 7 · Лямбды и Stream API</a></li><li><a href="#java/3">ЛР 8 · Задачи, потоки и Future</a></li><li><a href="#siaod/7">ЛР 7 · Поиск подстрок</a></li><li><a href="#siaod/8">ЛР 8 · Хеш-таблица с цепочками</a></li><li><a href="#siaod/9">ДЗ 1 · Как проверить QuickSort</a></li><li><a href="#siaod/10">ДЗ 2 · Высота дерева поиска</a></li><li><a href="#siaod/11">ДЗ 3 · Аномалии в журнале</a></li><li><a href="#siaod/12">ДЗ 4 · Косинусная близость и LSH</a></li></ol></nav>
+    </details>
   </div></header>
   <main id="main">
     <div class="intro" id="home">
-      <h1>Понять<br><em>лабораторные</em></h1>
-      <p>Девять глав по Java и СИАОД. Смотри, как меняются данные на схеме, и переходи к строке, которая за это отвечает. Полные исходники разобраны в каждой главе.</p>
-      <a class="primary intro-action" href="#plan">Открыть план</a>
+      <div class="intro-copy">
+        <h1>Разбери<br>свой <em>код</em></h1>
+        <p>Девять глав по Java и СИАОД. Пройди схему по шагам и посмотри, какая строка создаёт каждый результат.</p>
+        <a class="primary intro-action" href="#plan">К плану обучения <span aria-hidden="true">↓</span></a>
+      </div>
+      <a class="graph-preview" href="#scheme-task-2">
+        <span class="preview-top"><span>ДЗ 2 · дерево поиска</span><span aria-hidden="true">↗</span></span>
+        <span class="preview-tree" aria-hidden="true">
+          <svg viewBox="0 0 360 174"><path d="M170 40L103 82M170 40L252 82"/><path class="active-edge" d="M103 82L146 133"/>
+            <g><circle cx="170" cy="40" r="20"/><text x="170" y="40">8</text></g>
+            <g><circle cx="103" cy="82" r="20"/><text x="103" y="82">3</text></g>
+            <g><circle cx="252" cy="82" r="20"/><text x="252" y="82">10</text></g>
+            <g class="preview-active"><circle cx="146" cy="133" r="20"/><text x="146" y="133">6</text></g>
+          </svg>
+        </span>
+        <span class="preview-code"><code>node.right = Node(key)</code><span>Узел 6 становится правым ребёнком 3.</span></span>
+        <span class="preview-open">Открыть схему BST <span aria-hidden="true">→</span></span>
+      </a>
     </div>
     <section class="plan" id="plan" aria-labelledby="plan-heading">
       <h2 id="plan-heading">План обучения</h2>
@@ -241,20 +364,28 @@ main { width: min(100% - 48px, 1180px); margin: 0 auto; padding-bottom: 60px; }
         <p class="subject">Java / ИТиП · ЛР 6</p>
         <h2 id="heading-java-6">Дженерики и коллекции</h2>
         <p class="chapter-lead">Выбрать тип, стек и коллекцию под задачу.</p>
-        <nav class="chapter-actions" aria-label="Разделы работы">
-          <a href="#scheme-java-6">Схема по шагам</a>
-          <a href="#code-java-1">Разбор кода</a>
-        </nav>
       </header>
-      <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#java-6-part-1">Зачем здесь типы и коллекции</a></li><li><a href="#java-6-part-2">Как прочитать объявление Box</a></li><li><a href="#java-6-part-3">Стек как список с одной рабочей стороной</a></li><li><a href="#java-6-part-4">Как выбрать List, Set и Map</a></li><li><a href="#java-6-part-5">Разбор Stack и SampleAnalytics по методам</a></li><li><a href="#java-6-part-6">Какие проверки подтверждают контракт</a></li><li><a href="#java-6-part-7">Что важно унести дальше</a></li></ol></details>
+      <nav class="chapter-actions" aria-label="Разделы работы">
+        <a href="#start-java-6">Основы</a>
+        <a href="#scheme-java-6">Схема</a>
+        <a href="#theory-java-6">Теория</a>
+        <a href="#code-java-1">Исходник</a>
+      </nav>
+      <section id="start-java-6" class="chapter-start" aria-labelledby="goal-java-6">
+      <div class="goal"><h3 id="goal-java-6">Зачем эта работа</h3><p><strong>Научиться писать один контейнер для разных типов данных и выбирать коллекцию под задачу.</strong></p><p>Представь одну коробку для строк и другую для чисел. У обеих есть «положить» и «достать». Дженерик позволяет описать коробку один раз, а Java проверит, что в каждую кладут подходящие значения. В этой работе ты сначала строишь такую коробку, потом стек и применяешь коллекции к списку наблюдений.</p></div>
+      <h3>Основные понятия</h3><dl class="term-grid"><div><dt>Дженерик</dt><dd>Класс или метод с параметром типа. В Box&lt;T&gt; буква T — место для типа. В Box&lt;String&gt; на этом месте String, поэтому Java остановит попытку положить число ещё до запуска.</dd></div><div><dt>Контейнер</dt><dd>Объект, который хранит другие значения. Box хранит одно, стек хранит несколько. Стек позволяет работать с последним добавленным значением, как со стопкой тарелок.</dd></div><div><dt>Коллекция</dt><dd>Контейнер для нескольких значений. List хранит порядок, Set оставляет уникальные значения, Map связывает ключ со значением, например статус с количеством записей.</dd></div></dl>
+      <figure class="lab activity" data-activity="box"><noscript>Для расчёта включи JavaScript.</noscript></figure>
+      <a class="file-index-link" href="#files-java-1">Что делает каждый файл <span aria-hidden="true">→</span></a>
+    </section>
       <section id="scheme-java-6" class="diagram lab" data-diagram="java/1"></section>
-      <div class="prose"><h3 id="java-6-part-1">Зачем здесь типы и коллекции</h3>
+      <section id="theory-java-6" class="theory-section" aria-label="Теория">
+        <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#java-6-part-1">Зачем здесь типы и коллекции</a></li><li><a href="#java-6-part-2">Как прочитать объявление Box</a></li><li><a href="#java-6-part-3">Стек как список с одной рабочей стороной</a></li><li><a href="#java-6-part-4">Как выбрать List, Set и Map</a></li><li><a href="#java-6-part-5">Разбор Stack и SampleAnalytics по методам</a></li><li><a href="#java-6-part-6">Какие проверки подтверждают контракт</a></li><li><a href="#java-6-part-7">Что важно унести дальше</a></li></ol></details>
+        <div class="prose"><h3 id="java-6-part-1">Зачем здесь типы и коллекции</h3>
 <p>Представь, что программа принимает наблюдения с камер. У каждого наблюдения есть ID, статус, источник и число признаков. Нам нужно посчитать наблюдения по статусам, собрать уникальные источники и выстроить наблюдения по числу признаков. Для этих трёх действий нужны разные операции над данными.</p>
 <p>Обычный тип вроде <code>String</code> описывает, какие значения разрешены. <strong>Параметр типа</strong> <code>T</code> позволяет объявить это правило один раз для целого класса. Внутри <code>Box&lt;T&gt;</code> значение имеет тип <code>T</code>. В коде <code>Box&lt;String&gt; box = new Box&lt;&gt;(&quot;cat&quot;)</code> вместо <code>T</code> подставляется <code>String</code>. Вызов <code>box.set(123)</code> компилятор отклонит. <code>Box&lt;Integer&gt;</code> использует тот же класс с другим типом содержимого. <code>Integer</code> — объектная обёртка для значения <code>int</code>.</p>
 <h3 id="java-6-part-2">Как прочитать объявление Box</h3>
 <p>В записи <code>class Box&lt;T&gt;</code> имя <code>T</code> действует внутри класса. Когда написано <code>private T value</code>, поле хранит значение этого типа. Конструктор принимает <code>T value</code>, а <code>this.value = value</code> означает «запиши параметр в поле этого объекта». <code>get</code> возвращает значение, <code>set</code> заменяет его. Если создать два контейнера, у них будут отдельные поля, даже если оба имеют один и тот же параметр типа.</p>
 <p>Например, после <code>Box&lt;String&gt; a = new Box&lt;&gt;(&quot;cat&quot;)</code> и <code>Box&lt;String&gt; b = new Box&lt;&gt;(&quot;dog&quot;)</code> вызов <code>a.set(&quot;owl&quot;)</code> меняет только <code>a</code>. А <code>Box&lt;Number&gt;</code> может принять <code>Integer</code> или <code>Double</code>, потому что оба являются числами. При этом <code>Box&lt;Integer&gt;</code> нельзя подставить вместо <code>Box&lt;Number&gt;</code>: иначе через более общий тип можно было бы положить в него <code>Double</code>.</p>
-<figure class="lab activity" data-activity="box"><noscript>Для расчёта включи JavaScript.</noscript></figure>
 <h3 id="java-6-part-3">Стек как список с одной рабочей стороной</h3>
 <p>Стек работает по правилу <strong>LIFO</strong> — последним добавился, первым вышел. Если сделать <code>push(10)</code>, затем <code>push(20)</code>, вершина равна 20. <code>peek()</code> прочитает 20, а <code>pop()</code> прочитает и удалит 20. Следующий <code>peek()</code> вернёт 10.</p>
 <p>В реализации вершина — конец <code>ArrayList&lt;T&gt;</code>. Когда в списке два элемента, их индексы 0 и 1. Формула <code>items.size() - 1</code> даёт 1, то есть индекс вершины. <code>get</code> читает эту ячейку, <code>remove</code> удаляет. У пустого стека вершины нет, поэтому оба метода выбрасывают <code>NoSuchElementException</code>. <code>push</code> отдельно запрещает <code>null</code>.</p>
@@ -339,8 +470,9 @@ counts.put(status, counts.getOrDefault(status, 0) + 1);
 <p>Добавление в конец массива иногда требует переноса всех элементов в буфер большего размера. В среднем по длинной серии добавлений стоимость одного <code>push</code> амортизированно O(1). Чтение и удаление конца O(1). Подсчёт и сбор уникальных источников ожидаемо линейны по числу наблюдений. Для произвольного входа оценка сортировки — O(n log n).</p>
 <p>В следующей работе оставим ту же логику обработки записей и выразим её как конвейер. <a href="https://github.com/Flameek/java-labs-flameek/tree/lab/06-generics/lab06">Код ЛР 6</a></p>
 </div>
+      </section>
       <section id="code-java-1" class="source-book" aria-label="Построчный разбор">
-        <p><a href="#scheme-java-6">К схеме</a></p>
+
         <div data-sources="java/1"></div>
       </section>
       <footer class="chapter-end"><a class="next" href="#java/2">Дальше · Лямбды и Stream API</a></footer>
@@ -349,14 +481,23 @@ counts.put(status, counts.getOrDefault(status, 0) + 1);
         <p class="subject">Java / ИТиП · ЛР 7</p>
         <h2 id="heading-java-7">Лямбды и Stream API</h2>
         <p class="chapter-lead">Проследить, как меняются данные в конвейере.</p>
-        <nav class="chapter-actions" aria-label="Разделы работы">
-          <a href="#scheme-java-7">Схема по шагам</a>
-          <a href="#code-java-2">Разбор кода</a>
-        </nav>
       </header>
-      <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#java-7-part-1">От обычного цикла к конвейеру</a></li><li><a href="#java-7-part-2">Проследи один элемент до конца</a></li><li><a href="#java-7-part-3">Одна таблица, разные ответы</a></li><li><a href="#java-7-part-4">Карта методов DataAnalytics</a></li><li><a href="#java-7-part-5">Что важно понять про выполнение</a></li></ol></details>
+      <nav class="chapter-actions" aria-label="Разделы работы">
+        <a href="#start-java-7">Основы</a>
+        <a href="#scheme-java-7">Схема</a>
+        <a href="#theory-java-7">Теория</a>
+        <a href="#code-java-2">Исходник</a>
+      </nav>
+      <section id="start-java-7" class="chapter-start" aria-labelledby="goal-java-7">
+      <div class="goal"><h3 id="goal-java-7">Зачем эта работа</h3><p><strong>Научиться обрабатывать список наблюдений через последовательность понятных операций.</strong></p><p>Есть список записей. Из него нужно оставить подходящие, изменить часть данных или собрать итог. В ЛР 6 эту работу делал цикл. Здесь ту же логику описываем шагами, которые можно читать сверху вниз.</p></div>
+      <h3>Основные понятия</h3><dl class="term-grid"><div><dt>Stream</dt><dd>Конвейер обработки элементов. Список хранит значения, а Stream описывает операции над входом.</dd></div><div><dt>Лямбда</dt><dd>Короткая функция без отдельного имени. Например, x → x больше 10 отвечает «да» или «нет» для каждого числа.</dd></div><div><dt>Терминальная операция</dt><dd>Последняя команда, которая запускает конвейер и получает ответ. Например, собрать список, посчитать элементы или найти максимум.</dd></div></dl>
+
+      <a class="file-index-link" href="#files-java-2">Что делает каждый файл <span aria-hidden="true">→</span></a>
+    </section>
       <section id="scheme-java-7" class="diagram lab" data-diagram="java/2"></section>
-      <div class="prose"><h3 id="java-7-part-1">От обычного цикла к конвейеру</h3>
+      <section id="theory-java-7" class="theory-section" aria-label="Теория">
+        <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#java-7-part-1">От обычного цикла к конвейеру</a></li><li><a href="#java-7-part-2">Проследи один элемент до конца</a></li><li><a href="#java-7-part-3">Одна таблица, разные ответы</a></li><li><a href="#java-7-part-4">Карта методов DataAnalytics</a></li><li><a href="#java-7-part-5">Что важно понять про выполнение</a></li></ol></details>
+        <div class="prose"><h3 id="java-7-part-1">От обычного цикла к конвейеру</h3>
 <p>В ЛР 6 был цикл: взять наблюдение, проверить условие, решить, что записать в результат. <strong>Stream</strong> позволяет описать те же действия как цепочку. Список хранит данные, а поток задаёт способ их обработки.</p>
 <p>Лямбда <code>sample -&gt; sample.status() == status</code> принимает наблюдение и отвечает «да» или «нет». <code>filter</code> сохраняет элемент, если ответ <code>true</code>. <code>map</code> преобразует каждый элемент. Ссылка <code>DataSample::source</code> — краткая запись для <code>sample -&gt; sample.source()</code>.</p>
 <pre><code class="language-java">return samples.stream()
@@ -469,8 +610,9 @@ counts.put(status, counts.getOrDefault(status, 0) + 1);
 <p><code>filter</code>, <code>map</code>, <code>max</code> работают за линейное число шагов по входу при постоянной стоимости обработки одного элемента. <code>sorted</code> должен накопить элементы и сравнить их, в общем случае это O(n log n). Поток используется один раз: после <code>count()</code> для нового <code>toList()</code> нужен новый <code>stream()</code>. А исходный список сохраняется, поскольку методы аналитики его не меняют.</p>
 <p>Следующая глава добавляет исполнение нескольких независимых задач. Начни её с простого различия: последовательные конвейеры из ЛР 7 выполняются обычным проходом, а в ЛР 8 способ распределения работы задаёт пул. <a href="https://github.com/Flameek/java-labs-flameek/tree/lab/07-streams/lab07">Код ЛР 7</a></p>
 </div>
+      </section>
       <section id="code-java-2" class="source-book" aria-label="Построчный разбор">
-        <p><a href="#scheme-java-7">К схеме</a></p>
+
         <div data-sources="java/2"></div>
       </section>
       <footer class="chapter-end"><a class="next" href="#java/3">Дальше · Задачи, потоки и Future</a></footer>
@@ -479,14 +621,23 @@ counts.put(status, counts.getOrDefault(status, 0) + 1);
         <p class="subject">Java / ИТиП · ЛР 8</p>
         <h2 id="heading-java-8">Задачи, потоки и Future</h2>
         <p class="chapter-lead">Разобраться, кто выполняет задачу и когда готов ответ.</p>
-        <nav class="chapter-actions" aria-label="Разделы работы">
-          <a href="#scheme-java-8">Схема по шагам</a>
-          <a href="#code-java-3">Разбор кода</a>
-        </nav>
       </header>
-      <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#java-8-part-1">Что происходит, когда задач несколько</a></li><li><a href="#java-8-part-2">От отправки до результата</a></li><li><a href="#java-8-part-3">Разбор возвращаемых типов</a></li><li><a href="#java-8-part-4">Ошибка одного массива и остановка всей обработки</a></li><li><a href="#java-8-part-5">Три вида отказа и их пути</a></li><li><a href="#java-8-part-6">Почему в тесте важнее порядок, чем скорость</a></li></ol></details>
+      <nav class="chapter-actions" aria-label="Разделы работы">
+        <a href="#start-java-8">Основы</a>
+        <a href="#scheme-java-8">Схема</a>
+        <a href="#theory-java-8">Теория</a>
+        <a href="#code-java-3">Исходник</a>
+      </nav>
+      <section id="start-java-8" class="chapter-start" aria-labelledby="goal-java-8">
+      <div class="goal"><h3 id="goal-java-8">Зачем эта работа</h3><p><strong>Запустить независимые задачи и сохранить порядок результатов, даже если задачи заканчиваются в разное время.</strong></p><p>Есть три части набора данных. Каждую можно посчитать отдельно. Мы поручаем их рабочим потокам, а затем собираем результаты так, чтобы было понятно, к какой части относится каждое число или ошибка.</p></div>
+      <h3>Основные понятия</h3><dl class="term-grid"><div><dt>Задача</dt><dd>Описание работы, например «посчитать сумму и среднее этого массива». Callable возвращает ответ.</dd></div><div><dt>Рабочий поток</dt><dd>Исполнитель задач. Пул даёт ему следующую задачу, когда он освобождается.</dd></div><div><dt>Future</dt><dd>Объект, через который клиент узнаёт результат. Если вычисление ещё идёт, get ждёт.</dd></div></dl>
+
+      <a class="file-index-link" href="#files-java-3">Что делает каждый файл <span aria-hidden="true">→</span></a>
+    </section>
       <section id="scheme-java-8" class="diagram lab" data-diagram="java/3"></section>
-      <div class="prose"><h3 id="java-8-part-1">Что происходит, когда задач несколько</h3>
+      <section id="theory-java-8" class="theory-section" aria-label="Теория">
+        <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#java-8-part-1">Что происходит, когда задач несколько</a></li><li><a href="#java-8-part-2">От отправки до результата</a></li><li><a href="#java-8-part-3">Разбор возвращаемых типов</a></li><li><a href="#java-8-part-4">Ошибка одного массива и остановка всей обработки</a></li><li><a href="#java-8-part-5">Три вида отказа и их пути</a></li><li><a href="#java-8-part-6">Почему в тесте важнее порядок, чем скорость</a></li></ol></details>
+        <div class="prose"><h3 id="java-8-part-1">Что происходит, когда задач несколько</h3>
 <p>Допустим, у программы есть три массива с числами. Для каждого надо вычислить сумму и среднее. Части независимы: вычисление для массива A не использует результат массива B. Последовательная версия обработает A, затем B и C в текущем потоке. Конкурентная может запустить несколько вычислений одновременно, если у неё есть свободные рабочие потоки.</p>
 <p><strong>Задача</strong> описывает, что выполнить. <strong>Поток</strong> исполняет команды. <strong>Пул</strong> управляет набором рабочих потоков и очередью задач. <code>Callable&lt;R&gt;</code> может вернуть результат, а <code>Future&lt;R&gt;</code> представляет результат, который может быть пока не готов.</p>
 <h3 id="java-8-part-2">От отправки до результата</h3>
@@ -552,8 +703,9 @@ for (Future&lt;TaskResult&lt;R&gt;&gt; future : futures) {
 <h3 id="java-8-part-6">Почему в тесте важнее порядок, чем скорость</h3>
 <p>Список результатов заполняет только клиент. Рабочие задачи возвращают значения через futures. Если бы задачи параллельно меняли общий счётчик через <code>count++</code>, они могли бы прочитать одно старое значение и потерять одно обновление. В тесте намеренно организуют обратный порядок завершения через синхронизацию, затем проверяют порядок выдачи. Ускорение зависит от объёма задач и накладных расходов, поэтому его нельзя требовать от теста маленького примера. <a href="https://github.com/Flameek/java-labs-flameek/blob/main/assignments/lab08-concurrency.md">Задание ЛР 8</a></p>
 </div>
+      </section>
       <section id="code-java-3" class="source-book" aria-label="Построчный разбор">
-        <p><a href="#scheme-java-8">К схеме</a></p>
+
         <div data-sources="java/3"></div>
       </section>
       <footer class="chapter-end"><a class="next" href="#siaod/7">Дальше · Поиск подстрок</a></footer>
@@ -562,14 +714,23 @@ for (Future&lt;TaskResult&lt;R&gt;&gt; future : futures) {
         <p class="subject">СИАОД · ЛР 7</p>
         <h2 id="heading-siaod-7">Поиск подстрок</h2>
         <p class="chapter-lead">Найти все вхождения и понять безопасные сдвиги.</p>
-        <nav class="chapter-actions" aria-label="Разделы работы">
-          <a href="#scheme-siaod-7">Схема по шагам</a>
-          <a href="#code-siaod-7">Разбор кода</a>
-        </nav>
       </header>
-      <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#siaod-7-part-1">Что именно ищет программа</a></li><li><a href="#siaod-7-part-2">КМП: сохранить уже проделанную работу</a></li><li><a href="#siaod-7-part-3">Как строятся π и переходы по ней</a></li><li><a href="#siaod-7-part-4">Сравнение альтернатив</a></li><li><a href="#siaod-7-part-5">Математика сдвига окна и сдвиг Бойера–Мура</a></li><li><a href="#siaod-7-part-6">Какие входы показывают разницу</a></li><li><a href="#siaod-7-part-7">Как читать результаты замеров</a></li></ol></details>
+      <nav class="chapter-actions" aria-label="Разделы работы">
+        <a href="#start-siaod-7">Основы</a>
+        <a href="#scheme-siaod-7">Схема</a>
+        <a href="#theory-siaod-7">Теория</a>
+        <a href="#code-siaod-7">Исходник</a>
+      </nav>
+      <section id="start-siaod-7" class="chapter-start" aria-labelledby="goal-siaod-7">
+      <div class="goal"><h3 id="goal-siaod-7">Зачем эта работа</h3><p><strong>Найти все места, где шаблон встречается в тексте, и понять, как ускорить поиск.</strong></p><p>В строке ababa подстрока aba начинается дважды. Задача — вернуть оба индекса, даже когда вхождения делят один символ, и сравнить четыре способа поиска.</p></div>
+      <h3>Основные понятия</h3><dl class="term-grid"><div><dt>Шаблон</dt><dd>Строка, которую ищем. Индекс ответа — позиция её первого символа, начиная с нуля.</dd></div><div><dt>Окно</dt><dd>Отрезок текста длиной с шаблон. В наивном поиске перебираются все допустимые окна.</dd></div><div><dt>Граница строки</dt><dd>Кусок, который одновременно совпадает с началом и концом строки. КМП использует длину границы, чтобы сохранить часть уже совпавших символов.</dd></div></dl>
+
+      <a class="file-index-link" href="#files-siaod-7">Что делает каждый файл <span aria-hidden="true">→</span></a>
+    </section>
       <section id="scheme-siaod-7" class="diagram lab" data-diagram="siaod/7"></section>
-      <div class="prose"><h3 id="siaod-7-part-1">Что именно ищет программа</h3>
+      <section id="theory-siaod-7" class="theory-section" aria-label="Теория">
+        <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#siaod-7-part-1">Что именно ищет программа</a></li><li><a href="#siaod-7-part-2">КМП: сохранить уже проделанную работу</a></li><li><a href="#siaod-7-part-3">Как строятся π и переходы по ней</a></li><li><a href="#siaod-7-part-4">Сравнение альтернатив</a></li><li><a href="#siaod-7-part-5">Математика сдвига окна и сдвиг Бойера–Мура</a></li><li><a href="#siaod-7-part-6">Какие входы показывают разницу</a></li><li><a href="#siaod-7-part-7">Как читать результаты замеров</a></li></ol></details>
+        <div class="prose"><h3 id="siaod-7-part-1">Что именно ищет программа</h3>
 <p>Текст — строка, <strong>шаблон</strong> — строка, которую ищем внутри неё. Ответ состоит из индексов, с которых начинается шаблон, с нумерацией от нуля. В <code>ababa</code> шаблон <code>aba</code> начинается в 0 и 2. Совпадения пересекаются: символ с индексом 2 принадлежит обоим.</p>
 <p>Наивный алгоритм перебирает все допустимые позиции начала и проверяет каждое окно слева направо. Для <code>ababa</code> окна длины 3 — <code>aba</code>, <code>bab</code>, <code>aba</code>. Если длины текста и шаблона равны n и m, окон n−m+1. Работа до m сравнений на окно даёт худшую оценку O(nm). Этот алгоритм удобно использовать как эталон.</p>
 <h3 id="siaod-7-part-2">КМП: сохранить уже проделанную работу</h3>
@@ -614,8 +775,9 @@ for (Future&lt;TaskResult&lt;R&gt;&gt; future : futures) {
 <h3 id="siaod-7-part-7">Как читать результаты замеров</h3>
 <p>Сначала проверь, что у всех режимов одинаковые позиции. Затем сравни число посимвольных проверок и время. В Рабине–Карпе небольшой счётчик сравнений уживается с заметным временем на пересчёт хеша. В эксперименте используют один текст и шаблон для всех алгоритмов, прогрев и медиану пяти запусков. Так объяснение опирается на конкретный вход, а не на название метода. <a href="https://github.com/Flameek/second_year/tree/main/lab_07">Код и результаты ЛР 7</a></p>
 </div>
+      </section>
       <section id="code-siaod-7" class="source-book" aria-label="Построчный разбор">
-        <p><a href="#scheme-siaod-7">К схеме</a></p>
+
         <div data-sources="siaod/7"></div>
       </section>
       <footer class="chapter-end"><a class="next" href="#siaod/8">Дальше · Хеш-таблица с цепочками</a></footer>
@@ -624,14 +786,23 @@ for (Future&lt;TaskResult&lt;R&gt;&gt; future : futures) {
         <p class="subject">СИАОД · ЛР 8</p>
         <h2 id="heading-siaod-8">Хеш-таблица с цепочками</h2>
         <p class="chapter-lead">Пройти путь от ключа к бакету и обратно.</p>
-        <nav class="chapter-actions" aria-label="Разделы работы">
-          <a href="#scheme-siaod-8">Схема по шагам</a>
-          <a href="#code-siaod-8">Разбор кода</a>
-        </nav>
       </header>
-      <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#siaod-8-part-1">Из строки в номер ячейки</a></li><li><a href="#siaod-8-part-2">От поля объекта к бакету</a></li><li><a href="#siaod-8-part-3">Что делают put, get и delete</a></li><li><a href="#siaod-8-part-4">Почему при росте меняются индексы</a></li><li><a href="#siaod-8-part-5">Проследи одну последовательность изменений</a></li><li><a href="#siaod-8-part-6">Проверка эксперимента</a></li><li><a href="#siaod-8-part-7">Гарантии и цена</a></li></ol></details>
+      <nav class="chapter-actions" aria-label="Разделы работы">
+        <a href="#start-siaod-8">Основы</a>
+        <a href="#scheme-siaod-8">Схема</a>
+        <a href="#theory-siaod-8">Теория</a>
+        <a href="#code-siaod-8">Исходник</a>
+      </nav>
+      <section id="start-siaod-8" class="chapter-start" aria-labelledby="goal-siaod-8">
+      <div class="goal"><h3 id="goal-siaod-8">Зачем эта работа</h3><p><strong>Хранить пары «ключ и значение» и быстро находить значение по ключу.</strong></p><p>Пусть ключ — имя пользователя, а значение — его счёт. Массив умеет искать по номеру ячейки. Хеш-таблица сама переводит имя в номер и умеет хранить несколько ключей рядом, если номера совпали.</p></div>
+      <h3>Основные понятия</h3><dl class="term-grid"><div><dt>Бакет</dt><dd>Ячейка массива таблицы. В этой работе внутри неё лежит список пар.</dd></div><div><dt>Хеш и коллизия</dt><dd>Хеш вычисляет номер бакета по ключу. Коллизия происходит, когда два разных ключа получили один номер.</dd></div><div><dt>Перехеширование</dt><dd>Перенос пар после роста массива. Номер бакета зависит от ёмкости, поэтому его вычисляют заново.</dd></div></dl>
+
+      <a class="file-index-link" href="#files-siaod-8">Что делает каждый файл <span aria-hidden="true">→</span></a>
+    </section>
       <section id="scheme-siaod-8" class="diagram lab" data-diagram="siaod/8"></section>
-      <div class="prose"><h3 id="siaod-8-part-1">Из строки в номер ячейки</h3>
+      <section id="theory-siaod-8" class="theory-section" aria-label="Теория">
+        <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#siaod-8-part-1">Из строки в номер ячейки</a></li><li><a href="#siaod-8-part-2">От поля объекта к бакету</a></li><li><a href="#siaod-8-part-3">Что делают put, get и delete</a></li><li><a href="#siaod-8-part-4">Почему при росте меняются индексы</a></li><li><a href="#siaod-8-part-5">Проследи одну последовательность изменений</a></li><li><a href="#siaod-8-part-6">Проверка эксперимента</a></li><li><a href="#siaod-8-part-7">Гарантии и цена</a></li></ol></details>
+        <div class="prose"><h3 id="siaod-8-part-1">Из строки в номер ячейки</h3>
 <p>В обычном массиве быстро получить значение по числовому индексу. Хеш-таблица позволяет искать по строковому <strong>ключу</strong>, например <code>&quot;cat&quot;</code>. Сначала хеш-функция переводит ключ в номер ячейки, или <strong>бакета</strong>. Внутри бакета хранится цепочка пар «ключ, значение».</p>
 <p>Полиномиальный хеш в работе вычисляется так:</p>
 <pre><code class="language-python">result = 0
@@ -665,8 +836,9 @@ for char in key:
 <p>При длине ключа k хеш вычисляется за O(k). При хорошем распределении ожидаемое число проверок в цепочке связано с α. Если все n ключей попали в один бакет, приходится проверить до n ключей. Удвоение делает перестройки редкими: отдельный rehash дорогой, но по длинной серии вставок его стоимость амортизируется.</p>
 <p>В ДЗ 3 эта таблица будет хранить счётчики событий. В ДЗ 4 — списки кандидатов по битовой подписи. <a href="https://github.com/Flameek/second_year/tree/main/lab_08">Код и результаты ЛР 8</a></p>
 </div>
+      </section>
       <section id="code-siaod-8" class="source-book" aria-label="Построчный разбор">
-        <p><a href="#scheme-siaod-8">К схеме</a></p>
+
         <div data-sources="siaod/8"></div>
       </section>
       <footer class="chapter-end"><a class="next" href="#siaod/9">Дальше · Как проверить QuickSort</a></footer>
@@ -675,14 +847,23 @@ for char in key:
         <p class="subject">СИАОД · ДЗ 1</p>
         <h2 id="heading-task-1">Как проверить QuickSort</h2>
         <p class="chapter-lead">Найти контрпример и объяснить сложность.</p>
-        <nav class="chapter-actions" aria-label="Разделы работы">
-          <a href="#scheme-task-1">Схема по шагам</a>
-          <a href="#code-siaod-9">Разбор кода</a>
-        </nav>
       </header>
-      <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#task-1-part-1">Как проверить сортировку</a></li><li><a href="#task-1-part-2">Как устроена проверка verify</a></li><li><a href="#task-1-part-3">Где ошибка исходного QuickSort</a></li><li><a href="#task-1-part-4">Почему исправление кратностей не решает худший случай</a></li><li><a href="#task-1-part-5">Куда уходит время и память</a></li><li><a href="#task-1-part-6">Как читать итог работы</a></li></ol></details>
+      <nav class="chapter-actions" aria-label="Разделы работы">
+        <a href="#start-task-1">Основы</a>
+        <a href="#scheme-task-1">Схема</a>
+        <a href="#theory-task-1">Теория</a>
+        <a href="#code-siaod-9">Исходник</a>
+      </nav>
+      <section id="start-task-1" class="chapter-start" aria-labelledby="goal-task-1">
+      <div class="goal"><h3 id="goal-task-1">Зачем эта работа</h3><p><strong>Найти ошибку в сортировке, дать проверяемый контрпример и объяснить сложность исправления.</strong></p><p>Исходная программа выглядит правдоподобно. На части массивов выдаёт хороший ответ. Чтобы проверить её, нужно отдельно проверить порядок и убедиться, что ни один входной элемент не исчез.</p></div>
+      <h3>Основные понятия</h3><dl class="term-grid"><div><dt>Кратность</dt><dd>Сколько раз значение встречается. В [2, 1, 2] двойка встречается дважды.</dd></div><div><dt>Опора</dt><dd>Элемент, относительно которого QuickSort делит массив на группы.</dd></div><div><dt>Контрпример</dt><dd>Конкретный вход, на котором программа нарушает своё обещание. Для потери дублей хватит [1, 1].</dd></div></dl>
+
+      <a class="file-index-link" href="#files-siaod-9">Что делает каждый файл <span aria-hidden="true">→</span></a>
+    </section>
       <section id="scheme-task-1" class="diagram lab" data-diagram="siaod/9"></section>
-      <div class="prose"><h3 id="task-1-part-1">Как проверить сортировку</h3>
+      <section id="theory-task-1" class="theory-section" aria-label="Теория">
+        <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#task-1-part-1">Как проверить сортировку</a></li><li><a href="#task-1-part-2">Как устроена проверка verify</a></li><li><a href="#task-1-part-3">Где ошибка исходного QuickSort</a></li><li><a href="#task-1-part-4">Почему исправление кратностей не решает худший случай</a></li><li><a href="#task-1-part-5">Куда уходит время и память</a></li><li><a href="#task-1-part-6">Как читать итог работы</a></li></ol></details>
+        <div class="prose"><h3 id="task-1-part-1">Как проверить сортировку</h3>
 <p>Результат сортировки должен выполнять два условия одновременно: числа идут по неубыванию, а каждое значение встречается столько же раз, сколько во входе. Массив <code>[1, 3]</code> упорядочен, но для входа <code>[3, 1, 3, 3]</code> он потерял две тройки. Поэтому программа отдельно проверяет соседние элементы, кратности через <code>Counter</code> и результат через эталон <code>sorted()</code>. Копия <code>saved</code> нужна, чтобы также обнаружить изменение входного массива.</p>
 <h3 id="task-1-part-2">Как устроена проверка verify</h3>
 <p>Функция получает проверяемую сортировку fn. Она строит одни и те же классы случаев: пустой, один элемент, все равны, два направления порядка, случайные числа с отрицательными значениями и повторами. Перед вызовом сохраняет saved. Упорядоченность проверяется по соседним элементам. Counter проверяет кратности. Сравнение с sorted(saved) даёт независимый эталон, а xs == saved подтверждает сохранность входа.</p>
@@ -702,8 +883,9 @@ for char in key:
 <h3 id="task-1-part-6">Как читать итог работы</h3>
 <p>Граничные примеры показывают конкретную ошибку, а случайные входы с фиксированным seed расширяют проверенное множество. В опубликованном прогоне исходная версия дала 288 ошибок из 308 тестов, исправленная — ноль на тех же входах. Замеры отдельно показывают деградацию на прямом и обратном порядке. Проход тестов подтверждает поведение на проверенных входах; вывод о худшей сложности следует из анализа разбиений. <a href="https://github.com/Flameek/second_year/tree/main/tasks/01">Код и протокол ДЗ 1</a></p>
 </div>
+      </section>
       <section id="code-siaod-9" class="source-book" aria-label="Построчный разбор">
-        <p><a href="#scheme-task-1">К схеме</a></p>
+
         <div data-sources="siaod/9"></div>
       </section>
       <footer class="chapter-end"><a class="next" href="#siaod/10">Дальше · Высота дерева поиска</a></footer>
@@ -712,14 +894,23 @@ for char in key:
         <p class="subject">СИАОД · ДЗ 2</p>
         <h2 id="heading-task-2">Высота дерева поиска</h2>
         <p class="chapter-lead">Связать порядок вставок со стоимостью поиска.</p>
-        <nav class="chapter-actions" aria-label="Разделы работы">
-          <a href="#scheme-task-2">Схема по шагам</a>
-          <a href="#code-siaod-10">Разбор кода</a>
-        </nav>
       </header>
-      <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#task-2-part-1">Минимум теории про дерево поиска</a></li><li><a href="#task-2-part-2">Одни ключи, две формы</a></li><li><a href="#task-2-part-3">Свяжи глубину с одним конкретным поиском</a></li><li><a href="#task-2-part-4">Как программа измеряет глубину</a></li><li><a href="#task-2-part-5">Разбор metrics и контрольных ответов</a></li><li><a href="#task-2-part-6">Зачем нужны повороты</a></li><li><a href="#task-2-part-7">Что показывают графики</a></li></ol></details>
+      <nav class="chapter-actions" aria-label="Разделы работы">
+        <a href="#start-task-2">Основы</a>
+        <a href="#scheme-task-2">Схема</a>
+        <a href="#theory-task-2">Теория</a>
+        <a href="#code-siaod-10">Исходник</a>
+      </nav>
+      <section id="start-task-2" class="chapter-start" aria-labelledby="goal-task-2">
+      <div class="goal"><h3 id="goal-task-2">Зачем эта работа</h3><p><strong>Объяснить, почему одинаковые ключи могут дать быстрый поиск в одном дереве и медленный в другом.</strong></p><p>Обычное дерево поиска строится из последовательности вставок. Первое число становится корнем. Остальные идут влево либо вправо. Те же числа в другом порядке могут дать совсем другую форму.</p></div>
+      <h3>Основные понятия</h3><dl class="term-grid"><div><dt>Узел и ссылки</dt><dd>Узел хранит ключ и две ссылки. По ссылкам можно перейти к левому и правому детям.</dd></div><div><dt>Глубина</dt><dd>Сколько переходов от корня до конкретного узла. У корня глубина 0.</dd></div><div><dt>Высота</dt><dd>Максимальная глубина в дереве. Она объясняет длину самого длинного пути, который может понадобиться при поиске.</dd></div></dl>
+
+      <a class="file-index-link" href="#files-siaod-10">Что делает каждый файл <span aria-hidden="true">→</span></a>
+    </section>
       <section id="scheme-task-2" class="diagram lab" data-diagram="siaod/10"></section>
-      <div class="prose"><h3 id="task-2-part-1">Минимум теории про дерево поиска</h3>
+      <section id="theory-task-2" class="theory-section" aria-label="Теория">
+        <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#task-2-part-1">Минимум теории про дерево поиска</a></li><li><a href="#task-2-part-2">Одни ключи, две формы</a></li><li><a href="#task-2-part-3">Свяжи глубину с одним конкретным поиском</a></li><li><a href="#task-2-part-4">Как программа измеряет глубину</a></li><li><a href="#task-2-part-5">Разбор metrics и контрольных ответов</a></li><li><a href="#task-2-part-6">Зачем нужны повороты</a></li><li><a href="#task-2-part-7">Что показывают графики</a></li></ol></details>
+        <div class="prose"><h3 id="task-2-part-1">Минимум теории про дерево поиска</h3>
 <p>Узел бинарного дерева хранит ключ и две ссылки. В <strong>бинарном дереве поиска</strong> все ключи его левого поддерева меньше ключа узла, все ключи правого — больше. Поэтому при поиске сравнение с текущим ключом выбирает одну ветку. Вставка идёт тем же путём до свободной ссылки. В реализации ЛР 5 повторный ключ не добавляет новый узел.</p>
 <p><strong>Глубина</strong> узла — число переходов от корня. У корня глубина 0. <strong>Высота</strong> дерева — максимальная глубина, для пустого дерева в работе используется −1. Средняя глубина — сумма глубин, делённая на число узлов.</p>
 <h3 id="task-2-part-2">Одни ключи, две формы</h3>
@@ -742,8 +933,9 @@ for char in key:
 <p>Для случайного и возрастающего порядка строят деревья на нескольких размерах и сравнивают измерения. При 10 000 ключей в опубликованном варианте случайная перестановка дала высоту 28, возрастающая — 9999. Это объясняет разницу в числе посещённых узлов: стоимость вставки, поиска и удаления зависит от длины пути O(h+1).</p>
 <p>Обычное BST может быть низким на удачной перестановке, но сама структура не ограничивает его высоту логарифмом. AVL дополнительно ограничивает разность высот детей единицей. При нарушении условия дерево восстанавливает баланс поворотами, которые сохраняют порядок ключей. За это приходится хранить сведения о высоте или балансе и обновлять их при изменениях. <a href="https://github.com/Flameek/second_year/tree/main/tasks/02">Код и замеры ДЗ 2</a></p>
 </div>
+      </section>
       <section id="code-siaod-10" class="source-book" aria-label="Построчный разбор">
-        <p><a href="#scheme-task-2">К схеме</a></p>
+
         <div data-sources="siaod/10"></div>
       </section>
       <footer class="chapter-end"><a class="next" href="#siaod/11">Дальше · Аномалии в журнале</a></footer>
@@ -752,14 +944,23 @@ for char in key:
         <p class="subject">СИАОД · ДЗ 3</p>
         <h2 id="heading-task-3">Аномалии в журнале</h2>
         <p class="chapter-lead">Соединить хеш-таблицу, окно и поиск подстрок.</p>
-        <nav class="chapter-actions" aria-label="Разделы работы">
-          <a href="#scheme-task-3">Схема по шагам</a>
-          <a href="#code-siaod-11">Разбор кода</a>
-        </nav>
       </header>
-      <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#task-3-part-1">Как устроен журнал</a></li><li><a href="#task-3-part-2">Что делает read_log и зачем сохранять индекс строки</a></li><li><a href="#task-3-part-3">Окно и два указателя</a></li><li><a href="#task-3-part-4">Как объединяются два способа поиска</a></li><li><a href="#task-3-part-5">Почему объединение окон не обязано повторно обходить строки</a></li><li><a href="#task-3-part-6">Как читать precision и recall</a></li></ol></details>
+      <nav class="chapter-actions" aria-label="Разделы работы">
+        <a href="#start-task-3">Основы</a>
+        <a href="#scheme-task-3">Схема</a>
+        <a href="#theory-task-3">Теория</a>
+        <a href="#code-siaod-11">Исходник</a>
+      </nav>
+      <section id="start-task-3" class="chapter-start" aria-labelledby="goal-task-3">
+      <div class="goal"><h3 id="goal-task-3">Зачем эта работа</h3><p><strong>Обнаружить подозрительные строки в синтетическом журнале и измерить, насколько хорошо это получилось.</strong></p><p>Журнал — список событий с временем, процессом, типом и текстом. Работа ищет всплески одинаковых событий и отдельные текстовые совпадения. После этого сравнивает находки с известным ответом.</p></div>
+      <h3>Основные понятия</h3><dl class="term-grid"><div><dt>Частота</dt><dd>Сколько раз произошло событие. Здесь считаем отдельно по сочетанию процесса и типа.</dd></div><div><dt>Окно</dt><dd>Промежуток в десять секунд. По нему можно заметить несколько событий, которые происходят слишком близко по времени.</dd></div><div><dt>Точность и полнота</dt><dd>Точность отвечает, сколько находок верны. Полнота отвечает, какую долю настоящих событий удалось найти.</dd></div></dl>
+
+      <a class="file-index-link" href="#files-siaod-11">Что делает каждый файл <span aria-hidden="true">→</span></a>
+    </section>
       <section id="scheme-task-3" class="diagram lab" data-diagram="siaod/11"></section>
-      <div class="prose"><h3 id="task-3-part-1">Как устроен журнал</h3>
+      <section id="theory-task-3" class="theory-section" aria-label="Теория">
+        <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#task-3-part-1">Как устроен журнал</a></li><li><a href="#task-3-part-2">Что делает read_log и зачем сохранять индекс строки</a></li><li><a href="#task-3-part-3">Окно и два указателя</a></li><li><a href="#task-3-part-4">Как объединяются два способа поиска</a></li><li><a href="#task-3-part-5">Почему объединение окон не обязано повторно обходить строки</a></li><li><a href="#task-3-part-6">Как читать precision и recall</a></li></ol></details>
+        <div class="prose"><h3 id="task-3-part-1">Как устроен журнал</h3>
 <p>Журнал — таблица событий. В каждой строке есть время, процесс, тип события и текстовое описание. В работе используется синтетический журнал. Ищут два вида отклонений: необычно много событий одного типа за короткое время и появление заданного текста в описании.</p>
 <p>Первый проход отвечает на вопрос «сколько событий каждого типа было у каждого процесса?». Составной ключ склеивает процесс и тип через разделитель. Например, <code>app + разделитель + login</code> становится отдельным ключом хеш-таблицы. <code>get(key, 0) + 1</code> читает прежний счётчик или ноль, затем <code>put</code> сохраняет значение. Итог сверяют с <code>collections.Counter</code>.</p>
 <h3 id="task-3-part-2">Что делает read_log и зачем сохранять индекс строки</h3>
@@ -781,8 +982,9 @@ for char in key:
 <p>Допустим, детектор отметил <code>{2, 3, 7, 9}</code>, а генератор внедрил аномалии в <code>{2, 7, 8}</code>. Верные находки TP — 2 и 7. Ложные находки FP — 3 и 9, пропуск FN — 8. <strong>Precision</strong> равен 2/4, доле верных среди отмеченных. <strong>Recall</strong> равен 2/3, доле найденных среди всех истинных.</p>
 <p>В опубликованном прогоне TP=189, FP=2, FN=0. Две обычные строки оказались внутри интервала всплеска. Файл-ответ читается после детекции: иначе программа могла бы использовать правильные индексы вместо правил обнаружения. <a href="https://github.com/Flameek/second_year/tree/main/tasks/03">Код и результаты ДЗ 3</a></p>
 </div>
+      </section>
       <section id="code-siaod-11" class="source-book" aria-label="Построчный разбор">
-        <p><a href="#scheme-task-3">К схеме</a></p>
+
         <div data-sources="siaod/11"></div>
       </section>
       <footer class="chapter-end"><a class="next" href="#siaod/12">Дальше · Косинусная близость и LSH</a></footer>
@@ -791,14 +993,23 @@ for char in key:
         <p class="subject">СИАОД · ДЗ 4</p>
         <h2 id="heading-task-4">Косинусная близость и LSH</h2>
         <p class="chapter-lead">Понять, как быстрый поиск теряет часть точных соседей.</p>
-        <nav class="chapter-actions" aria-label="Разделы работы">
-          <a href="#scheme-task-4">Схема по шагам</a>
-          <a href="#code-siaod-12">Разбор кода</a>
-        </nav>
       </header>
-      <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#task-4-part-1">От вектора к сходству</a></li><li><a href="#task-4-part-2">Как вычислить одну оценку вручную</a></li><li><a href="#task-4-part-3">Точный поиск и приближённый поиск</a></li><li><a href="#task-4-part-4">Что конкретно делают normalize, sign, index и top</a></li><li><a href="#task-4-part-5">Цена ускорения и как её измерить</a></li></ol></details>
+      <nav class="chapter-actions" aria-label="Разделы работы">
+        <a href="#start-task-4">Основы</a>
+        <a href="#scheme-task-4">Схема</a>
+        <a href="#theory-task-4">Теория</a>
+        <a href="#code-siaod-12">Исходник</a>
+      </nav>
+      <section id="start-task-4" class="chapter-start" aria-labelledby="goal-task-4">
+      <div class="goal"><h3 id="goal-task-4">Зачем эта работа</h3><p><strong>Найти похожие вакансии и увидеть, как ускорение меняет качество выдачи.</strong></p><p>Резюме и вакансии представлены наборами чисел. Сначала сравниваем запрос со всеми вакансиями. Затем пробуем заранее распределить их по группам и проверять только одну подходящую группу.</p></div>
+      <h3>Основные понятия</h3><dl class="term-grid"><div><dt>Вектор</dt><dd>Набор координат. В двумерном примере его можно представить стрелкой от начала координат.</dd></div><div><dt>Косинусная близость</dt><dd>Показывает, похожи ли направления двух векторов. Одинаковое направление даёт 1, перпендикулярное — 0.</dd></div><div><dt>LSH и recall</dt><dd>LSH быстро отбирает кандидатов по подписи. Recall показывает, какая доля точных соседей осталась в приближённом ответе.</dd></div></dl>
+
+      <a class="file-index-link" href="#files-siaod-12">Что делает каждый файл <span aria-hidden="true">→</span></a>
+    </section>
       <section id="scheme-task-4" class="diagram lab" data-diagram="siaod/12"></section>
-      <div class="prose"><h3 id="task-4-part-1">От вектора к сходству</h3>
+      <section id="theory-task-4" class="theory-section" aria-label="Теория">
+        <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#task-4-part-1">От вектора к сходству</a></li><li><a href="#task-4-part-2">Как вычислить одну оценку вручную</a></li><li><a href="#task-4-part-3">Точный поиск и приближённый поиск</a></li><li><a href="#task-4-part-4">Что конкретно делают normalize, sign, index и top</a></li><li><a href="#task-4-part-5">Цена ускорения и как её измерить</a></li></ol></details>
+        <div class="prose"><h3 id="task-4-part-1">От вектора к сходству</h3>
 <p>Вектор — упорядоченный список чисел. В работе каждый вектор представляет резюме или вакансию. Нужно выбрать вакансии, чьи векторы направлены примерно туда же, куда вектор резюме.</p>
 <p>Для векторов <code>(a,b)</code> и <code>(c,d)</code> <strong>скалярное произведение</strong> равно <code>a·c + b·d</code>. Чтобы сравнивать направления, делим это произведение на длины обоих векторов. Получается <strong>косинусная близость</strong>. Если длины равны 1, скалярное произведение уже равно косинусу. Поэтому в <code>normalize</code> каждый вектор заранее делят на его длину. Нулевой вектор такая функция отклоняет, поскольку деление на ноль не определено.</p>
 <h3 id="task-4-part-2">Как вычислить одну оценку вручную</h3>
@@ -855,8 +1066,9 @@ for char in key:
 <p>При большем числе плоскостей бакеты часто мельче. Кандидатов меньше, а шанс потерять хорошего соседа выше. В опубликованном опыте для 4 плоскостей recall@10 составил около 96%, для 16 — около 61%. Это результат конкретного набора данных, числа плоскостей и способа поиска в одном бакете.</p>
 <p>Для N вакансий размерности d точный просмотр оценивает все N векторов за O(Nd), затем полная сортировка в этом коде добавляет O(N log N). Индекс LSH строится заранее с O(Nmd) вычислений для m плоскостей. Запрос тратит O(md) на подпись, затем оценивает и сортирует B кандидатов. Поэтому выигрыш зависит от B и от того, сколько запросов успеют окупить построение индекса. <a href="https://github.com/Flameek/second_year/tree/main/tasks/04">Код и замеры ДЗ 4</a></p>
 </div>
+      </section>
       <section id="code-siaod-12" class="source-book" aria-label="Построчный разбор">
-        <p><a href="#scheme-task-4">К схеме</a></p>
+
         <div data-sources="siaod/12"></div>
       </section>
       <footer class="chapter-end"><a class="next" href="#plan">Вернуться к плану</a></footer>
@@ -10158,43 +10370,69 @@ function proseNote(value) {
   return escapeHTML(value).replace(/`([^`]+)`/g, '<code>$1</code>');
 }
 
+const presets = {
+  'java/1': [['Два значения', 'push:10 push:20 peek pop'], ['Пустой стек', 'pop']],
+  'java/2': [['Разная длина', 'go,,java,git,api'], ['Только пустая строка', '']],
+  'java/3': [['Быстрые B и C', '5 1 2'], ['Долгая B', '1 6 2']],
+  'siaod/7': [['Перекрытия', 'ababab; abab'], ['Много повторов', 'aaaaaa; aaa']],
+  'siaod/8': [['Рост таблицы', '2; b=1 d=2 b=7 ?b -d ?d'], ['Коллизия', '4; a=1 e=2 ?e']],
+  'siaod/9': [['Повторы опоры', '3 1 3 3'], ['Без повторов', '3 1 4 2']],
+  'siaod/10': [['Ветвистое дерево', '8 3 10 6'], ['Цепочка', '3 6 8 10']],
+  'siaod/11': [['Есть всплеск', '5 5 10 15 15; 2'], ['Ровно порог', '5 5 15 15; 2']],
+  'siaod/12': [['Теряется сосед', '1 1; 2 0; -1 3; 1 1'], ['Все в одном бакете', '1 1; 2 0; 1 2; 1 1']]
+};
+
 function mountDiagram(element) {
   const key = element.dataset.diagram, model = models[key];
   element.innerHTML = `<h3>${escapeHTML(model.title)}</h3><p>${escapeHTML(model.relation)}</p>
-    <form class="diagram-form"><label>${escapeHTML(model.label)}
+    <div class="diagram-examples" aria-label="Готовые примеры">${presets[key].map(([label],i)=>`<button data-diagram-example="${i}">${escapeHTML(label)}</button>`).join('')}</div>
+    ${key === 'java/1' ? `<form class="stack-actions"><label>Число для стека<input name="stack-value" type="number" step="1" value="10"></label>
+      <div class="demo-controls"><button type="submit" class="primary">Положить</button>
+      <button type="button" data-stack-command="peek">Посмотреть верхнее</button>
+      <button type="button" data-stack-command="pop">Снять верхнее</button></div></form>` : ''}
+    <details class="diagram-input"><summary>Ввести свои данные</summary><form class="diagram-form"><label>${escapeHTML(model.label)}
       <input name="input" type="text" maxlength="160" value="${escapeHTML(model.input)}" spellcheck="false" autocapitalize="off"></label>
       ${model.options ? `<label>Вариант<select name="mode">${model.options.map((option,i)=>`<option value="${i}">${escapeHTML(option)}</option>`).join('')}</select></label>` : ''}
       <button class="primary" type="submit">Построить схему</button>
-    </form>
+    </form></details>
     <p data-diagram-error role="status" hidden></p>
     <div data-diagram-panel>
-      <div class="demo-controls"><button data-diagram-prev>Назад</button><button class="primary" data-diagram-next>Дальше</button><button data-diagram-reset>Сначала</button></div>
+      <div class="diagram-playback"><div class="demo-controls"><button data-diagram-prev>Назад</button><button class="primary" data-diagram-next>Дальше</button><button data-diagram-reset>Сначала</button></div>
+        <label class="step-scrubber"><span data-diagram-position>Шаг 1</span><input data-diagram-seek type="range" min="0" max="0" value="0" aria-label="Шаг схемы"></label>
+      </div>
       <div data-diagram-frame aria-live="polite"></div>
     </div>`;
-  const form = element.querySelector('form');
+  const form = element.querySelector('.diagram-form');
   const error = element.querySelector('[data-diagram-error]');
   const frame = element.querySelector('[data-diagram-frame]');
   const panel = element.querySelector('[data-diagram-panel]');
   const prev = element.querySelector('[data-diagram-prev]'), next = element.querySelector('[data-diagram-next]');
+  const scrubber = element.querySelector('[data-diagram-seek]');
+  const position = element.querySelector('[data-diagram-position]');
   let frames = [], index = 0;
   function show() {
     const state = frames[index];
     const reference = findLine(key, state.file, state.needle);
     const picture = 'tree' in state ? treePicture(state.tree, state.active) :
       state.timeline ? timelinePicture(state) : flowPicture(state);
-    frame.innerHTML = `<p class="notice">Шаг ${index + 1} из ${frames.length}</p>
-      <h4>${escapeHTML(state.title)}</h4>${picture}<p>${escapeHTML(state.explain)}</p>
+    frame.innerHTML = `<div class="diagram-state"><h4>${escapeHTML(state.title)}</h4>${picture}<p>${escapeHTML(state.explain)}</p></div>
       ${reference ? `<div class="diagram-source"><span>${escapeHTML(reference.file.name)} · строка ${reference.index + 1}</span>
       <pre><code>${escapeHTML(reference.line.trim())}</code></pre><p>${proseNote(reference.note)}</p>
       <button data-open-line>Открыть файл на этой строке</button></div>` : ''}`;
     frame.querySelector('[data-open-line]')?.addEventListener('click', () => openSourceAt(key, reference.file.name, reference.index + 1));
+    const stepLabel = 'Шаг ' + (index + 1) + ' из ' + frames.length;
+    position.textContent = stepLabel;
+    scrubber.max = frames.length - 1;
+    scrubber.value = index;
+    scrubber.setAttribute('aria-valuetext', stepLabel);
+    scrubber.disabled = frames.length < 2;
     prev.disabled = index === 0;
     next.disabled = index === frames.length - 1;
   }
-  function run() {
+  function run(atEnd = false) {
     try {
       frames = model.run(form.elements.input.value, Number(form.elements.mode?.value || 0));
-      index = 0;
+      index = atEnd ? frames.length - 1 : 0;
       panel.hidden = false;
       error.hidden = true;
       show();
@@ -10205,7 +10443,31 @@ function mountDiagram(element) {
     }
   }
   form.onsubmit = event => {event.preventDefault(); run();};
-  form.elements.mode?.addEventListener('change', run);
+  form.elements.mode?.addEventListener('change', () => run());
+  element.querySelectorAll('[data-diagram-example]').forEach(button => button.onclick = () => {
+    form.elements.input.value = presets[key][Number(button.dataset.diagramExample)][1];
+    if (form.elements.mode) form.elements.mode.value = 0;
+    run();
+  });
+  const stack = element.querySelector('.stack-actions');
+  if (stack) {
+    function applyCommand(command) {
+      const current = form.elements.input.value.trim().split(/\s+/).filter(Boolean).slice(0, index);
+      if (current.length >= 12) {
+        error.textContent = 'Пример заполнен. Нажми «Сначала», чтобы начать с пустого стека.';
+        error.hidden = false;
+        return;
+      }
+      form.elements.input.value = [...current, command].join(' ');
+      run(true);
+    }
+    stack.onsubmit = event => {
+      event.preventDefault();
+      applyCommand('push:' + stack.elements['stack-value'].value);
+    };
+    stack.querySelectorAll('[data-stack-command]').forEach(button => button.onclick = () => applyCommand(button.dataset.stackCommand));
+  }
+  scrubber.oninput = () => {index = scrubber.valueAsNumber; show();};
   prev.onclick = () => {index--;show();};
   next.onclick = () => {index++;show();};
   element.querySelector('[data-diagram-reset]').onclick = () => {index=0;show();};
@@ -10266,6 +10528,17 @@ const workMaps = {
   ]],
 };
 
+const testPurposes = {
+  'BoxTest.java': 'Проверяет одну и ту же коробку со строками и целыми числами, включая замену значения.',
+  'StackTest.java': 'Проверяет, что стек снимает последнего добавленного и одинаково работает с разными типами.',
+  'SampleAnalyticsTest.java': 'Сверяет счётчики и источники, проверяет два ключа сортировки и сохранность исходного списка.',
+  'DataAnalyticsTest.java': 'Проверяет результаты Stream на пустом входе, одном наблюдении и наборе с повторами.',
+  'BatchProcessorTest.java': 'Проверяет порядок выдачи, частичную ошибку, владение пулом и прерывание ожидающего потока.'
+};
+function filePurpose(file) {
+  return file.description || testPurposes[file.name] || 'Вспомогательный исходник этой работы.';
+}
+
 const openedSources = new Map();
 
 function sourceId(key) {
@@ -10277,8 +10550,11 @@ function mountSourceReader(element) {
   const [first, map] = workMaps[key];
   element.innerHTML = `<h3>Как устроен код этой работы</h3>
     <dl class="work-map">${map.map(([title, detail]) => `<div><dt>${escapeHTML(title)}</dt><dd>${escapeHTML(detail)}</dd></div>`).join('')}</dl>
-    <h3>Весь исходник построчно</h3>
-    <p>Выбери файл и, если нужно, перейди к конкретному номеру. Под каждой строкой коротко написано, что она делает.</p>
+    <h3 id="files-${key.replace('/', '-')}">Зачем нужен каждый файл</h3>
+    <ul class="file-catalog">${files.map((file, i) => `<li><button data-file-pick="${i}">${escapeHTML(file.name)} <span aria-hidden="true">→</span></button>
+      <p>${escapeHTML(filePurpose(file))}</p></li>`).join('')}</ul>
+    <h3>Построчный разбор</h3>
+    <p>Выбери файл или сразу перейди к нужной функции. Пояснение находится под каждой строкой кода.</p>
     <form class="source-controls"><label>Файл<select name="file">${files.map((file,i)=>`<option value="${i}">${escapeHTML(file.name)} · ${file.rows.length} строк</option>`).join('')}</select></label>
       <label data-source-sections>Перейти к разделу<select name="section"></select></label>
       <label>Строка<input name="line" type="number" step="1" min="1" value="1"></label>
@@ -10297,8 +10573,7 @@ function mountSourceReader(element) {
     element.querySelector('[data-source-sections]').hidden = !sections.length;
     form.elements.section.innerHTML = '<option value="">Выбери раздел</option>' +
       sections.map(([line, name]) => `<option value="${line}">${escapeHTML(name)} · ${line}</option>`).join('');
-    context.innerHTML = `<p>${escapeHTML(file.description || (file.name.endsWith('Test.java') ?
-      'Проверки этой работы на JUnit. Каждый тест готовит вход, выполняет метод и сравнивает результат с контрактом.' : 'Файл этой работы.'))}
+    context.innerHTML = `<p>${escapeHTML(filePurpose(file))}
       ${file.url ? ` <a href="${escapeHTML(file.url)}">Посмотреть оригинал на GitHub</a>` : ''}</p>`;
     output.innerHTML = file.rows.map(([code, note], i) => `<div class="file-row${!code.trim() ? ' blank' : ''}" data-line="${i+1}">
       <span class="line-counter">${i+1}</span><div><pre><code>${escapeHTML(code || ' ')}</code></pre>
@@ -10319,6 +10594,12 @@ function mountSourceReader(element) {
     }
   };
   form.onsubmit = event => {event.preventDefault();focus(form.elements.line.valueAsNumber);};
+  element.querySelectorAll('[data-file-pick]').forEach(button => button.onclick = () => {
+    form.elements.file.value = button.dataset.filePick;
+    form.elements.line.value = 1;
+    renderFile();
+    form.scrollIntoView({block:'start'});
+  });
   form.elements.file.value = Math.max(0, files.findIndex(file => file.name === first));
   renderFile();
   openedSources.set(key, (fileName, line) => {
@@ -10336,6 +10617,54 @@ function openSourceAt(key, file, line) {
 
 document.querySelectorAll('[data-sources]').forEach(mountSourceReader);
 document.querySelectorAll('[data-diagram]').forEach(mountDiagram);
+
+</script><script>
+const quickNav = document.querySelector('.quick-nav');
+quickNav?.querySelectorAll('a').forEach(link => {
+  link.addEventListener('click', () => { quickNav.open = false; });
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && quickNav?.open) {
+    quickNav.open = false;
+    quickNav.querySelector('summary').focus();
+  }
+});
+document.addEventListener('click', event => {
+  if (quickNav?.open && !quickNav.contains(event.target)) quickNav.open = false;
+});
+
+const readingChapters = [...document.querySelectorAll('.chapter')];
+const chapterLinks = [...document.querySelectorAll('.book-nav a, .quick-nav li a')];
+
+function markReadingPosition() {
+  const offset = (document.querySelector('.topbar')?.offsetHeight || 0) + 108;
+  const chapter = readingChapters.find(section => {
+    const bounds = section.getBoundingClientRect();
+    return bounds.top <= offset && bounds.bottom > offset;
+  });
+  chapterLinks.forEach(link => {
+    if (chapter && link.hash === '#' + chapter.id) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  });
+  if (!chapter) return;
+  const panels = [chapter.querySelector('.chapter-start'), chapter.querySelector('.diagram'), chapter.querySelector('.theory-section'), chapter.querySelector('.source-book')];
+  const selected = panels.findLast(panel => panel.getBoundingClientRect().top <= offset);
+  chapter.querySelectorAll('.chapter-actions a').forEach(link => {
+    if (selected && link.hash === '#' + selected.id) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  });
+}
+
+let scheduled = false;
+function scheduleReadingPosition() {
+  if (scheduled) return;
+  scheduled = true;
+  requestAnimationFrame(() => { scheduled = false; markReadingPosition(); });
+}
+window.addEventListener('scroll', scheduleReadingPosition, {passive:true});
+window.addEventListener('hashchange', scheduleReadingPosition);
+window.addEventListener('resize', scheduleReadingPosition);
+scheduleReadingPosition();
 
 </script>
 </body>

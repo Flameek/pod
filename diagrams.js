@@ -286,43 +286,69 @@ function proseNote(value) {
   return escapeHTML(value).replace(/`([^`]+)`/g, '<code>$1</code>');
 }
 
+const presets = {
+  'java/1': [['Два значения', 'push:10 push:20 peek pop'], ['Пустой стек', 'pop']],
+  'java/2': [['Разная длина', 'go,,java,git,api'], ['Только пустая строка', '']],
+  'java/3': [['Быстрые B и C', '5 1 2'], ['Долгая B', '1 6 2']],
+  'siaod/7': [['Перекрытия', 'ababab; abab'], ['Много повторов', 'aaaaaa; aaa']],
+  'siaod/8': [['Рост таблицы', '2; b=1 d=2 b=7 ?b -d ?d'], ['Коллизия', '4; a=1 e=2 ?e']],
+  'siaod/9': [['Повторы опоры', '3 1 3 3'], ['Без повторов', '3 1 4 2']],
+  'siaod/10': [['Ветвистое дерево', '8 3 10 6'], ['Цепочка', '3 6 8 10']],
+  'siaod/11': [['Есть всплеск', '5 5 10 15 15; 2'], ['Ровно порог', '5 5 15 15; 2']],
+  'siaod/12': [['Теряется сосед', '1 1; 2 0; -1 3; 1 1'], ['Все в одном бакете', '1 1; 2 0; 1 2; 1 1']]
+};
+
 function mountDiagram(element) {
   const key = element.dataset.diagram, model = models[key];
   element.innerHTML = `<h3>${escapeHTML(model.title)}</h3><p>${escapeHTML(model.relation)}</p>
-    <form class="diagram-form"><label>${escapeHTML(model.label)}
+    <div class="diagram-examples" aria-label="Готовые примеры">${presets[key].map(([label],i)=>`<button data-diagram-example="${i}">${escapeHTML(label)}</button>`).join('')}</div>
+    ${key === 'java/1' ? `<form class="stack-actions"><label>Число для стека<input name="stack-value" type="number" step="1" value="10"></label>
+      <div class="demo-controls"><button type="submit" class="primary">Положить</button>
+      <button type="button" data-stack-command="peek">Посмотреть верхнее</button>
+      <button type="button" data-stack-command="pop">Снять верхнее</button></div></form>` : ''}
+    <details class="diagram-input"><summary>Ввести свои данные</summary><form class="diagram-form"><label>${escapeHTML(model.label)}
       <input name="input" type="text" maxlength="160" value="${escapeHTML(model.input)}" spellcheck="false" autocapitalize="off"></label>
       ${model.options ? `<label>Вариант<select name="mode">${model.options.map((option,i)=>`<option value="${i}">${escapeHTML(option)}</option>`).join('')}</select></label>` : ''}
       <button class="primary" type="submit">Построить схему</button>
-    </form>
+    </form></details>
     <p data-diagram-error role="status" hidden></p>
     <div data-diagram-panel>
-      <div class="demo-controls"><button data-diagram-prev>Назад</button><button class="primary" data-diagram-next>Дальше</button><button data-diagram-reset>Сначала</button></div>
+      <div class="diagram-playback"><div class="demo-controls"><button data-diagram-prev>Назад</button><button class="primary" data-diagram-next>Дальше</button><button data-diagram-reset>Сначала</button></div>
+        <label class="step-scrubber"><span data-diagram-position>Шаг 1</span><input data-diagram-seek type="range" min="0" max="0" value="0" aria-label="Шаг схемы"></label>
+      </div>
       <div data-diagram-frame aria-live="polite"></div>
     </div>`;
-  const form = element.querySelector('form');
+  const form = element.querySelector('.diagram-form');
   const error = element.querySelector('[data-diagram-error]');
   const frame = element.querySelector('[data-diagram-frame]');
   const panel = element.querySelector('[data-diagram-panel]');
   const prev = element.querySelector('[data-diagram-prev]'), next = element.querySelector('[data-diagram-next]');
+  const scrubber = element.querySelector('[data-diagram-seek]');
+  const position = element.querySelector('[data-diagram-position]');
   let frames = [], index = 0;
   function show() {
     const state = frames[index];
     const reference = findLine(key, state.file, state.needle);
     const picture = 'tree' in state ? treePicture(state.tree, state.active) :
       state.timeline ? timelinePicture(state) : flowPicture(state);
-    frame.innerHTML = `<p class="notice">Шаг ${index + 1} из ${frames.length}</p>
-      <h4>${escapeHTML(state.title)}</h4>${picture}<p>${escapeHTML(state.explain)}</p>
+    frame.innerHTML = `<div class="diagram-state"><h4>${escapeHTML(state.title)}</h4>${picture}<p>${escapeHTML(state.explain)}</p></div>
       ${reference ? `<div class="diagram-source"><span>${escapeHTML(reference.file.name)} · строка ${reference.index + 1}</span>
       <pre><code>${escapeHTML(reference.line.trim())}</code></pre><p>${proseNote(reference.note)}</p>
       <button data-open-line>Открыть файл на этой строке</button></div>` : ''}`;
     frame.querySelector('[data-open-line]')?.addEventListener('click', () => openSourceAt(key, reference.file.name, reference.index + 1));
+    const stepLabel = 'Шаг ' + (index + 1) + ' из ' + frames.length;
+    position.textContent = stepLabel;
+    scrubber.max = frames.length - 1;
+    scrubber.value = index;
+    scrubber.setAttribute('aria-valuetext', stepLabel);
+    scrubber.disabled = frames.length < 2;
     prev.disabled = index === 0;
     next.disabled = index === frames.length - 1;
   }
-  function run() {
+  function run(atEnd = false) {
     try {
       frames = model.run(form.elements.input.value, Number(form.elements.mode?.value || 0));
-      index = 0;
+      index = atEnd ? frames.length - 1 : 0;
       panel.hidden = false;
       error.hidden = true;
       show();
@@ -333,7 +359,31 @@ function mountDiagram(element) {
     }
   }
   form.onsubmit = event => {event.preventDefault(); run();};
-  form.elements.mode?.addEventListener('change', run);
+  form.elements.mode?.addEventListener('change', () => run());
+  element.querySelectorAll('[data-diagram-example]').forEach(button => button.onclick = () => {
+    form.elements.input.value = presets[key][Number(button.dataset.diagramExample)][1];
+    if (form.elements.mode) form.elements.mode.value = 0;
+    run();
+  });
+  const stack = element.querySelector('.stack-actions');
+  if (stack) {
+    function applyCommand(command) {
+      const current = form.elements.input.value.trim().split(/\s+/).filter(Boolean).slice(0, index);
+      if (current.length >= 12) {
+        error.textContent = 'Пример заполнен. Нажми «Сначала», чтобы начать с пустого стека.';
+        error.hidden = false;
+        return;
+      }
+      form.elements.input.value = [...current, command].join(' ');
+      run(true);
+    }
+    stack.onsubmit = event => {
+      event.preventDefault();
+      applyCommand('push:' + stack.elements['stack-value'].value);
+    };
+    stack.querySelectorAll('[data-stack-command]').forEach(button => button.onclick = () => applyCommand(button.dataset.stackCommand));
+  }
+  scrubber.oninput = () => {index = scrubber.valueAsNumber; show();};
   prev.onclick = () => {index--;show();};
   next.onclick = () => {index++;show();};
   element.querySelector('[data-diagram-reset]').onclick = () => {index=0;show();};
