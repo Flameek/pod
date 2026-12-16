@@ -26,10 +26,13 @@ function markReadingPosition() {
     else link.removeAttribute('aria-current');
   });
   if (!chapter) return;
-  const panels = [chapter.querySelector('.chapter-start'), chapter.querySelector('.lesson-route'), chapter.querySelector('.diagram'), chapter.querySelector('.source-book')];
-  const selected = panels.findLast(panel => panel.getBoundingClientRect().top <= offset);
-  chapter.querySelectorAll('.chapter-actions a').forEach(link => {
-    if (selected && link.hash === '#' + selected.id) link.setAttribute('aria-current', 'location');
+  const links = [...chapter.querySelectorAll('.chapter-actions a')];
+  const selected = links.findLast(link => {
+    const panel = document.getElementById(link.hash.slice(1));
+    return panel && panel.getBoundingClientRect().top <= offset;
+  });
+  links.forEach(link => {
+    if (link === selected) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
   });
 }

@@ -11,6 +11,7 @@ import re
 from markdown_it import MarkdownIt
 from chapter_guides import GUIDES
 from lesson_routes import ROUTES
+from learning_sections import architecture_html, defense_html, practice_html, requirement_html, tests_html, theory_html
 
 ROOT = Path(__file__).parent
 MD = MarkdownIt("commonmark", {"html": True}).enable("table")
@@ -120,6 +121,7 @@ def chapter_html(chapter, index):
                     for term, definition in concepts)
     start = f'''<section id="start-{name}" class="chapter-start" aria-labelledby="goal-{name}">
       <div class="goal"><h3 id="goal-{name}">Зачем эта работа</h3><p><strong>{escape(goal)}</strong></p><p>{escape(context)}</p></div>
+      {requirement_html(name)}
       <h3>Основные понятия</h3><dl class="term-grid">{terms}</dl>
       {lead_activity}
       <a class="file-index-link" href="#files-{anchor.replace('/', '-')}">Что делает каждый файл <span aria-hidden="true">→</span></a>
@@ -137,22 +139,28 @@ def chapter_html(chapter, index):
       </header>
       <nav class="chapter-actions" aria-label="Разделы работы">
         <a href="#start-{name}">Основы</a>
+        <a href="#theory-{name}">Теория</a>
         <a href="#walk-{name}">Разбор</a>
-        <a href="#scheme-{name}">Схема</a>
-        <a href="#code-{anchor.replace('/', '-')}">Исходник</a>
+        <a href="#practice-{name}">Практика</a>
+        <a href="#defense-{name}">Защита</a>
       </nav>
+      <div class="knowledge-panel" data-knowledge aria-live="polite"></div>
       {start}
-      {route_html(name, anchor)}
-      <section id="scheme-{name}" class="diagram lab" data-diagram="{anchor}"></section>
       <section id="theory-{name}" class="theory-section" aria-label="Теория">
-        <h3 class="theory-title">Теория, дополнительные примеры и проверки</h3>
+        {theory_html(name)}
         {outline}
         <div class="prose">{body}</div>
       </section>
+      {architecture_html(name, anchor)}
+      {route_html(name, anchor)}
+      <section id="scheme-{name}" class="diagram lab" data-diagram="{anchor}"></section>
       <section id="code-{anchor.replace('/', '-')}" class="source-book" aria-label="Построчный разбор">
 
         <div data-sources="{anchor}"></div>
       </section>
+      {practice_html(name)}
+      {tests_html(name, SOURCE_BOOK[anchor])}
+      {defense_html(name)}
       <footer class="chapter-end">{next_link}</footer>
     </article>'''
 
@@ -177,11 +185,11 @@ def render(offline=False):
         css = (ROOT / "style.css").read_text().replace("./fonts/onest.ttf", "data:font/ttf;base64," + onest)
         assets = f"<style>{css}</style>"
         scripts = "".join("<script>\n" + (ROOT / f"{name}.js").read_text().replace("</script", "<\\/script") + "\n</script>"
-                          for name in ("traces", "reader", "activities", "source-book", "diagrams", "source-reader", "navigation", "lesson-walk"))
+                          for name in ("traces", "reader", "activities", "source-book", "diagrams", "source-reader", "navigation", "lesson-walk", "learning-progress"))
     else:
-        assets = '<link rel="stylesheet" href="./style.css?v=10">'
-        scripts = "".join(f'<script src="./{name}.js?v=10"></script>'
-                          for name in ("traces", "reader", "activities", "source-book", "diagrams", "source-reader", "navigation", "lesson-walk"))
+        assets = '<link rel="stylesheet" href="./style.css?v=11">'
+        scripts = "".join(f'<script src="./{name}.js?v=11"></script>'
+                          for name in ("traces", "reader", "activities", "source-book", "diagrams", "source-reader", "navigation", "lesson-walk", "learning-progress"))
     contents = "".join(
         '<li><a href="#' + chapter[1] + '">' + escape(chapter[2] + ' · ' + chapter[3]) + '</a></li>'
         for chapter in CHAPTERS

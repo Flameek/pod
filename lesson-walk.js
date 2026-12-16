@@ -9,3 +9,7 @@ document.querySelectorAll('[data-route]').forEach(route => {
     diagram.scrollIntoView({block:'start'});
   });
 });
+
+document.querySelectorAll('[data-test-code]').forEach(button => button.onclick = () => {
+  openSourceAt(button.closest('.chapter').id, button.dataset.testCode, Number(button.dataset.testLine));
+});
