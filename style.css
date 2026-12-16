@@ -135,3 +135,15 @@ main { width: min(100% - 48px, 1180px); margin: 0 auto; padding-bottom: 60px; }
   .book { display: block; }
   .chapter-head, .prose > h3 { break-after: avoid; }
 }
+.activity-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 5px 12px; }
+.activity-inputs button { justify-self: start; align-self: end; margin-block: 4px; }
+.activity-result:empty { display: none; }
+.activity-result { padding-top: 6px; }
+.activity-result table { margin-bottom: 4px; }
+.activity-result td { overflow-wrap: anywhere; }
+.activity-result p { font-size: .95rem; }
+.chapter-outline { border-block: 1px solid var(--rule); padding: 8px 0; color: var(--text); }
+.chapter-outline summary { padding: 6px 0; color: var(--acid); cursor: pointer; font-weight: 650; }
+.chapter-outline ol { margin: 4px 0 8px; padding-left: 1.4em; }
+.chapter-outline a { display: inline-flex; min-height: 36px; align-items: center; }
+@media print { .chapter-outline { display: none; } }

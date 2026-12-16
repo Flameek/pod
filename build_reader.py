@@ -5,6 +5,7 @@ Run with: uv run --with markdown-it-py python build_reader.py
 from html import escape
 from pathlib import Path
 import base64
+import re
 
 from markdown_it import MarkdownIt
 
@@ -44,6 +45,19 @@ def chapter_html(chapter, index):
     text = text.replace("<!-- lab -->", lab_slot("lab", anchor))
     for variant in ("stack", "stream"):
         text = text.replace(f"<!-- demo:{variant} -->", lab_slot("demo", variant))
+    text = re.sub(r"<!-- activity:([a-z]+) -->",
+                  lambda match: f'<figure class="lab activity" data-activity="{match[1]}">'
+                                '<noscript>Для расчёта включи JavaScript.</noscript></figure>', text)
+    body = MD.render(text)
+    topics = []
+
+    def section_heading(match):
+        topic_id = f"{name}-part-{len(topics) + 1}"
+        topics.append(f'<li><a href="#{topic_id}">{match[1]}</a></li>')
+        return f'<h3 id="{topic_id}">{match[1]}</h3>'
+
+    body = re.sub(r"<h3>(.*?)</h3>", section_heading, body)
+    outline = '<details class="chapter-outline"><summary>В этой главе</summary><ol>' + "".join(topics) + '</ol></details>'
     next_chapter = CHAPTERS[index + 1] if index + 1 < len(CHAPTERS) else None
     next_link = (
         f'<a class="next" href="#{next_chapter[1]}">Дальше · {escape(next_chapter[3])}</a>'
@@ -55,7 +69,8 @@ def chapter_html(chapter, index):
         <h2 id="heading-{name}">{escape(title)}</h2>
         <p class="chapter-lead">{escape(lead)}</p>
       </header>
-      <div class="prose">{MD.render(text)}</div>
+      {outline}
+      <div class="prose">{body}</div>
       <footer class="chapter-end">{next_link}</footer>
     </article>'''
 
@@ -80,10 +95,10 @@ def render(offline=False):
         css = (ROOT / "style.css").read_text().replace("./fonts/onest.ttf", "data:font/ttf;base64," + onest)
         assets = f"<style>{css}</style>"
         scripts = "".join("<script>\n" + (ROOT / f"{name}.js").read_text().replace("</script", "<\\/script") + "\n</script>"
-                          for name in ("traces", "reader"))
+                          for name in ("traces", "reader", "activities"))
     else:
-        assets = '<link rel="stylesheet" href="./style.css?v=5">'
-        scripts = '<script src="./traces.js?v=5"></script><script src="./reader.js?v=5"></script>'
+        assets = '<link rel="stylesheet" href="./style.css?v=6">'
+        scripts = '<script src="./traces.js?v=6"></script><script src="./reader.js?v=6"></script><script src="./activities.js?v=6"></script>'
     contents = "".join(
         '<li><a href="#' + chapter[1] + '">' + escape(chapter[2] + ' · ' + chapter[3]) + '</a></li>'
         for chapter in CHAPTERS
