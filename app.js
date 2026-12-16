@@ -11,7 +11,7 @@ const courses = {
 const courseIds = Object.keys(courses);
 
 function loadProgress() {
-  const initial = {done: [], drafts: {}, exams: {}, last: {}};
+  const initial = {done: [], drafts: {}, exams: {}, last: {}, rehearsals: {}};
   try {
     const saved = JSON.parse(localStorage.getItem('pod-progress-v2'));
     if (saved && Array.isArray(saved.done)) return {...initial, ...saved};
@@ -208,8 +208,8 @@ function openLesson(course, i) {
       <button id="check-practice">Проверить ответ</button><output id="practice-result" aria-live="polite"></output>
       <details><summary>Ход решения</summary><p>${escape(practice[2])}</p></details>
     </section>
-    <section class="section" id="defense"><h2>Вопрос преподавателя</h2><p class="reading">${escape(defense[0])}</p>
-      ${promptAnswer(defense)}<h2>Проверка понимания</h2><p class="muted">Тема пройдена после правильных ответов на все вопросы.</p>
+    <section class="section" id="defense">${defenseCases[key] ? defenseLab(key) : `<h2>Вопрос преподавателя</h2><p class="reading">${escape(defense[0])}</p>${promptAnswer(defense)}`}
+      <h2>Проверка понимания</h2><p class="muted">Тема пройдена после правильных ответов на все вопросы.</p>
       ${quizzes(lesson.qa)}<p id="score" aria-live="polite"></p><button id="retry">Повторить вопросы</button></section>
     <div class="bottom"><a class="action" href="#${i ? lessonKey(course, i - 1) : course}">Назад</a>
       <a class="action primary" href="#${i + 1 === lessons.length ? course + '/exam' : lessonKey(course, i + 1)}">
@@ -217,6 +217,7 @@ function openLesson(course, i) {
 
   save();
   wireSources(bundle);
+  wireDefense(key);
   main.querySelectorAll('[data-section]').forEach(link => link.onclick = event => {
     event.preventDefault();
     $('#' + link.dataset.section).scrollIntoView({block: 'start'});
@@ -252,10 +253,13 @@ function review(course) {
   const {lessons} = courses[course];
   main.innerHTML = `<h1>Подготовка к защите</h1><p class="reading">Объясни задачу, пройди небольшой пример и покажи в коде, где соблюдается контракт. Затем сравни ответ с примером.</p>
     <div class="detail-list">${lessons.map((lesson, i) => {
+      const key = lessonKey(course, i);
+      const cases = defenseCases[key];
       const defense = lesson.defense || siaodDefense[i];
       return `<section class="section"><h2>${lessonId(course, i)} · ${escape(lesson.t)}</h2>
-        <p>${escape(defense[0])}</p>${promptAnswer(defense)}
-        <p><a href="#${lessonKey(course, i)}">Разбор работы</a></p></section>`;
+        ${cases ? `<ul>${cases.map(item => `<li>${escape(item.title)}</li>`).join('')}</ul>` :
+          `<p>${escape(defense[0])}</p>${promptAnswer(defense)}`}
+        <p><a href="#${key}${cases ? '/defense' : ''}">${cases ? 'Тренировка защиты' : 'Разбор работы'}</a></p></section>`;
     }).join('')}</div>`;
 }
 
@@ -263,7 +267,10 @@ function exam(course) {
   const {lessons} = courses[course];
   const questions = shuffle(lessons.flatMap(lesson => lesson.qa));
   const oralIndex = Math.floor(Math.random() * lessons.length);
-  const oral = lessons[oralIndex].defense || siaodDefense[oralIndex];
+  const oralKey = lessonKey(course, oralIndex);
+  const candidates = defenseCases[oralKey];
+  const oralCase = candidates && shuffle(candidates)[0];
+  const oral = oralCase ? [oralCase.prompt, oralCase.answer] : lessons[oralIndex].defense || siaodDefense[oralIndex];
   const best = () => Number.isFinite(progress.exams[course]) ? `${progress.exams[course]} / ${questions.length}` : 'пока нет';
   main.innerHTML = `<h1>Экзамен</h1>
     <p class="reading">Выбери ответы на ${questions.length} вопросов. Затем проговори устную задачу и сам оцени, можешь ли показать нужные строки в коде.</p>
@@ -272,7 +279,7 @@ function exam(course) {
     <div class="section">${quizzes(questions)}<button id="restart">Новая попытка</button></div>
     <section class="section"><h2>Устная часть · ${escape(lessons[oralIndex].t)}</h2>
       <p>${escape(oral[0])}</p>${promptAnswer(oral)}
-      <p><a href="#${lessonKey(course, oralIndex)}">Сверить с исходником</a></p></section>`;
+      <p><a href="#${oralKey}">Сверить с исходником</a></p></section>`;
   wireQuiz(questions, (score, answered) => {
     $('#exam-score').textContent = `Верных ${score} · отвечено ${answered} / ${questions.length}`;
     if (answered === questions.length) {
@@ -285,7 +292,7 @@ function exam(course) {
 }
 
 function route() {
-  const [course, sub] = visibleCourse();
+  const [course, sub, section] = visibleCourse();
   const valid = courseIds.includes(course);
   const lessonIndex = valid && /^\d+$/.test(sub) && courses[course].lessons[Number(sub) - 1] ? Number(sub) - 1 : -1;
   $('#sidebar').hidden = !valid;
@@ -304,6 +311,7 @@ function route() {
   document.title = valid ? `${main.querySelector('h1').textContent} · POD` : 'POD — учебник FLAMEEK';
   window.scrollTo(0, 0);
   main.focus({preventScroll: true});
+  if (lessonIndex >= 0 && section === 'defense') $('#defense').scrollIntoView({block: 'start'});
 }
 
 $('#filter').oninput = () => {

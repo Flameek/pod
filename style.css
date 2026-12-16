@@ -69,3 +69,16 @@ summary { cursor: pointer; font-weight: 650; }
   .lesson-jump a { display: inline-flex; min-height: 44px; align-items: center; }
 }
 header .subject { display: inline-flex; align-items: center; }
+
+.rehearsal { padding: 14px 0; }
+.rehearsal .case-hint, .rehearsal .case-answer { margin-left: 12px; }
+.rehearsal fieldset { border: 1px solid var(--line); padding: 8px 12px; border-radius: 9px; }
+.check-point { display: flex; align-items: center; gap: 9px; min-height: 44px; cursor: pointer; }
+.check-point input { width: 18px; height: 18px; flex: 0 0 auto; accent-color: var(--accent); }
+.rehearsal summary { min-height: 28px; }
+.trace-controls { margin-top: 24px; }
+.trace-controls textarea { font-family: ui-monospace, monospace; }
+.trace-controls pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.trace-method { display: grid; gap: 6px; }
+.trace-method select { max-width: 100%; }
+#stream-steps pre { white-space: pre-wrap; overflow-wrap: anywhere; }

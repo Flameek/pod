@@ -43,24 +43,135 @@ demos.javaStack = function (element) {
   draw();
 };
 
-demos.javaStream = function (element) {
-  element.innerHTML = `<label>Слова через запятую <input id="stream-words" type="text" value="java,,git,maven,api" maxlength="160"></label>
-    <button id="stream-start" class="primary">Построить конвейер</button><div id="stream-steps"></div>`;
-  function run() {
-    const input = $('#stream-words').value.split(',').map(word => word.trim());
-    const filtered = input.filter(word => word !== '');
-    const mapped = filtered.map(word => word.toUpperCase());
-    const sorted = mapped.slice().sort((a, b) => a.length - b.length || (a < b ? -1 : a > b ? 1 : 0));
-    const stages = [
-      ['Вход', input, 'Пустая ячейка обозначает пустую строку.'],
-      ['filter', filtered, 'Оставляем непустые слова.'],
-      ['map', mapped, 'Переводим каждое слово в верхний регистр.'],
-      ['sorted → toList', sorted, 'Сортируем по длине, затем по алфавиту. Результат собирает toList.']
+const streamOperations = {
+  prepareWords: 'Слова · prepareWords',
+  filterByStatus: 'Отбор по статусу · filterByStatus',
+  normalizedLabels: 'Нормализация · normalizedLabels',
+  countBySource: 'Число по источнику · countBySource',
+  maxFeatures: 'Максимум · maxFeatures',
+  sortedSamples: 'Два ключа сортировки · sortedSamples',
+  averageFeaturesBySource: 'Среднее по источнику · averageFeaturesBySource'
+};
+
+function javaStringCompare(a, b) {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function readStreamSamples(text) {
+  return text.split('\n').filter(line => line.trim()).map((line, i) => {
+    const columns = line.split('|');
+    const [id, label, source, status, rawCount] = columns;
+    const features = Number(rawCount);
+    if (columns.length !== 5 || !id.trim() || !label.trim() || !source.trim()
+      || !['NEW', 'READY', 'REJECT'].includes(status) || !/^\d+$/.test(rawCount)
+      || features < 1 || features > 2147483647) {
+      throw new Error('Строка ' + (i + 1) + ': нужны ID, метка, источник, статус и положительное целое число.');
+    }
+    return {id, label, source, status, features};
+  });
+}
+
+function javaStreamFrames(operation, input, status) {
+  const view = (title, value, note) => [title, value, note];
+  if (operation === 'prepareWords') {
+    const kept = input.filter(word => word !== '');
+    const upper = kept.map(word => word.toUpperCase());
+    const sorted = upper.slice().sort((a, b) => a.length - b.length || javaStringCompare(a, b));
+    return [
+      view('List<String> words', input, 'Пробелы внутри значения видны в кавычках.'),
+      view('filter', kept, 'isEmpty проверяет нулевую длину. Строка из пробелов проходит.'),
+      view('map', upper, 'Меняем регистр. Пробелы сохраняются.'),
+      view('sorted → toList()', sorted, 'Сначала длина, затем строковый порядок. toList собирает результат.')
     ];
-    steps($('#stream-steps'), stages.map(([title, values, note]) =>
-      '<h3>' + title + '</h3>' + cells(values.map(v => v || '∅')) + '<p>' + note + '</p>'));
+  }
+  const projects = input.map(({id, label, source, status, features}) =>
+    id + ' | ' + JSON.stringify(label) + ' | ' + source + ' | ' + status + ' | ' + features);
+  const frames = [view('List<DataSample> samples', projects, 'Исходный порядок наблюдений.')];
+  const compare = (a, b) => Math.sign(a.features - b.features) || javaStringCompare(a.id, b.id);
+
+  if (operation === 'filterByStatus') {
+    const checks = input.map(item => item.id + ' · ' + item.status + ' == ' + status + ' → ' + (item.status === status));
+    const selected = input.filter(item => item.status === status).map(item => item.id);
+    frames.push(view('filter(sample → sample.status() == status)', checks, 'Предикат возвращает boolean для каждого наблюдения.'));
+    frames.push(view('toList()', selected, 'Показываем ID оставшихся объектов в порядке входа.'));
+  } else if (operation === 'normalizedLabels') {
+    const labels = input.map(item => item.label.trim().toLowerCase());
+    frames.push(view('map → strip + toLowerCase', labels, 'Каждый DataSample превращается в строку.'));
+    frames.push(view('sorted → toList()', labels.slice().sort(javaStringCompare), 'Две одинаковые метки сохраняются, потому что distinct отсутствует.'));
+  } else if (operation === 'countBySource' || operation === 'averageFeaturesBySource') {
+    const groups = new Map();
+    for (const item of input) {
+      const existing = groups.get(item.source) || [];
+      existing.push(item.features);
+      groups.set(item.source, existing);
+    }
+    const show = fn => [...groups.entries()].map(([source, values]) => source + ' → ' + fn(values));
+    frames.push(view('groupingBy(DataSample::source, …)', show(values => '[' + values.join(', ') + ']'),
+      'Визуализируем принадлежность к группе. Коллектору не требуется создавать такие списки.'));
+    const counting = operation === 'countBySource';
+    const result = counting ? show(values => values.length + 'L') :
+      show(values => String(values.reduce((sum, n) => sum + n, 0) / values.length));
+    frames.push(view(counting ? 'counting() · Map<String, Long>' : 'averagingInt() · Map<String, Double>',
+      result, 'Порядок вывода групп здесь учебный. Метод не обещает порядок ключей карты.'));
+  } else if (operation === 'maxFeatures') {
+    let best;
+    for (const item of input) {
+      const previous = best;
+      if (!best || compare(item, best) > 0) best = item;
+      frames.push(view('max · очередной кандидат', ['Кандидат: ' + item.id,
+        'Прежний максимум: ' + (previous?.id || '∅'), 'Новый максимум: ' + best.id],
+      'Сравниваем число признаков. Если они равны, сравниваем ID.'));
+    }
+    frames.push(view('Optional<DataSample>', [best ? 'Optional[' + best.id + ']' : 'Optional.empty'],
+      'Пустой вход даёт пустой Optional.'));
+  } else if (operation === 'sortedSamples') {
+    frames.push(view('Ключи Comparator', input.map(item => item.id + ' → (' + item.features + ', ' + item.id + ')'),
+      'Слева основной числовой ключ, справа дополнительный строковый.'));
+    frames.push(view('sorted → toList()', input.slice().sort(compare).map(item => item.id),
+      'ID показаны в результирующем порядке. Исходная последовательность остаётся на первом шаге.'));
+  }
+  return frames;
+}
+
+demos.javaStream = function (element) {
+  element.innerHTML = `<label class="trace-method">Метод <select id="stream-method">${Object.entries(streamOperations)
+    .map(([key, title]) => `<option value="${key}">${escapeHTML(title)}</option>`).join('')}</select></label>
+    <div class="practice trace-controls" id="words-input"><label for="stream-words">Слова через запятую</label>
+      <input id="stream-words" type="text" value="go,,java,git,api, js " maxlength="160"></div>
+    <div class="practice trace-controls" id="samples-input" hidden>
+      <label for="stream-samples">Наблюдения в формате «ID | Метка | Источник | Статус | Число признаков»</label>
+      <textarea id="stream-samples" rows="4" maxlength="1600" spellcheck="false">S-103| Cat |A|READY|128
+S-102|DOG|B|NEW|64
+S-101|Cat|A|READY|128</textarea><button id="empty-samples">Очистить вход</button></div>
+    <label class="trace-controls" id="status-input" hidden>Искомый статус <select id="stream-status">
+      <option>READY</option><option>NEW</option><option>REJECT</option></select></label>
+    <div class="demo-controls"><button id="stream-start" class="primary">Построить трассу</button></div>
+    <p id="stream-error" role="status"></p><div id="stream-steps"></div>`;
+  function run() {
+    const operation = $('#stream-method').value;
+    $('#words-input').hidden = operation !== 'prepareWords';
+    $('#samples-input').hidden = operation === 'prepareWords';
+    $('#status-input').hidden = operation !== 'filterByStatus';
+    $('#stream-error').textContent = '';
+    try {
+      const input = operation === 'prepareWords' ? $('#stream-words').value.split(',') :
+        readStreamSamples($('#stream-samples').value);
+      const frames = javaStreamFrames(operation, input, $('#stream-status').value);
+      steps($('#stream-steps'), frames.map(([title, values, note]) =>
+        '<h3>' + escapeHTML(title) + '</h3><pre>' + escapeHTML(values.length ? values.map(v =>
+          operation === 'prepareWords' ? JSON.stringify(v) : v).join('\n') : '[]') + '</pre><p>' + escapeHTML(note) + '</p>'));
+    } catch (error) {
+      $('#stream-steps').replaceChildren();
+      $('#stream-error').textContent = error.message;
+    }
   }
   $('#stream-start').onclick = run;
+  $('#stream-method').onchange = run;
+  $('#stream-status').onchange = run;
+  $('#empty-samples').onclick = () => {
+    $('#stream-samples').value = '';
+    run();
+  };
   run();
 };
 
