@@ -387,5 +387,14 @@ function mountDiagram(element) {
   prev.onclick = () => {index--;show();};
   next.onclick = () => {index++;show();};
   element.querySelector('[data-diagram-reset]').onclick = () => {index=0;show();};
+  element.addEventListener('pod-lesson-step', event => {
+    form.elements.input.value = model.input;
+    if (form.elements.mode) form.elements.mode.value = 0;
+    run();
+    if (frames.length && !panel.hidden) {
+      index = Math.min(Math.max(0, event.detail), frames.length - 1);
+      show();
+    }
+  });
   run();
 }

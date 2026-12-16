@@ -26,7 +26,7 @@ function markReadingPosition() {
     else link.removeAttribute('aria-current');
   });
   if (!chapter) return;
-  const panels = [chapter.querySelector('.chapter-start'), chapter.querySelector('.diagram'), chapter.querySelector('.theory-section'), chapter.querySelector('.source-book')];
+  const panels = [chapter.querySelector('.chapter-start'), chapter.querySelector('.lesson-route'), chapter.querySelector('.diagram'), chapter.querySelector('.source-book')];
   const selected = panels.findLast(panel => panel.getBoundingClientRect().top <= offset);
   chapter.querySelectorAll('.chapter-actions a').forEach(link => {
     if (selected && link.hash === '#' + selected.id) link.setAttribute('aria-current', 'location');

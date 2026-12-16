@@ -311,3 +311,23 @@ main { width: min(100% - 48px, 1180px); margin: 0 auto; padding-bottom: 60px; }
 }
 .file-index-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 5px; color: var(--acid); font-weight: 650; }
 .source-book h3[id] { scroll-margin-top: 55px; }
+
+.lesson-route { scroll-margin-top: 55px; margin-block: 22px 30px; }
+.lesson-route h3, .theory-title { font-size: clamp(1.46rem, 3vw, 2.1rem); line-height: 1.18; letter-spacing: -.03em; margin: 0 0 14px; }
+.route-contract { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,240px),1fr)); gap: 8px; margin: 0 0 20px; }
+.route-contract > div { background: var(--surface); padding: 10px 12px; border-left: 2px solid var(--acid); border-radius: 6px; }
+.route-contract dt { color: var(--acid); font-weight: 650; }
+.route-contract dd { margin: 5px 0 0; color: var(--text); line-height: 1.52; }
+.route-stages { padding-left: 1.75rem; margin: 0; }
+.route-stage { padding: 12px 0 15px; border-top: 1px solid var(--rule); }
+.route-stage::marker { color: var(--acid); font-weight: 750; }
+.route-stage h4 { margin: 0; font-size: 1.08rem; }
+.route-stage > p { color: var(--text); line-height: 1.6; margin: 7px 0 9px; max-width: 73ch; }
+.route-source { min-width: 0; background: var(--surface); border-radius: 6px; padding: 6px 9px; }
+.route-source summary { cursor: pointer; min-height: 36px; padding-block: 7px; color: var(--ink); overflow-wrap: anywhere; }
+.route-source[open] summary { color: var(--acid); }
+.route-action { font: inherit; color: var(--acid); min-height: 44px; margin-top: 5px; background: var(--bg); border: 1px solid var(--rule); border-radius: 5px; padding: 5px 9px; cursor: pointer; }
+.route-action:hover { border-color: var(--acid); }
+.run-card { margin-top: 10px; }
+.run-card pre { overflow: auto; margin-block: 4px; padding: 5px 0; }
+.run-card p { margin: 7px 0; line-height: 1.5; color: var(--text); }

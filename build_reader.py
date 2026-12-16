@@ -5,10 +5,12 @@ Run with: uv run --with markdown-it-py python build_reader.py
 from html import escape
 from pathlib import Path
 import base64
+import json
 import re
 
 from markdown_it import MarkdownIt
 from chapter_guides import GUIDES
+from lesson_routes import ROUTES
 
 ROOT = Path(__file__).parent
 MD = MarkdownIt("commonmark", {"html": True}).enable("table")
@@ -37,6 +39,58 @@ def lab_slot(attribute, value):
         '<noscript>Для тренажёра включи JavaScript. Теория и примеры доступны на странице.</noscript>'
         '</figure>'
     )
+
+
+SOURCE_BOOK = json.loads((ROOT / "source-book.js").read_text().split("=", 1)[1].strip().removesuffix(";"))
+
+RUNS = {
+    "java-6": ("./mvnw -pl lab06 test", "Основной результат JUnit — проверка Box, Stack и аналитики. У этих классов собственный main для демонстрации не требуется."),
+    "java-7": ("./mvnw -pl lab07 test", "JUnit вызывает каждый конвейер с указанными в тестах данными и проверяет типичные случаи, пустой вход и порядок выдачи."),
+    "java-8": ("./mvnw -pl lab08 test", "Для учебной реализации проверяются порядок, частичные ошибки и прерывание. BatchDemo.main отдельно печатает три исхода обработки."),
+    "siaod-7": ("python3 lab_07/lab07-substring-search-completed.py --variant 39", "Программа сначала проверяет позиции. После проверок пишет рядом с исходником benchmark.csv со сравнением методов."),
+    "siaod-8": ("python3 lab_08/lab08-hash-table-completed.py --variant 39", "Программа сверяет операции со словарём, затем записывает chains.csv и benchmark.csv рядом с исходником."),
+    "task-1": ("python3 tasks/01/solution.py", "В консоли видно, сколько проверок провалила каждая версия. Полное сравнение времени записывается в benchmark.csv."),
+    "task-2": ("python3 tasks/02/solution.py", "Расчёты и время поиска по двум порядкам вставки сохраняются в benchmark.csv."),
+    "task-3": ("python3 tasks/03/solution.py", "Установи NumPy для общего генератора. Метрики и найденные строки появятся в metrics.json и detections.csv, окна — в windows.csv."),
+    "task-4": ("python3 tasks/04/solution.py", "Требуется NumPy. benchmark.csv сравнивает точный метод с LSH при 4, 8, 12 и 16 плоскостях."),
+}
+
+
+
+def route_html(name, anchor):
+    route = ROUTES[name]
+    sources = {item["name"]: item for item in SOURCE_BOOK[anchor]}
+    stages = []
+    for i, (title, explain, file, first, last, diagram_step) in enumerate(route["steps"], 1):
+        lines = sources[file]["rows"]
+        if not (1 <= first <= last <= len(lines)):
+            raise ValueError(f"{name}, {file}: invalid range {first}–{last}")
+        excerpt = "".join(
+            f'<div class="file-row"><span class="line-counter">{line}</span><div>'
+            f'<pre><code>{escape(code)}</code></pre>'
+            + (f"<p>{escape(note).replace(chr(96), '')}</p>" if note else "") + "</div></div>"
+            for line, (code, note) in enumerate(lines[first - 1:last], first)
+        )
+        diagram = (f'<button type="button" class="route-action" data-route-step="{diagram_step}">Проверить на схеме</button>'
+                   if diagram_step is not None else "")
+        stages.append(f'''<li class="route-stage">
+          <h4>{escape(title)}</h4><p>{escape(explain)}</p>
+          <details class="route-source"{' open' if i == 1 else ''}>
+            <summary>{escape(file)} · строки {first}–{last}</summary><div class="file-lines">{excerpt}</div>
+            <button type="button" class="route-action" data-route-file="{escape(file)}" data-route-line="{first}">Открыть файл со строки {first}</button>
+          </details>
+          {diagram}
+        </li>''')
+    command, artifacts = RUNS[name]
+    return f'''<section id="walk-{name}" class="lesson-route" data-route="{anchor}">
+      <header><h3>Разбор работы от входа до результата</h3></header>
+      <dl class="route-contract"><div><dt>Вход в примере</dt><dd>{escape(route["input"])}</dd></div>
+        <div><dt>Что получаем</dt><dd>{escape(route["result"])}</dd></div></dl>
+      <ol class="route-stages">{"".join(stages)}</ol>
+      <details class="route-source run-card"><summary>Как запустить из корня репозитория</summary>
+        <pre><code>{escape(command)}</code></pre><p>{escape(artifacts)}</p>
+      </details>
+    </section>'''
 
 
 def chapter_html(chapter, index):
@@ -83,13 +137,15 @@ def chapter_html(chapter, index):
       </header>
       <nav class="chapter-actions" aria-label="Разделы работы">
         <a href="#start-{name}">Основы</a>
+        <a href="#walk-{name}">Разбор</a>
         <a href="#scheme-{name}">Схема</a>
-        <a href="#theory-{name}">Теория</a>
         <a href="#code-{anchor.replace('/', '-')}">Исходник</a>
       </nav>
       {start}
+      {route_html(name, anchor)}
       <section id="scheme-{name}" class="diagram lab" data-diagram="{anchor}"></section>
       <section id="theory-{name}" class="theory-section" aria-label="Теория">
+        <h3 class="theory-title">Теория, дополнительные примеры и проверки</h3>
         {outline}
         <div class="prose">{body}</div>
       </section>
@@ -121,11 +177,11 @@ def render(offline=False):
         css = (ROOT / "style.css").read_text().replace("./fonts/onest.ttf", "data:font/ttf;base64," + onest)
         assets = f"<style>{css}</style>"
         scripts = "".join("<script>\n" + (ROOT / f"{name}.js").read_text().replace("</script", "<\\/script") + "\n</script>"
-                          for name in ("traces", "reader", "activities", "source-book", "diagrams", "source-reader", "navigation"))
+                          for name in ("traces", "reader", "activities", "source-book", "diagrams", "source-reader", "navigation", "lesson-walk"))
     else:
-        assets = '<link rel="stylesheet" href="./style.css?v=9">'
-        scripts = "".join(f'<script src="./{name}.js?v=9"></script>'
-                          for name in ("traces", "reader", "activities", "source-book", "diagrams", "source-reader", "navigation"))
+        assets = '<link rel="stylesheet" href="./style.css?v=10">'
+        scripts = "".join(f'<script src="./{name}.js?v=10"></script>'
+                          for name in ("traces", "reader", "activities", "source-book", "diagrams", "source-reader", "navigation", "lesson-walk"))
     contents = "".join(
         '<li><a href="#' + chapter[1] + '">' + escape(chapter[2] + ' · ' + chapter[3]) + '</a></li>'
         for chapter in CHAPTERS
@@ -152,7 +208,7 @@ def render(offline=False):
     <div class="intro" id="home">
       <div class="intro-copy">
         <h1>Разбери<br>свой <em>код</em></h1>
-        <p>Девять глав по Java и СИАОД. Пройди схему по шагам и посмотри, какая строка создаёт каждый результат.</p>
+        <p>Девять работ по Java и СИАОД. Для каждой пройди путь от задания и входных данных до результата, открывая код и схемы по ходу разбора.</p>
         <a class="primary intro-action" href="#plan">К плану обучения <span aria-hidden="true">↓</span></a>
       </div>
       <a class="graph-preview" href="#scheme-task-2">

@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 
-from source_notes import FILE_NOTES, FUNCTION_NOTES, IMPORTS, LINE_NOTES, TERMS
+from source_notes import FILE_NOTES, FUNCTION_NOTES, IMPORTS, LINE_NOTES, NUMBERED_NOTES, TERMS
 
 ROOT = Path(__file__).parent
 
@@ -248,6 +248,10 @@ def build_file(label, file, url):
                 matched = True
         if not matched:
             raise ValueError(f"{label}: пропала строка {pattern!r}")
+    for i, explanation in NUMBERED_NOTES.get(label, {}).items():
+        if not (1 <= i <= len(raw)) or not raw[i - 1].strip():
+            raise ValueError(f"{label}: annotation targets empty or missing line {i}")
+        notes[i - 1] = explanation
     if len(raw) != len(notes) or any(line.strip() and not note for line, note in zip(raw, notes)):
         raise ValueError(f"В {label} есть необъяснённые строки")
     return {"name": file.name, "path": label, "url": url, "description": FILE_NOTES.get(label, ""),
