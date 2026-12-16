@@ -1,5 +1,42 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090a0d"><title>POD — СИАОД</title><link rel="stylesheet" href="style.css"></head>
-<body><header><a class="brand" href="#home">P<span>O</span>D<span class="brand-sub"> / FLAMEEK</span></a><nav><button id="review">Шпаргалка</button><button id="exam">Экзамен</button></nav></header>
-<div class="layout"><aside><div class="side-head"><span>СИАОД / Вариант 39</span><strong id="percent">0%</strong></div><div class="track"><i id="progress"></i></div><input id="filter" type="search" placeholder="Поиск темы" aria-label="Поиск темы"><div id="nav"></div></aside><main id="main"></main></div>
-<script src="content.js"></script><script src="app.js"></script></body></html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090a0d">
+  <title>POD — учебник FLAMEEK</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./content.js"></script>
+  <script defer src="./courses.js"></script>
+  <script defer src="./sources.js"></script>
+  <script defer src="./demos.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">К содержанию</a>
+  <header>
+    <a class="brand" href="#home" aria-label="POD, главная">P<span>O</span>D<span class="brand-sub"> / FLAMEEK</span></a>
+    <nav aria-label="Предметы">
+      <a class="subject" href="#java">Java / ИТиП</a>
+      <a class="subject" href="#siaod">СИАОД</a>
+    </nav>
+  </header>
+  <div class="layout" id="layout">
+    <aside id="sidebar" hidden>
+      <div class="side-head"><span id="course-name"></span><strong id="percent"></strong></div>
+      <div class="track" aria-hidden="true"><i id="progress"></i></div>
+      <div class="course-tools"><a id="open-exam">Экзамен</a><a id="open-review">Защита</a></div>
+      <details id="course-nav" open>
+        <summary>Все темы</summary>
+        <input id="filter" type="search" placeholder="Поиск темы" aria-label="Поиск темы">
+        <nav id="nav" aria-label="Темы предмета"></nav>
+      </details>
+    </aside>
+    <main id="main" tabindex="-1">
+      <!-- The app renders the current route here. -->
+      <noscript>Включи JavaScript для тренажёров, навигации и сохранения прогресса.</noscript>
+    </main>
+    <p class="storage-status" id="storage-status" role="status" hidden>Браузер заблокировал сохранение прогресса.</p>
+  </div>
+</body>
+</html>

@@ -1,32 +1,315 @@
-const $=s=>document.querySelector(s), main=$('#main'), base='https://github.com/Flameek/second_year/blob/main/';
-const escapeHTML=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let done=[];try{done=JSON.parse(localStorage.getItem('pod-done')||'[]').filter(x=>Number.isInteger(x)&&x>=0&&x<L.length)}catch{}
-const id=i=>i<8?'ЛР '+String(i+1).padStart(2,'0'):'ДЗ '+String(i-7).padStart(2,'0');
-function nav(){let q=$('#filter').value.toLowerCase();$('#nav').innerHTML=L.map((l,i)=>({l,i})).filter(({l,i})=>[l.t,l.tag,id(i),l.path].join(' ').toLowerCase().includes(q)).map(({l,i})=>'<button class="navitem '+(location.hash==='#lesson-'+i?'active ':'')+(done.includes(i)?'done':'')+'" data-go="'+i+'"><span class="num">'+(done.includes(i)?'✓ ': '')+id(i)+'</span>'+escapeHTML(l.t)+'</button>').join('');$('#progress').style.width=done.length/L.length*100+'%';$('#percent').textContent=done.length+'/12';}
-function go(i){location.hash='lesson-'+i}
-function home(){main.innerHTML='<div class="hero"><div class="eyebrow">Личный учебник / СИАОД</div><h1>Понимай.<br><span class="accent">Объясняй.</span></h1><p>Все 8 лабораторных и 4 ДЗ по твоему варианту. Разбери принцип, прогони пример, ответь своими словами — и только потом открывай отчёт.</p><div class="actions"><button class="primary" data-go="'+(L.findIndex((_,i)=>!done.includes(i))===-1?0:L.findIndex((_,i)=>!done.includes(i)))+'">Продолжить обучение →</button><button id="home-exam">Проверить себя</button></div></div><h2>Лабораторные работы</h2><div class="cards">'+cards(0,8)+'</div><h2>Дополнительные задания</h2><div class="cards">'+cards(8,12)+'</div><div class="section"><h2>Как готовиться к защите</h2><p>За минуту прочитай главное. Затем разбери код и тренажёр. Закрой ответ и вслух объясни: задача → метод → сложность → проверка → вывод.</p><p class="notice">Вариант 39, seed 69. Результаты замеров взяты из отчётов; браузерные примеры учебные и не заменяют бенчмарки Python.</p></div>';$('#home-exam').onclick=()=>location.hash='exam'}
-function cards(a,b){return L.slice(a,b).map((l,j)=>{let i=a+j;return '<button class="lesson-card" data-go="'+i+'"><span class="eyebrow">'+id(i)+' '+(done.includes(i)?' / пройдено':'')+'</span><strong>'+escapeHTML(l.t)+'</strong><small>'+escapeHTML(l.tag)+'</small></button>'}).join('')}
-function links(l,i){return '<div class="links"><a target="_blank" rel="noopener" href="'+base+l.path+'">Исходник Python ↗</a><a target="_blank" rel="noopener" href="'+base+'reports/'+(i<8?'lab_'+String(i+1).padStart(2,'0'):'task_'+String(i-7).padStart(2,'0'))+'.pdf">PDF отчёт ↗</a></div>'}
-function quiz(qs){return qs.map((q,i)=>{let opts=[1,2,3].sort(()=>Math.random()-.5);return '<div class="quiz" data-q="'+i+'"><h3>'+escapeHTML(q[0])+'</h3>'+opts.map(j=>'<button data-answer="'+j+'">'+escapeHTML(q[j])+'</button>').join('')+'<div class="feedback" aria-live="polite"></div></div>'}).join('')}
-function wireQuiz(qs,cb){let answers=new Set();main.querySelectorAll('.quiz').forEach(el=>{el.querySelectorAll('button').forEach(b=>b.onclick=()=>{let i=Number(el.dataset.q),correct=Number(b.dataset.answer)===1;el.querySelectorAll('button').forEach(x=>{x.disabled=true;if(Number(x.dataset.answer)===1)x.classList.add('correct')});if(!correct)b.classList.add('wrong');if(correct)answers.add(i);el.querySelector('.feedback').textContent=correct?'Верно.':'Правильный ответ: '+qs[i][1];cb(answers.size,main.querySelectorAll('.quiz button:disabled').length/3)})})}
-function lesson(i){let l=L[i];main.innerHTML='<div class="eyebrow">'+id(i)+' / '+escapeHTML(l.tag)+'</div><h1>'+escapeHTML(l.t)+'</h1>'+links(l,i)+'<section class="section"><h2>За 60 секунд</h2><p class="quick">'+escapeHTML(l.quick)+'</p></section><section class="section"><h2>Разберись с нуля</h2>'+l.theory.map(([t,p])=>'<div class="theory"><h3>'+escapeHTML(t)+'</h3><p>'+escapeHTML(p)+'</p></div>').join('')+'</section><section class="section"><h2>Тренажёр</h2><div id="demo" class="demo"></div></section><section class="section"><h2>Разбор кода</h2><pre><code>'+escapeHTML(l.code)+'</code></pre><p>'+escapeHTML(l.explain)+'</p></section><section class="section"><h2>Что получилось в работе</h2><p>'+escapeHTML(l.result)+'</p></section><section class="section"><h2>Мини-защита</h2><p class="muted">Ответь без подсказок. Все три правильных ответа отмечают тему как пройденную.</p>'+quiz(l.qa)+'<div id="score"></div><button id="retry">Повторить вопросы</button></section><div class="bottom"><button data-go="'+(i===0?'home':i-1)+'">← Назад</button><button class="primary" data-go="'+(i===11?'exam':i+1)+'">'+(i===11?'К экзамену':'Следующая тема →')+'</button></div>';demos[l.demo]($('#demo'));wireQuiz(l.qa,(s,n)=>{if(n===3){$('#score').textContent='Результат: '+s+'/3';if(s===3&&!done.includes(i)){done.push(i);try{localStorage.setItem('pod-done',JSON.stringify(done))}catch{}nav();$('#score').textContent+=' · Тема пройдена'}}});$('#retry').onclick=()=>lesson(i)}
-function review(){main.innerHTML='<div class="eyebrow">Быстрая подготовка</div><h1>Шпаргалка</h1><p class="muted">12 коротких ответов. Раскрой тему, затем попробуй рассказать её без текста.</p>'+L.map((l,i)=>'<section class="section"><h3>'+id(i)+' · '+escapeHTML(l.t)+'</h3><p>'+escapeHTML(l.quick)+'</p><details><summary>Результат эксперимента</summary><p>'+escapeHTML(l.result)+'</p></details><button data-go="'+i+'">Полный разбор →</button></section>').join('')}
-function exam(){let qs=L.flatMap(l=>l.qa);qs=qs.map(q=>({q,k:Math.random()})).sort((a,b)=>a.k-b.k).map(x=>x.q);main.innerHTML='<div class="eyebrow">Проверка всех тем</div><h1>Экзамен</h1><div class="section"><h2 id="exam-score">0 / 36</h2><p class="muted">Вопросы перемешаны. Ни один ответ не скрывается после выбора.</p>'+quiz(qs)+'<button id="restart">Новая попытка</button></div>';wireQuiz(qs,(s,n)=>$('#exam-score').textContent='Правильных: '+s+' / 36 · отвечено '+n);$('#restart').onclick=exam}
-function route(){let h=location.hash;if(h.startsWith('#lesson-')&&L[Number(h.slice(8))])lesson(Number(h.slice(8)));else if(h==='#review')review();else if(h==='#exam')exam();else home();nav();window.scrollTo(0,0)}
-document.addEventListener('click',e=>{let b=e.target.closest('[data-go]');if(!b)return;let v=b.dataset.go;if(v==='home'||v==='exam')location.hash=v;else go(Number(v))});$('#filter').oninput=nav;$('#review').onclick=()=>location.hash='review';$('#exam').onclick=()=>location.hash='exam';window.addEventListener('hashchange',route);
-const cells=(a,on=[],off=[])=>'<div class="cells">'+a.map((n,i)=>'<div class="cell '+(on.includes(i)?'on':'')+' '+(off.includes(i)?'off':'')+'">'+escapeHTML(n)+'</div>').join('')+'</div>';
-function steps(el,frames){let i=0;el.innerHTML='<div id="frame"></div><div class="demo-controls"><button id="prev">←</button><button id="next" class="primary">Следующий шаг</button><button id="reset">Сначала</button></div>';function draw(){el.querySelector('#frame').innerHTML=frames[i]+'<p class="notice">Шаг '+(i+1)+' / '+frames.length+'</p>';el.querySelector('#prev').disabled=i===0;el.querySelector('#next').disabled=i===frames.length-1}el.querySelector('#prev').onclick=()=>{if(i>0)i--;draw()};el.querySelector('#next').onclick=()=>{if(i<frames.length-1)i++;draw()};el.querySelector('#reset').onclick=()=>{i=0;draw()};draw()}
-const demos={
-complex(el){el.innerHTML='<h3>Как растёт стоимость?</h3><label>Размер n: <strong id="n"></strong></label><input id="range" type="range" min="1" max="6" step="1" value="3"><div id="numbers"></div>';function draw(){let n=10**Number(el.querySelector('#range').value);el.querySelector('#n').textContent=n.toLocaleString('ru');el.querySelector('#numbers').innerHTML=[['Сумма',n],['Максимум',n-1],['Равные пары',n*(n-1)/2],['Биты показателя',Math.floor(Math.log2(n))+1]].map(([t,v])=>'<div class="mini-grid" style="grid-template-columns:1fr 1fr;margin-top:8px"><span>'+t+'</span><strong class="accent">'+v.toLocaleString('ru')+'</strong></div>').join('')}el.querySelector('#range').oninput=draw;draw()},
-stack(el){let a=[],cap=4,copies=0,mode='stack',last='Добавь элемент';el.innerHTML='<h3>Стек и динамический массив</h3><div id="stackframe"></div><div class="demo-controls"><button id="push" class="primary">Push</button><button id="pop">Pop</button><button id="front">В начало</button><button id="reset">Сброс</button></div>';let seq=1;function draw(){el.querySelector('#stackframe').innerHTML=cells([...a,...Array(cap-a.length).fill('·')],a.length?[a.length-1]:[])+'<p>'+last+'</p><div class="mini-grid"><div><span>size / capacity</span>'+a.length+' / '+cap+'</div><div><span>Копирования при росте</span>'+copies+'</div></div>';el.querySelector('#push').disabled=a.length>=16;el.querySelector('#front').disabled=a.length>=16;el.querySelector('#pop').disabled=!a.length}function grow(){if(a.length===cap){copies+=a.length;cap*=2;return ' Буфер удвоен.'}return ''}el.querySelector('#push').onclick=()=>{last='Добавлен '+seq+grow();a.push(seq++);draw()};el.querySelector('#front').onclick=()=>{let old=a.length;last='Сдвиг '+old+' элементов.'+grow();a.unshift(seq++);draw()};el.querySelector('#pop').onclick=()=>{if(a.length)last='Снят последний: '+a.pop();draw()};el.querySelector('#reset').onclick=()=>{a=[];cap=4;copies=0;seq=1;last='Сброшено';draw()};draw()},
-sort(el){let a=[5,2,4,1,3],f=['<h3>Пузырьковая сортировка</h3>'+cells(a)+'<p>Сравниваем соседей, больший перемещается вправо.</p>'];for(let e=a.length-1;e>0;e--){for(let i=0;i<e;i++){let x=a[i],y=a[i+1];if(x>y)[a[i],a[i+1]]=[y,x];f.push(cells(a,[i,i+1])+ '<p>'+x+' и '+y+(x>y?' — обмен.':' — порядок верный.')+'</p>')}}f.push(cells(a,[0,1,2,3,4])+'<p>Результат отсортирован.</p>');steps(el,f)},
-merge(el){let a=[1,4,8],b=[2,3,9],out=[],i=0,j=0,f=[];function frame(msg){return '<h3>Слияние двух половин</h3><p>Левая</p>'+cells(a,i<a.length?[i]:[],a.map((_,k)=>k).filter(k=>k<i))+'<p>Правая</p>'+cells(b,j<b.length?[j]:[],b.map((_,k)=>k).filter(k=>k<j))+'<p>Результат</p>'+cells(out)+'<p>'+msg+'</p>'}f.push(frame('Два указателя на первых элементах.'));while(i<a.length||j<b.length){let x=j===b.length||(i<a.length&&a[i]<=b[j])?a[i++]:b[j++];out.push(x);f.push(frame('Добавили '+x+'.'))}steps(el,f)},
-tree(el){el.innerHTML='<h3>Как порядок вставки меняет дерево</h3><div class="demo-controls"><button id="balanced" class="primary">Перемешанный</button><button id="ordered">Возрастающий</button></div><div id="tree"></div>';function draw(chain){let a=chain?[1,2,3,4,5,6,7]:[4,2,6,1,3,5,7],coords=chain?a.map((_,i)=>[34+i*43,24+i*28]):[[175,25],[95,83],[255,83],[55,151],[135,151],[215,151],[295,151]];let edges=coords.slice(1).map((pt,i)=>{let p=coords[chain?i:Math.floor(i/2)];return '<line class="tree-edge" x1="'+p[0]+'" y1="'+p[1]+'" x2="'+pt[0]+'" y2="'+pt[1]+'"/>'}).join('');el.querySelector('#tree').innerHTML='<svg viewBox="0 0 350 220" role="img" aria-label="Дерево поиска">'+edges+coords.map(([x,y],i)=>'<circle class="tree-node" cx="'+x+'" cy="'+y+'" r="13"/><text class="tree-text" x="'+x+'" y="'+y+'">'+a[i]+'</text>').join('')+'</svg><div class="mini-grid"><div><span>Высота</span><strong class="stat">'+(chain?6:2)+'</strong></div><div><span>Средняя глубина</span><strong class="stat">'+(chain?'3':'1,43')+'</strong></div></div><p>'+(chain?'Каждый следующий ключ становится правым потомком.':'Этот порядок образует сбалансированный пример, случайный порядок не гарантирует идеальное дерево.')+'</p>'}el.querySelector('#balanced').onclick=()=>draw(false);el.querySelector('#ordered').onclick=()=>draw(true);draw(false)},
-search(el){el.innerHTML='<h3>Пошаговый поиск</h3><label>Алгоритм<select id="alg"><option value="binary">Бинарный</option><option value="linear">Линейный</option><option value="interp">Интерполяционный</option></select></label><label>Ключ<input id="key" type="number" value="42"></label><button id="run" class="primary">Запустить</button><div id="trace"></div>';function run(){let a=[3,7,12,18,24,31,42,56],key=Number(el.querySelector('#key').value),alg=el.querySelector('#alg').value,lo=0,hi=a.length-1,frames=[],found=-1;while(lo<=hi){if(alg==='interp'&&(key<a[lo]||key>a[hi]))break;let mid=alg==='linear'?lo:alg==='binary'?Math.floor((lo+hi)/2):a[lo]===a[hi]?lo:lo+Math.floor((key-a[lo])*(hi-lo)/(a[hi]-a[lo]));frames.push(cells(a,[mid],a.map((_,i)=>i).filter(i=>i<lo||i>hi))+'<p>Проверяем индекс '+mid+': '+a[mid]+'.</p>');if(a[mid]===key){found=mid;break}if(alg==='linear'||a[mid]<key)lo=mid+1;else hi=mid-1}frames.push(cells(a,found===-1?[]:[found])+'<p>'+(found===-1?'Не найден (−1).':'Найден: индекс '+found+'.')+' Просмотрено ячеек: '+(frames.length)+'.</p>');steps(el.querySelector('#trace'),frames)}el.querySelector('#run').onclick=run;run()},
-kmp(el){let t='ABABABAC',p='ABABAC',pi=[0,0,1,2,3,0],j=0,f=[];for(let i=0;i<t.length;i++){while(j&&t[i]!==p[j]){f.push('<h3>КМП</h3>'+cells([...t],[i])+'<p>Шаблон '+p+' · π='+pi.join(', ')+'</p><p>Несовпадение: j='+j+' → '+pi[j-1]+'. Индекс текста не меняется.</p>');j=pi[j-1]}if(t[i]===p[j])j++;f.push(cells([...t],[i])+'<p>Шаблон '+p+' · совпало символов: '+j+'.</p>');if(j===p.length){f.push(cells([...t],Array.from({length:p.length},(_,k)=>i-p.length+1+k))+'<p>Вхождение с индекса '+(i-p.length+1)+'.</p>');j=pi[j-1]}}steps(el,f)},
-hash(el){let keys=['apple','ant','atom','bee','bird','cat','car','dog'];el.innerHTML='<h3>Распределение ключей по бакетам</h3><label>Функция<select id="hashfn"><option>Полиномиальная</option><option>Первый символ</option></select></label><label>Бакетов: <span id="cap"></span></label><input id="caprange" type="range" min="2" max="4" value="3"><div id="buckets"></div>';function draw(){let m=2**Number(el.querySelector('#caprange').value),bad=el.querySelector('#hashfn').selectedIndex===1,b=Array.from({length:m},()=>[]);for(let k of keys){let h=0;if(bad)h=k.charCodeAt(0)%m;else for(let c of k)h=(h*31+c.charCodeAt(0))%m;b[h].push(k)}el.querySelector('#cap').textContent=m;el.querySelector('#buckets').innerHTML='<p>α = '+(keys.length/m).toFixed(2)+' · максимальная цепочка '+Math.max(...b.map(x=>x.length))+'</p>'+b.map((v,i)=>'<div style="display:flex;gap:8px;align-items:center;margin:5px 0"><code style="min-width:24px">'+i+'</code>'+v.map(k=>'<span class="cell">'+k+'</span>').join('')+(v.length?'':'<span class="muted">—</span>')+'</div>').join('')}el.querySelector('#hashfn').onchange=draw;el.querySelector('#caprange').oninput=draw;draw()},
-verify(el){el.innerHTML='<h3>Найди контрпример</h3><label>Введи целые числа через пробел<input id="arr" type="text" value="2 1 2 3 2"></label><button id="test" class="primary">Проверить</button><div id="res"></div>';function quick(a,fixed){if(a.length<2)return a.slice();let p=a[fixed?Math.floor(a.length/2):0];return quick(a.filter(x=>x<p),fixed).concat(fixed?a.filter(x=>x===p):[p],quick(a.filter(x=>x>p),fixed))}function draw(){let str=el.querySelector('#arr').value.trim(),a=str?str.split(/\s+/).map(Number):[];if(a.length>40||a.some(x=>!Number.isSafeInteger(x))){el.querySelector('#res').textContent='Введи до 40 целых чисел.';return}let x=quick(a,false),y=quick(a,true),ref=a.slice().sort((x,y)=>x-y);el.querySelector('#res').innerHTML='<p>Исходная версия: '+escapeHTML(x.join(', '))+'</p><p>Исправленная: '+escapeHTML(y.join(', '))+'</p><p>Эталон: '+escapeHTML(ref.join(', '))+'</p><p class="accent">'+(x.length===a.length?'На этом примере исходная версия не потеряла элементы.':'Ошибка: потеряно '+(a.length-x.length)+' элементов.')+'</p>'}el.querySelector('#test').onclick=draw;draw()},
-metrics(el){el.innerHTML='<h3>Оценка детектора</h3><div class="mini-grid">'+[['tp','TP',189],['fp','FP',2],['fn','FN',0]].map(([id,t,n])=>'<label>'+t+'<input type="number" min="0" max="1000000" id="'+id+'" value="'+n+'"></label>').join('')+'</div><div id="metrics"></div>';function draw(){let [tp,fp,fn]=['tp','fp','fn'].map(id=>Math.max(0,Number(el.querySelector('#'+id).value)||0));el.querySelector('#metrics').innerHTML=[['Precision',tp/Math.max(1,tp+fp)],['Recall',tp/Math.max(1,tp+fn)]].map(([t,v])=>'<p>'+t+' <span class="stat">'+(v*100).toFixed(2)+'%</span></p><div class="bar"><i style="width:'+v*100+'%"></i></div>').join('')}el.querySelectorAll('input').forEach(x=>x.oninput=draw);draw()},
-vector(el){el.innerHTML='<h3>Косинусная близость</h3><label>Угол между векторами: <span id="angle"></span>°</label><input type="range" id="a" min="0" max="180" value="35"><div id="v"></div><h3>Эксперимент LSH из ДЗ 4</h3><label>Число гиперплоскостей<select id="m"><option value="0">4</option><option value="1">8</option><option value="2">12</option><option value="3">16</option></select></label><div id="lsh"></div>';function draw(){let a=Number(el.querySelector('#a').value),r=a*Math.PI/180;el.querySelector('#angle').textContent=a;el.querySelector('#v').innerHTML='<svg viewBox="0 0 320 180" aria-label="Два вектора"><line x1="20" y1="126" x2="300" y2="126" stroke="#424638"/><line x1="160" y1="12" x2="160" y2="165" stroke="#424638"/><line x1="160" y1="126" x2="265" y2="126" stroke="#e3ff0b" stroke-width="4"/><line x1="160" y1="126" x2="'+(160+105*Math.cos(r))+'" y2="'+(126-105*Math.sin(r))+'" stroke="#ff3d96" stroke-width="4"/><circle cx="160" cy="126" r="4" fill="white"/></svg><p>cos θ = <strong class="stat">'+Math.cos(r).toFixed(3)+'</strong></p>';let i=Number(el.querySelector('#m').value),p=[96.115,73.685,64.96,60.855][i],ms=[.049186,.040535,.02376,.022132][i];el.querySelector('#lsh').innerHTML='<div class="mini-grid"><div><span>Recall@10</span><strong class="stat">'+p.toFixed(2)+'%</strong></div><div><span>Время запроса</span><strong class="stat">'+ms.toFixed(3)+' мс</strong></div></div><div class="bar"><i style="width:'+p+'%"></i></div><p class="notice">Сравнение с exact: 100% и 0,190 мс. Это измеренные значения из отчёта, а не новый замер.</p>'}el.querySelector('#a').oninput=draw;el.querySelector('#m').onchange=draw;draw()}
+const $ = selector => document.querySelector(selector);
+const main = $('#main');
+const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+})[char]);
+
+const courses = {
+  java: {name: 'Java / ИТиП', description: 'Коллекции, обработка данных и потоки исполнения.', lessons: javaLessons},
+  siaod: {name: 'СИАОД', description: 'Алгоритмы и структуры данных, вариант 39.', lessons: L}
 };
+const courseIds = Object.keys(courses);
+
+function loadProgress() {
+  const initial = {done: [], drafts: {}, exams: {}, last: {}};
+  try {
+    const saved = JSON.parse(localStorage.getItem('pod-progress-v2'));
+    if (saved && Array.isArray(saved.done)) return {...initial, ...saved};
+    const legacy = JSON.parse(localStorage.getItem('pod-done') || '[]');
+    if (Array.isArray(legacy)) {
+      initial.done = legacy.filter(i => Number.isInteger(i) && i >= 0 && i < L.length)
+        .map(i => 'siaod/' + (i + 1));
+    }
+  } catch {
+    // The lesson remains usable when storage is disabled.
+  }
+  return initial;
+}
+
+const progress = loadProgress();
+function save() {
+  try {
+    localStorage.setItem('pod-progress-v2', JSON.stringify(progress));
+  } catch {
+    $('#storage-status').hidden = false;
+  }
+}
+
+const lessonKey = (course, i) => course + '/' + (i + 1);
+const lessonId = (course, i) => course === 'java' ? 'ЛР ' + (i + 6) : i < 8 ? 'ЛР ' + (i + 1) : 'ДЗ ' + (i - 7);
+const escape = escapeHTML;
+
+function isDone(course, i) {
+  return progress.done.includes(lessonKey(course, i));
+}
+
+function visibleCourse() {
+  const hash = location.hash.slice(1);
+  if (/^lesson-(?:[0-9]|1[01])$/.test(hash)) return ['siaod', Number(hash.slice(7)) + 1];
+  if (['exam', 'review'].includes(hash)) return ['siaod', hash];
+  return hash.split('/');
+}
+
+function countDone(course) {
+  return courses[course].lessons.filter((_, i) => isDone(course, i)).length;
+}
+
+function refreshSidebar(course, selected) {
+  const that = courses[course];
+  const query = $('#filter').value.trim().toLocaleLowerCase('ru');
+  const current = countDone(course);
+  $('#course-name').textContent = that.name;
+  $('#progress').style.width = current / that.lessons.length * 100 + '%';
+  $('#percent').textContent = current + ' / ' + that.lessons.length;
+  $('#open-exam').href = '#' + course + '/exam';
+  $('#open-review').href = '#' + course + '/review';
+  $('#nav').innerHTML = that.lessons.map((lesson, i) => {
+    const label = lessonId(course, i);
+    if (!`${label} ${lesson.t} ${lesson.tag}`.toLocaleLowerCase('ru').includes(query)) return '';
+    const active = selected === i;
+    return `<a class="navitem${active ? ' active' : ''}"${active ? ' aria-current="page"' : ''} href="#${lessonKey(course, i)}"><span class="num">${isDone(course, i) ? '✓ ' : ''}${label}</span>${escape(lesson.t)}</a>`;
+  }).join('') || '<p class="muted">По этому запросу тем нет.</p>';
+}
+
+function home() {
+  main.innerHTML = `<div class="hero">
+    <h1>Понимай.<br><span class="accent">Объясняй.</span></h1>
+    <p>Разбирай исходники своих работ, проверяй ход алгоритма и тренируйся отвечать преподавателю.</p>
+  </div>
+  <div class="cards">${courseIds.map(course => `<a class="lesson-card" href="#${course}">
+    <strong>${courses[course].name}</strong><small>${courses[course].description}</small>
+    <span class="muted">${countDone(course)} / ${courses[course].lessons.length} пройдено</span>
+  </a>`).join('')}</div>
+  <p class="muted">Прогресс, ответы к упражнениям и лучшие результаты экзаменов сохраняются в этом браузере.</p>`;
+}
+
+function courseHome(course) {
+  const {name, description, lessons} = courses[course];
+  const unfinished = lessons.findIndex((_, i) => !isDone(course, i));
+  const last = progress.last[course];
+  const next = Number.isInteger(last) && lessons[last] && !isDone(course, last) ? last : Math.max(unfinished, 0);
+  main.innerHTML = `<div class="hero"><h1>${name}</h1><p>${description}</p>
+    <a class="action primary" href="#${lessonKey(course, next)}">${countDone(course) || Number.isInteger(last) ? 'Продолжить обучение' : 'Начать обучение'}</a></div>
+    <h2>Работы</h2><div class="cards">${lessons.map((lesson, i) => `<a class="lesson-card" href="#${lessonKey(course, i)}">
+      <span class="muted">${lessonId(course, i)}${isDone(course, i) ? ' / пройдено' : ''}</span>
+      <strong>${escape(lesson.t)}</strong><small>${escape(lesson.tag)}</small>
+    </a>`).join('')}</div>`;
+}
+
+function shuffle(items) {
+  const result = items.slice();
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+function quizzes(questions) {
+  return questions.map((question, i) => `<div class="quiz" data-q="${i}"><h3>${escape(question[0])}</h3>
+    ${shuffle([1, 2, 3]).map(option => `<button data-answer="${option}">${escape(question[option])}</button>`).join('')}
+    <div class="feedback" aria-live="polite"></div></div>`).join('');
+}
+
+function wireQuiz(questions, report) {
+  let score = 0;
+  let answered = 0;
+  main.querySelectorAll('.quiz').forEach(box => {
+    box.addEventListener('click', event => {
+      const button = event.target.closest('button[data-answer]');
+      if (!button || button.disabled) return;
+      const correct = button.dataset.answer === '1';
+      answered++;
+      if (correct) score++;
+      box.querySelectorAll('button').forEach(option => {
+        option.disabled = true;
+        if (option.dataset.answer === '1') option.classList.add('correct');
+      });
+      if (!correct) button.classList.add('wrong');
+      box.querySelector('.feedback').textContent = correct ? 'Верно.' :
+        'Правильный ответ — ' + questions[Number(box.dataset.q)][1];
+      report(score, answered);
+    });
+  });
+}
+
+function sourceLinks(bundle) {
+  const first = bundle.files[0];
+  return `<div class="links">${first.url ? `<a href="${first.url}" target="_blank" rel="noopener">Репозиторий</a>` : ''}
+    ${bundle.report ? `<a href="${bundle.report}" target="_blank" rel="noopener">PDF-отчёт</a>` : ''}
+    ${bundle.method ? `<a href="${bundle.method}" target="_blank" rel="noopener">Методичка</a>` : ''}</div>`;
+}
+
+function walkSources(course, i, lesson, bundle) {
+  const walk = course === 'java' ? lesson.walk : (siaodWalk[i] || []).map(([needle, note]) => [null, needle, note]);
+  const annotations = walk.map(([fileName, needle, note]) => {
+    const file = fileName ? bundle.files.find(source => source.name === fileName) : bundle.files[0];
+    const lines = file.code.split('\n');
+    const line = lines.findIndex(content => content.includes(needle)) + 1;
+    return `<div class="theory"><h3><button data-source="${bundle.files.indexOf(file)}" data-line="${line}">${escape(file.name)}${line ? ' · строка ' + line : ''}</button></h3>
+      <p class="source-note">${escape(note)}</p></div>`;
+  }).join('');
+  return `${annotations || `<p class="reading">${escape(lesson.explain)}</p>`}
+    <div class="source-list">${bundle.files.map((file, index) => `<details id="file-${index}"><summary>${escape(file.name)}</summary>
+      ${file.url ? `<p><a href="${file.url}" rel="noopener" target="_blank">Открыть файл на GitHub</a></p>` : ''}
+      <div class="source-view" data-index="${index}"></div></details>`).join('')}</div>`;
+}
+
+function wireSources(bundle) {
+  main.querySelectorAll('.source-list details').forEach(details => {
+    details.addEventListener('toggle', () => showSource(details, bundle));
+  });
+  main.querySelectorAll('[data-source]').forEach(button => button.onclick = () => {
+    const details = $('#file-' + button.dataset.source);
+    details.open = true;
+    showSource(details, bundle);
+    const line = details.querySelector('[data-number="' + button.dataset.line + '"]');
+    (line || details).scrollIntoView({block: 'center'});
+  });
+}
+
+function showSource(details, bundle) {
+  const target = details.querySelector('.source-view');
+  if (!details.open || target.childElementCount) return;
+  const file = bundle.files[Number(target.dataset.index)];
+  target.innerHTML = `<pre class="code-block" tabindex="0" aria-label="${escape(file.name)}"><code>${file.code.trimEnd().split('\n').map((line, i) =>
+    `<span class="code-line" data-number="${i + 1}"><span class="line-number" aria-hidden="true">${i + 1}</span>${escape(line)}</span>`).join('')}</code></pre>`;
+}
+
+function promptAnswer(item) {
+  return `<details><summary>Пример устного ответа</summary><p class="reading">${escape(item[1])}</p></details>`;
+}
+
+function openLesson(course, i) {
+  const {lessons} = courses[course];
+  const lesson = lessons[i];
+  const key = lessonKey(course, i);
+  const bundle = sourceBundles[key];
+  const practice = lesson.practice || siaodPractice[i];
+  const defense = lesson.defense || siaodDefense[i];
+  const theory = course === 'siaod' && siaodIntro[i] ? [siaodIntro[i], ...lesson.theory] : lesson.theory;
+  progress.last[course] = i;
+
+  main.innerHTML = `<p class="muted">${lessonId(course, i)} · ${escape(lesson.tag)}</p><h1>${escape(lesson.t)}</h1>
+    ${sourceLinks(bundle)}<p class="quick reading">${escape(lesson.quick)}</p>
+    <nav class="lesson-jump" aria-label="Разделы работы">
+      <a href="#theory" data-section="theory">Теория</a><a href="#source" data-section="source">Исходник</a>
+      <a href="#simulation" data-section="simulation">Тренажёр</a><a href="#practice" data-section="practice">Практика</a>
+      <a href="#defense" data-section="defense">Защита</a>
+    </nav>
+    <section class="section" id="theory"><h2>С нуля</h2>
+      ${theory.map(([title, body]) => `<div class="theory reading"><h3>${escape(title)}</h3><p>${escape(body)}</p></div>`).join('')}
+    </section>
+    <section class="section" id="source"><h2>Как работает исходник</h2>${walkSources(course, i, lesson, bundle)}
+      <p class="reading">${escape(lesson.result)}</p></section>
+    <section class="section" id="simulation"><h2>Тренажёр</h2><div id="demo" class="demo"></div></section>
+    <section class="section practice" id="practice"><h2>Реши самостоятельно</h2>
+      <label for="draft">${escape(practice[0])}</label><textarea id="draft" rows="2"></textarea>
+      <button id="check-practice">Проверить ответ</button><output id="practice-result" aria-live="polite"></output>
+      <details><summary>Ход решения</summary><p>${escape(practice[2])}</p></details>
+    </section>
+    <section class="section" id="defense"><h2>Вопрос преподавателя</h2><p class="reading">${escape(defense[0])}</p>
+      ${promptAnswer(defense)}<h2>Проверка понимания</h2><p class="muted">Тема пройдена после правильных ответов на все вопросы.</p>
+      ${quizzes(lesson.qa)}<p id="score" aria-live="polite"></p><button id="retry">Повторить вопросы</button></section>
+    <div class="bottom"><a class="action" href="#${i ? lessonKey(course, i - 1) : course}">Назад</a>
+      <a class="action primary" href="#${i + 1 === lessons.length ? course + '/exam' : lessonKey(course, i + 1)}">
+      ${i + 1 === lessons.length ? 'К экзамену' : 'Следующая тема'}</a></div>`;
+
+  save();
+  wireSources(bundle);
+  main.querySelectorAll('[data-section]').forEach(link => link.onclick = event => {
+    event.preventDefault();
+    $('#' + link.dataset.section).scrollIntoView({block: 'start'});
+  });
+  demos[lesson.demo]($('#demo'));
+  $('#draft').value = progress.drafts[key] || '';
+  $('#draft').oninput = () => {
+    progress.drafts[key] = $('#draft').value;
+    save();
+  };
+  const normalize = value => value.trim().replace(/[,;\s]+/g, ' ').toLocaleLowerCase('ru');
+  $('#check-practice').onclick = () => {
+    const answer = normalize($('#draft').value);
+    $('#practice-result').textContent = !answer ? 'Введи свой ответ.' :
+      answer === normalize(practice[1]) ? 'Верно. ' + practice[2] : 'Пока расходится. Проверь пример в тренажёре или открой ход решения.';
+  };
+  $('#retry').onclick = () => {
+    openLesson(course, i);
+    $('#defense').scrollIntoView({block: 'start'});
+  };
+  wireQuiz(lesson.qa, (score, answered) => {
+    if (answered !== lesson.qa.length) return;
+    if (score === answered && !isDone(course, i)) {
+      progress.done.push(key);
+      save();
+      refreshSidebar(course, i);
+    }
+    $('#score').textContent = `${score} / ${answered}${score === answered ? ' · Тема пройдена' : ''}`;
+  });
+}
+
+function review(course) {
+  const {lessons} = courses[course];
+  main.innerHTML = `<h1>Подготовка к защите</h1><p class="reading">Объясни задачу, пройди небольшой пример и покажи в коде, где соблюдается контракт. Затем сравни ответ с примером.</p>
+    <div class="detail-list">${lessons.map((lesson, i) => {
+      const defense = lesson.defense || siaodDefense[i];
+      return `<section class="section"><h2>${lessonId(course, i)} · ${escape(lesson.t)}</h2>
+        <p>${escape(defense[0])}</p>${promptAnswer(defense)}
+        <p><a href="#${lessonKey(course, i)}">Разбор работы</a></p></section>`;
+    }).join('')}</div>`;
+}
+
+function exam(course) {
+  const {lessons} = courses[course];
+  const questions = shuffle(lessons.flatMap(lesson => lesson.qa));
+  const oralIndex = Math.floor(Math.random() * lessons.length);
+  const oral = lessons[oralIndex].defense || siaodDefense[oralIndex];
+  const best = () => Number.isFinite(progress.exams[course]) ? `${progress.exams[course]} / ${questions.length}` : 'пока нет';
+  main.innerHTML = `<h1>Экзамен</h1>
+    <p class="reading">Выбери ответы на ${questions.length} вопросов. Затем проговори устную задачу и сам оцени, можешь ли показать нужные строки в коде.</p>
+    <p id="exam-best">Лучший результат в этом браузере · ${best()}</p>
+    <p id="exam-score" aria-live="polite">Отвечено 0 / ${questions.length}</p>
+    <div class="section">${quizzes(questions)}<button id="restart">Новая попытка</button></div>
+    <section class="section"><h2>Устная часть · ${escape(lessons[oralIndex].t)}</h2>
+      <p>${escape(oral[0])}</p>${promptAnswer(oral)}
+      <p><a href="#${lessonKey(course, oralIndex)}">Сверить с исходником</a></p></section>`;
+  wireQuiz(questions, (score, answered) => {
+    $('#exam-score').textContent = `Верных ${score} · отвечено ${answered} / ${questions.length}`;
+    if (answered === questions.length) {
+      progress.exams[course] = Math.max(progress.exams[course] || 0, score);
+      save();
+      $('#exam-best').textContent = 'Лучший результат в этом браузере · ' + best();
+    }
+  });
+  $('#restart').onclick = () => { exam(course); main.focus(); window.scrollTo(0, 0); };
+}
+
+function route() {
+  const [course, sub] = visibleCourse();
+  const valid = courseIds.includes(course);
+  const lessonIndex = valid && /^\d+$/.test(sub) && courses[course].lessons[Number(sub) - 1] ? Number(sub) - 1 : -1;
+  $('#sidebar').hidden = !valid;
+  $('#layout').classList.toggle('catalog', !valid);
+  document.querySelectorAll('.subject').forEach(link => {
+    if (valid && link.hash === '#' + course) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  });
+  if (!valid) home();
+  else if (lessonIndex >= 0) openLesson(course, lessonIndex);
+  else if (sub === 'exam') exam(course);
+  else if (sub === 'review') review(course);
+  else courseHome(course);
+  if (valid) refreshSidebar(course, lessonIndex);
+  $('#course-nav').open = !matchMedia('(max-width: 760px)').matches || (valid && !sub);
+  document.title = valid ? `${main.querySelector('h1').textContent} · POD` : 'POD — учебник FLAMEEK';
+  window.scrollTo(0, 0);
+  main.focus({preventScroll: true});
+}
+
+$('#filter').oninput = () => {
+  const [course, sub] = visibleCourse();
+  if (courseIds.includes(course)) refreshSidebar(course, Number(sub) - 1);
+};
+$('.skip').onclick = event => { event.preventDefault(); main.focus(); };
+window.addEventListener('hashchange', route);
 route();
