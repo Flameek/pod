@@ -719,6 +719,12 @@ class StackTest {
 | 72 | `}` | Закрываем ближайший открытый блок. Локальные имена из него дальше недоступны. |
 
 
+## Тесты коротко
+- BoxTest: хранение и замена строк и чисел.
+- StackTest: LIFO, размер, peek без удаления, запрет null, исключения пустого стека.
+- SampleAnalyticsTest: подсчёт статусов, уникальные источники, сортировка с сохранением входа, пустой список.
+assertEquals сравнивает ожидаемое и фактическое; assertThrows проверяет исключение; assertNotSame проверяет разные объекты.
+
 ## Исходные материалы
 
 - [lab06-generics-collections.md](https://github.com/Flameek/java-labs-flameek/blob/main/assignments/lab06-generics-collections.md)

@@ -304,6 +304,9 @@ class DataAnalyticsTest {
 | 55 | `}` | Закрываем ближайший открытый блок. Локальные имена из него дальше недоступны. |
 
 
+## Тесты коротко
+DataAnalyticsTest: preparation проверяет подготовительное упражнение со словами; empty — пустой вход; singleton — один элемент; analyticsAndInputUnchanged — результаты аналитики и неизменность входного списка. @Test отмечает метод, который запускает JUnit.
+
 ## Исходные материалы
 
 - [lab07-stream-api.md](https://github.com/Flameek/java-labs-flameek/blob/lab/07-streams/assignments/lab07-stream-api.md)
