@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090a0d">
   <title>POD — учебник FLAMEEK</title>
-  <link rel="stylesheet" href="./style.css?v=11">
+  <link rel="stylesheet" href="./style.css?v=12">
 </head>
 <body>
   <a class="skip" href="#main">К содержанию</a>
@@ -46,340 +46,244 @@
       <aside class="book-nav">
         <nav aria-label="Главы"><p class="subject">Оглавление</p><ol><li><a href="#java/1">ЛР 6 · Дженерики и коллекции</a></li><li><a href="#java/2">ЛР 7 · Лямбды и Stream API</a></li><li><a href="#java/3">ЛР 8 · Задачи, потоки и Future</a></li><li><a href="#siaod/7">ЛР 7 · Поиск подстрок</a></li><li><a href="#siaod/8">ЛР 8 · Хеш-таблица с цепочками</a></li><li><a href="#siaod/9">ДЗ 1 · Как проверить QuickSort</a></li><li><a href="#siaod/10">ДЗ 2 · Высота дерева поиска</a></li><li><a href="#siaod/11">ДЗ 3 · Аномалии в журнале</a></li><li><a href="#siaod/12">ДЗ 4 · Косинусная близость и LSH</a></li></ol></nav>
       </aside>
-      <div class="chapters"><article class="chapter" id="java/1" aria-labelledby="heading-java-6">
+      <div class="chapters"><article class="chapter code-essay" id="java/1" aria-labelledby="heading-java-6">
       <header class="chapter-head">
         <p class="subject">Java / ИТиП · ЛР 6</p>
         <h2 id="heading-java-6">Дженерики и коллекции</h2>
-        <p class="chapter-lead">Выбрать тип, стек и коллекцию под задачу.</p>
+        <p class="chapter-lead">Как мы сделали коробку, стек и три операции со списком наблюдений.</p>
       </header>
       <nav class="chapter-actions" aria-label="Разделы работы">
-        <a href="#start-java-6">Основы</a>
-        <a href="#theory-java-6">Теория</a>
-        <a href="#walk-java-6">Разбор</a>
-        <a href="#practice-java-6">Практика</a>
-        <a href="#defense-java-6">Защита</a>
+        <a href="#java-6-part-1">Задание</a>
+        <a href="#java-6-part-2">Box</a>
+        <a href="#java-6-part-3">Стек</a>
+        <a href="#java-6-part-5">Аналитика</a>
+        <a href="#code-java-1">Файлы</a>
       </nav>
-      <div class="knowledge-panel" data-knowledge aria-live="polite"></div>
-      <section id="start-java-6" class="chapter-start" aria-labelledby="goal-java-6">
-      <div class="goal"><h3 id="goal-java-6">Зачем эта работа</h3><p><strong>Научиться писать один контейнер для разных типов данных и выбирать коллекцию под задачу.</strong></p><p>Представь одну коробку для строк и другую для чисел. У обеих есть «положить» и «достать». Дженерик позволяет описать коробку один раз, а Java проверит, что в каждую кладут подходящие значения. В этой работе ты сначала строишь такую коробку, потом стек и применяешь коллекции к списку наблюдений.</p></div>
-      <details class="learning-note"><summary>Что требует задание и что выбрано в реализации</summary>
-      <p><strong>Требования задания.</strong> Подготовить Box&lt;T&gt;, написать Stack&lt;T&gt; с push, pop, peek, size и isEmpty. Для профиля ИСИИ посчитать статусы наблюдений, собрать источники и отсортировать новую коллекцию по числу признаков, затем по ID. Проверить минимум два типа и пустой стек.</p>
-      <p><strong>Решения в коде.</strong> Стек на ArrayList, подсчёт на HashMap, уникальность на HashSet. Конкретный класс компаратора — выбор решения.</p><p><a href="https://github.com/Flameek/java-labs-flameek/blob/lab/06-generics/assignments/lab06-generics-collections.md">Открыть текст задания</a></p></details>
-      <h3>Основные понятия</h3><dl class="term-grid"><div><dt>Дженерик</dt><dd>Класс или метод с параметром типа. В Box&lt;T&gt; буква T — место для типа. В Box&lt;String&gt; на этом месте String, поэтому Java остановит попытку положить число ещё до запуска.</dd></div><div><dt>Контейнер</dt><dd>Объект, который хранит другие значения. Box хранит одно, стек хранит несколько. Стек позволяет работать с последним добавленным значением, как со стопкой тарелок.</dd></div><div><dt>Коллекция</dt><dd>Контейнер для нескольких значений. List хранит порядок, Set оставляет уникальные значения, Map связывает ключ со значением, например статус с количеством записей.</dd></div></dl>
-      <figure class="lab activity" data-activity="box"><noscript>Для расчёта включи JavaScript.</noscript></figure>
-      <a class="file-index-link" href="#files-java-1">Что делает каждый файл <span aria-hidden="true">→</span></a>
-    </section>
-      <section id="theory-java-6" class="theory-section" aria-label="Теория">
-        <div class="foundation"><h3>Теория перед кодом</h3>
-      <p>Открывай понятия по порядку. В каждом есть объяснение, небольшой пример и ошибка, которую он помогает заметить.</p>
-      <details class="learning-note">
-          <summary>Тип, значение и переменная в Java</summary>
-          <p>Переменная — имя для конкретного значения или ссылки. Тип определяет допустимое содержимое и операции. int и double хранят числа, boolean хранит результат проверки. String, массивы и экземпляры классов доступны по ссылке. null обозначает отсутствие объекта.</p><pre><code>int count = 2;
-double average = 5.0 / count;
-String label = &quot;cat&quot;;</code></pre>
-          <p><strong>Как применить.</strong> Чтобы написать объявление, начни с типа, потом имени и начального значения. double допускает дробь; целочисленное 5 / 2 даёт 2. var выводит тип из правой части, но не делает его изменяемым.</p><p><strong>Частая ошибка.</strong> У локальной переменной должно быть значение до чтения. String s = null допустимо, но s.length() выбросит NullPointerException. Сравнение строк по содержимому выполняют equals.</p>
-          <label class="track-check"><input type="checkbox" data-learning="read:java-values"> Прочитал и разобрал пример</label>
-        </details><details class="learning-note">
-          <summary>Условия, повторения и исключения</summary>
-          <p>if выполняет блок при true; else покрывает оставшийся случай. for-each берёт значения по одному, обычный for позволяет менять индекс. &amp;&amp; требует оба условия, || — хотя бы одно. Справа проверка выполняется только если результат ещё неизвестен.</p><pre><code>for (int n : new int[]{3, 5}) {
-    if (n &gt; 4) System.out.println(n);
-}</code></pre>
-          <p><strong>Как применить.</strong> Перебирать элементы удобнее for-each, считать позицию — for с индексом. Если выполнить действие по договору невозможно, throw создаёт исключение. try/catch обрабатывает исключение заданного типа, finally выполняет очистку.</p><p><strong>Частая ошибка.</strong> Проверяй s == null перед вызовом метода s. Не продолжай расчёт с ошибочным состоянием и не перехватывай исключение, если не знаешь, как обработать его.</p>
-          <label class="track-check"><input type="checkbox" data-learning="read:java-control"> Прочитал и разобрал пример</label>
-        </details><details class="learning-note">
-          <summary>Класс, экземпляр, поле и метод</summary>
-          <p>Класс описывает поля и методы. new создаёт экземпляр, конструктор задаёт первое состояние. Поля конкретных экземпляров независимы. static относится к классу и не требует создания объекта. private ограничивает доступ, final запрещает повторно присваивать поле.</p><pre><code>class Counter {
-    private int count = 0;
-    void add() { count++; }
-    int value() { return count; }
-}</code></pre>
-          <p><strong>Как применить.</strong> Сначала перечисли, что объект обязан помнить, затем создай поля и методы. У метода есть параметры и возвращаемый тип. void означает отсутствие возвращаемого значения. record удобен для компактной модели данных с автоматически создаваемыми методами чтения.</p><p><strong>Частая ошибка.</strong> final у ссылки на список запрещает заменить саму ссылку, но не запрещает менять список. this.count — поле текущего экземпляра; count внутри метода может обозначать локальную переменную.</p>
-          <label class="track-check"><input type="checkbox" data-learning="read:java-object"> Прочитал и разобрал пример</label>
-        </details><details class="learning-note">
-          <summary>Пакет, импорт, интерфейс</summary>
-          <p>Пакет группирует классы и входит в их полное имя. import позволяет писать короткое имя типа. Интерфейс задаёт действия, обещанные объектом. Конкретный класс даёт реализацию этих действий.</p><pre><code>import java.util.List;
-import java.util.ArrayList;
-List&lt;String&gt; items = new ArrayList&lt;&gt;();</code></pre>
-          <p><strong>Как применить.</strong> Слева выбери контракт, например List; справа — реализацию, например ArrayList. class X implements Comparator&lt;Y&gt; обещает метод compare для Y. Аннотация @Override позволяет проверить, что метод совпадает с объявленным контрактом.</p><p><strong>Частая ошибка.</strong> Импорт не создаёт объект. Интерфейс List нельзя напрямую создать через new List().</p>
-          <label class="track-check"><input type="checkbox" data-learning="read:java-imports"> Прочитал и разобрал пример</label>
-        </details><details class="learning-note">
-          <summary>Параметр типа, обёртки и угловые скобки</summary>
-          <p>Дженерик позволяет описать тип один раз с переменной T. Для конкретного объекта T заменяется указанным типом. Параметр ограничивает допустимые входы и задаёт известный выход.</p><pre><code>List&lt;Integer&gt; counts = new ArrayList&lt;&gt;();
-counts.add(7);
-Integer first = counts.get(0);</code></pre>
-          <p><strong>Как применить.</strong> Объявляй class Box&lt;T&gt;, используй T в поле и методах. Для примитивов в коллекциях используй обёртки Integer, Double и Boolean. Пустые &lt;&gt; справа позволяют компилятору вывести тип из объявления слева.</p><p><strong>Частая ошибка.</strong> List без &lt;...&gt; лишает тебя части проверок компилятора. Box&lt;Integer&gt; нельзя присвоить Box&lt;Number&gt;: иначе в коробку для целых можно было бы положить дробное число.</p>
-          <label class="track-check"><input type="checkbox" data-learning="read:java-generics"> Прочитал и разобрал пример</label>
-        </details><details class="learning-note">
-          <summary>List, Set, Map и смысл равенства</summary>
-          <p>List хранит порядок и повторения. Set хранит уникальные элементы. Map связывает ключ со значением. HashSet и HashMap ищут по хешу и равенству; одинаковые по equals объекты обязаны иметь одинаковый hashCode.</p><pre><code>List&lt;String&gt; ordered = List.of(&quot;a&quot;, &quot;a&quot;, &quot;b&quot;);
-Set&lt;String&gt; unique = new HashSet&lt;&gt;(ordered);
-Map&lt;String, Integer&gt; counts = new HashMap&lt;&gt;();
-counts.put(&quot;a&quot;, 2);</code></pre>
-          <p><strong>Как применить.</strong> Используй List для позиции и порядка, Set для уникальности, Map для счётчика по ключу. ArrayList позволяет читать по индексу. Сортировка копии сохраняет входные позиции. LinkedHashMap нужен, если важен порядок добавления ключей.</p><p><strong>Частая ошибка.</strong> HashSet не обещает порядок исходного списка. List.of создаёт немодифицируемый список. Map хранит по одному значению на ключ, повторный put заменяет его.</p>
-          <label class="track-check"><input type="checkbox" data-learning="read:java-collections"> Прочитал и разобрал пример</label>
-        </details><details class="learning-note">
-          <summary>Comparator и два ключа</summary>
-          <p>Компаратор отвечает, какой элемент раньше. Отрицательное число ставит первый раньше второго, ноль означает равенство по правилу, положительное ставит позже.</p><pre><code>Comparator&lt;String&gt; order = Comparator.comparingInt(String::length)
-    .thenComparing(Comparator.naturalOrder());</code></pre>
-          <p><strong>Как применить.</strong> Сначала выбери главный ключ, затем tie-breaker. Для чисел подходит Integer.compare, для строк compareTo. max с тем же компаратором возьмёт самый поздний элемент в этом порядке.</p><p><strong>Частая ошибка.</strong> Не вычитай один int из другого для сравнения: разность может переполниться. Второй ключ применяется только при равенстве первого.</p>
-          <label class="track-check"><input type="checkbox" data-learning="read:java-comparator"> Прочитал и разобрал пример</label>
-        </details><details class="learning-note">
-          <summary>JUnit: вход, вызов, утверждение</summary>
-          <p>Тест готовит исходные данные, вызывает проверяемый код и сравнивает наблюдаемое поведение с ожидаемым. @Test отмечает метод теста. assertEquals сравнивает значения, assertThrows ожидает конкретный тип ошибки, assertNotSame проверяет разные объекты.</p><pre><code>@Test
-void addition() {
-    assertEquals(5, 2 + 3);
-}</code></pre>
-          <p><strong>Как применить.</strong> Для одного случая сформулируй, какой дефект он должен поймать. Для конкурентного кода CountDownLatch позволяет привязать шаг к событию, а ограничение времени ловит зависание.</p><p><strong>Частая ошибка.</strong> Проверка с одним счастливым входом не ловит промахи. Верное значение peek ещё не подтверждает, что стек остался прежним; проверь и размер.</p>
-          <label class="track-check"><input type="checkbox" data-learning="read:java-tests"> Прочитал и разобрал пример</label>
-        </details></div>
-        <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#java-6-part-1">Зачем здесь типы и коллекции</a></li><li><a href="#java-6-part-2">Как прочитать объявление Box</a></li><li><a href="#java-6-part-3">Стек как список с одной рабочей стороной</a></li><li><a href="#java-6-part-4">Как выбрать List, Set и Map</a></li><li><a href="#java-6-part-5">Разбор Stack и SampleAnalytics по методам</a></li><li><a href="#java-6-part-6">Какие проверки подтверждают контракт</a></li><li><a href="#java-6-part-7">Что важно унести дальше</a></li></ol></details>
-        <div class="prose"><h3 id="java-6-part-1">Зачем здесь типы и коллекции</h3>
-<p>Представь, что программа принимает наблюдения с камер. У каждого наблюдения есть ID, статус, источник и число признаков. Нам нужно посчитать наблюдения по статусам, собрать уникальные источники и выстроить наблюдения по числу признаков. Для этих трёх действий нужны разные операции над данными.</p>
-<p>Обычный тип вроде <code>String</code> описывает, какие значения разрешены. <strong>Параметр типа</strong> <code>T</code> позволяет объявить это правило один раз для целого класса. Внутри <code>Box&lt;T&gt;</code> значение имеет тип <code>T</code>. В коде <code>Box&lt;String&gt; box = new Box&lt;&gt;(&quot;cat&quot;)</code> вместо <code>T</code> подставляется <code>String</code>. Вызов <code>box.set(123)</code> компилятор отклонит. <code>Box&lt;Integer&gt;</code> использует тот же класс с другим типом содержимого. <code>Integer</code> — объектная обёртка для значения <code>int</code>.</p>
-<h3 id="java-6-part-2">Как прочитать объявление Box</h3>
-<p>В записи <code>class Box&lt;T&gt;</code> имя <code>T</code> действует внутри класса. Когда написано <code>private T value</code>, поле хранит значение этого типа. Конструктор принимает <code>T value</code>, а <code>this.value = value</code> означает «запиши параметр в поле этого объекта». <code>get</code> возвращает значение, <code>set</code> заменяет его. Если создать два контейнера, у них будут отдельные поля, даже если оба имеют один и тот же параметр типа.</p>
-<p>Например, после <code>Box&lt;String&gt; a = new Box&lt;&gt;(&quot;cat&quot;)</code> и <code>Box&lt;String&gt; b = new Box&lt;&gt;(&quot;dog&quot;)</code> вызов <code>a.set(&quot;owl&quot;)</code> меняет только <code>a</code>. А <code>Box&lt;Number&gt;</code> может принять <code>Integer</code> или <code>Double</code>, потому что оба являются числами. При этом <code>Box&lt;Integer&gt;</code> нельзя подставить вместо <code>Box&lt;Number&gt;</code>: иначе через более общий тип можно было бы положить в него <code>Double</code>.</p>
-<h3 id="java-6-part-3">Стек как список с одной рабочей стороной</h3>
-<p>Стек работает по правилу <strong>LIFO</strong> — последним добавился, первым вышел. Если сделать <code>push(10)</code>, затем <code>push(20)</code>, вершина равна 20. <code>peek()</code> прочитает 20, а <code>pop()</code> прочитает и удалит 20. Следующий <code>peek()</code> вернёт 10.</p>
-<p>В реализации вершина — конец <code>ArrayList&lt;T&gt;</code>. Когда в списке два элемента, их индексы 0 и 1. Формула <code>items.size() - 1</code> даёт 1, то есть индекс вершины. <code>get</code> читает эту ячейку, <code>remove</code> удаляет. У пустого стека вершины нет, поэтому оба метода выбрасывают <code>NoSuchElementException</code>. <code>push</code> отдельно запрещает <code>null</code>.</p>
-<figure class="lab"><figcaption>Попробуй на своём примере</figcaption><div data-demo="stack"></div><noscript>Для тренажёра включи JavaScript. Теория и примеры доступны на странице.</noscript></figure>
-<h3 id="java-6-part-4">Как выбрать List, Set и Map</h3>
-<table>
-<thead>
-<tr>
-<th>Что нужно получить</th>
-<th>Коллекция</th>
-<th>Зачем</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Все наблюдения в заданном порядке</td>
-<td><code>List&lt;DataSample&gt;</code></td>
-<td>Сохраняет позиции и допускает повторы</td>
-</tr>
-<tr>
-<td>Уникальные источники</td>
-<td><code>Set&lt;String&gt;</code></td>
-<td>Повторный источник остаётся в одном экземпляре</td>
-</tr>
-<tr>
-<td>Количество наблюдений каждого статуса</td>
-<td><code>Map&lt;SampleStatus, Integer&gt;</code></td>
-<td>По статусу можно получить и обновить его счётчик</td>
-</tr>
-</tbody>
-</table>
-<p>Возьмём три записи в таком порядке: S-3 из A (READY, 128 признаков), S-2 из B (NEW, 64), S-1 из A (READY, 128). Карта статусов получится <code>{READY=2, NEW=1}</code>, множество источников — <code>{A, B}</code>. <code>HashMap</code> и <code>HashSet</code> в данной работе не обещают порядок обхода.</p>
-<pre><code class="language-java">SampleStatus status = sample.status();
-counts.put(status, counts.getOrDefault(status, 0) + 1);
-</code></pre>
-<p>Первая строка узнаёт статус текущего наблюдения. Вторая читает прошлый счётчик либо 0, прибавляет 1 и записывает новое число под тем же ключом. На первой записи READY счётчик становится 1, на третьей — 2.</p>
-<p>Сортировка сначала сравнивает число признаков, а для одинакового числа — ID. Результат <strong>S-2, S-1, S-3</strong>. <code>new ArrayList&lt;&gt;(samples)</code> создаёт отдельный список ссылок, и сортировка переставляет их в копии. Даже если вход пришёл через неизменяемый <code>List.of</code>, работа с такой копией возможна.</p>
-<figure class="lab"><figcaption>Попробуй на своём примере</figcaption><div data-lab="java/1"></div><noscript>Для тренажёра включи JavaScript. Теория и примеры доступны на странице.</noscript></figure>
-<h3 id="java-6-part-5">Разбор Stack и SampleAnalytics по методам</h3>
-<table>
-<thead>
-<tr>
-<th>Метод</th>
-<th>Что читает</th>
-<th>Что меняет</th>
-<th>Что возвращает</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>push(value)</code></td>
-<td>Значение, проверяет <code>null</code></td>
-<td>Добавляет ссылку в конец <code>items</code></td>
-<td><code>void</code></td>
-</tr>
-<tr>
-<td><code>peek()</code></td>
-<td>Проверяет пустоту, затем последний индекс</td>
-<td>Оставляет список прежним</td>
-<td>Значение вершины</td>
-</tr>
-<tr>
-<td><code>pop()</code></td>
-<td>Проверяет пустоту, затем последний индекс</td>
-<td>Удаляет элемент по индексу</td>
-<td>Удалённое значение</td>
-</tr>
-<tr>
-<td><code>size()</code>, <code>isEmpty()</code></td>
-<td>Размер <code>items</code></td>
-<td>Оставляют список прежним</td>
-<td>Число или <code>boolean</code></td>
-</tr>
-</tbody>
-</table>
-<p>В <code>SampleAnalytics.countByStatus</code> один проход строит новую карту. <code>uniqueSources</code> передаёт каждый <code>sample.source()</code> в <code>HashSet.add</code>. У множества уже есть операция проверки равенства, поэтому отдельный вложенный цикл не требуется. <code>sortedSamples</code> сначала копирует список, затем передаёт <code>SampleComparator</code> в <code>sort</code>.</p>
-<p>Посмотри, как устроен <code>compare</code>. <code>Integer.compare</code> выдаёт отрицательное число, ноль или положительное число. При ненулевом результате порядок уже определён. При равенстве выполняется сравнение строк ID. Такой код не использует вычитание для сравнения целых, поэтому результат первой проверки не ломается от переполнения разности.</p>
-<figure class="lab activity" data-activity="comparator"><noscript>Для расчёта включи JavaScript.</noscript></figure>
-<h3 id="java-6-part-6">Какие проверки подтверждают контракт</h3>
-<p>Один тест должен проверить пустой стек, другой — <code>peek</code> и <code>pop</code> после нескольких добавлений. В тесте <code>peek</code> важно сравнить размер до и после. Для сортировки возьми две записи с одинаковым числом признаков и ID в обратном порядке. Сравни и новый порядок, и исходный список. Иначе тест может пропустить сортировку входа на месте.</p>
-<h3 id="java-6-part-7">Что важно унести дальше</h3>
-<p>Добавление в конец массива иногда требует переноса всех элементов в буфер большего размера. В среднем по длинной серии добавлений стоимость одного <code>push</code> амортизированно O(1). Чтение и удаление конца O(1). Подсчёт и сбор уникальных источников ожидаемо линейны по числу наблюдений. Для произвольного входа оценка сортировки — O(n log n).</p>
-<p>В следующей работе оставим ту же логику обработки записей и выразим её как конвейер. <a href="https://github.com/Flameek/java-labs-flameek/tree/lab/06-generics/lab06">Код ЛР 6</a></p>
-</div>
-      </section>
-      <section class="learning-section" id="architecture-java-6">
-      <h3>Как связаны части программы</h3>
-      <ol class="data-route"><li><strong>Box&lt;T&gt;</strong><span>Поле значения и два метода доступа</span></li><li><strong>Stack&lt;T&gt;</strong><span>Список items, операции с концом</span></li><li><strong>DataSample</strong><span>Поля наблюдения и допустимый SampleStatus</span></li><li><strong>SampleAnalytics</strong><span>Карта статусов, множество источников, сортировка через SampleComparator</span></li></ol>
-      <a class="file-index-link" href="#files-java-1">Назначение каждого файла</a>
-    </section>
-      <section id="walk-java-6" class="lesson-route" data-route="java/1">
-      <header><h3>Разбор работы от входа до результата</h3></header>
-      <dl class="route-contract"><div><dt>Вход в примере</dt><dd>Строка или число для Box, команды для стека и три наблюдения: S-3 из A (READY, 128), S-2 из B (NEW, 64), S-1 из A (READY, 128).</dd></div>
-        <div><dt>Что получаем</dt><dd>Box хранит значение выбранного типа; стек выдаёт последний добавленный элемент; аналитика возвращает счётчики READY=2 и NEW=1, источники A и B и порядок S-2, S-1, S-3.</dd></div></dl>
-      <ol class="route-stages"><li class="route-stage">
-          <h4>Задать правило для одного значения</h4><p>В Box&lt;String&gt; буква T становится типом String во всех трёх местах: в поле, входе set и выходе get. Конструктор кладёт первое значение, set его заменяет, get читает текущее. Box&lt;Integer&gt; использует тот же исходник. Это отдельное упражнение на параметр типа; стек ниже использует ту же идею в своём классе.</p>
-          <details class="route-source" open>
-            <summary>Box.java · строки 3–16</summary><div class="file-lines"><div class="file-row"><span class="line-counter">3</span><div><pre><code>public class Box&lt;T&gt; {</code></pre><p>T — параметр типа всего класса. В Box&lt;String&gt; он становится String, а в Box&lt;Integer&gt; — Integer.</p></div></div><div class="file-row"><span class="line-counter">4</span><div><pre><code>    private T value;</code></pre><p>Каждый экземпляр Box хранит своё поле value. private закрывает прямой доступ из других классов.</p></div></div><div class="file-row"><span class="line-counter">5</span><div><pre><code></code></pre></div></div><div class="file-row"><span class="line-counter">6</span><div><pre><code>    public Box(T value) {</code></pre><p>Конструктор принимает первое значение того же типа T, который выбрали при создании коробки.</p></div></div><div class="file-row"><span class="line-counter">7</span><div><pre><code>        this.value = value;</code></pre><p>this.value — поле созданного объекта; value справа — аргумент конструктора.</p></div></div><div class="file-row"><span class="line-counter">8</span><div><pre><code>    }</code></pre><p>Закрываем ближайший открытый блок. Локальные имена из него дальше недоступны.</p></div></div><div class="file-row"><span class="line-counter">9</span><div><pre><code></code></pre></div></div><div class="file-row"><span class="line-counter">10</span><div><pre><code>    public T get() {</code></pre><p>Метод get объявляет выход T. Поэтому у Box&lt;String&gt; он возвращает строку без приведения типа.</p></div></div><div class="file-row"><span class="line-counter">11</span><div><pre><code>        return value;</code></pre><p>Читаем текущее содержимое поля; коробка остаётся прежней.</p></div></div><div class="file-row"><span class="line-counter">12</span><div><pre><code>    }</code></pre><p>Закрываем ближайший открытый блок. Локальные имена из него дальше недоступны.</p></div></div><div class="file-row"><span class="line-counter">13</span><div><pre><code></code></pre></div></div><div class="file-row"><span class="line-counter">14</span><div><pre><code>    public void set(T value) {</code></pre><p>set принимает значение типа T и ничего не возвращает. Передачу неподходящего типа проверит компилятор.</p></div></div><div class="file-row"><span class="line-counter">15</span><div><pre><code>        this.value = value;</code></pre><p>Меняем поле текущей коробки. Значения других экземпляров не затрагиваются.</p></div></div><div class="file-row"><span class="line-counter">16</span><div><pre><code>    }</code></pre><p>Закрываем ближайший открытый блок. Локальные имена из него дальше недоступны.</p></div></div></div>
-            <button type="button" class="route-action" data-route-file="Box.java" data-route-line="3">Открыть файл со строки 3</button>
-          </details>
-
-        </li><li class="route-stage">
-          <h4>Выбрать, где лежит вершина</h4><p>Объект Stack хранит один ArrayList. Вызовы push(10) и push(20) дают [10, 20]. Последний занятый индекс равен size() − 1. peek читает по этому индексу, pop удаляет по нему. Поэтому после peek, pop и ещё одного peek ответами будут 20, 20 и 10.</p>
-          <details class="route-source">
-            <summary>Stack.java · строки 7–28</summary><div class="file-lines"><div class="file-row"><span class="line-counter">7</span><div><pre><code>public final class Stack&lt;T&gt; {</code></pre><p>Объявляем новый тип. Модификаторы задают доступ, параметры типа и ограничения использования.</p></div></div><div class="file-row"><span class="line-counter">8</span><div><pre><code>    private final List&lt;T&gt; items = new ArrayList&lt;&gt;();</code></pre><p>Поле items объявлено через интерфейс List&lt;T&gt;, но фактически хранит ArrayList&lt;T&gt;. final закрепляет ссылку; содержимое массива всё ещё можно менять.</p></div></div><div class="file-row"><span class="line-counter">9</span><div><pre><code></code></pre></div></div><div class="file-row"><span class="line-counter">10</span><div><pre><code>    public void push(T value) {</code></pre><p>Кладём значение на вершину стека, то есть в конец списка.</p></div></div><div class="file-row"><span class="line-counter">11</span><div><pre><code>        if (value == null) {</code></pre><p>Выполняем следующий блок только при условии (value == null).</p></div></div><div class="file-row"><span class="line-counter">12</span><div><pre><code>            throw new IllegalArgumentException(&quot;Null values are not allowed&quot;);</code></pre><p>Останавливаем обычное выполнение: IllegalArgumentException(&quot;Null values are not allowed&quot;) описывает причину ошибки.</p></div></div><div class="file-row"><span class="line-counter">13</span><div><pre><code>        }</code></pre><p>Закрываем ближайший открытый блок. Локальные имена из него дальше недоступны.</p></div></div><div class="file-row"><span class="line-counter">14</span><div><pre><code>        items.add(value);</code></pre><p>Выполняем items.add(value) в текущем блоке.</p></div></div><div class="file-row"><span class="line-counter">15</span><div><pre><code>    }</code></pre><p>Закрываем ближайший открытый блок. Локальные имена из него дальше недоступны.</p></div></div><div class="file-row"><span class="line-counter">16</span><div><pre><code></code></pre></div></div><div class="file-row"><span class="line-counter">17</span><div><pre><code>    public T pop() {</code></pre><p>Возвращаем вершину и удаляем её из стека; пустой стек обрабатывается отдельно.</p></div></div><div class="file-row"><span class="line-counter">18</span><div><pre><code>        if (isEmpty()) {</code></pre><p>Выполняем следующий блок только при условии (isEmpty()).</p></div></div><div class="file-row"><span class="line-counter">19</span><div><pre><code>            throw new NoSuchElementException(&quot;Stack is empty&quot;);</code></pre><p>Останавливаем обычное выполнение: NoSuchElementException(&quot;Stack is empty&quot;) описывает причину ошибки.</p></div></div><div class="file-row"><span class="line-counter">20</span><div><pre><code>        }</code></pre><p>Закрываем ближайший открытый блок. Локальные имена из него дальше недоступны.</p></div></div><div class="file-row"><span class="line-counter">21</span><div><pre><code>        return items.remove(items.size() - 1);</code></pre><p>При размере 3 последний индекс равен 2. remove(2) удаляет именно позицию, возвращает прежнее значение и уменьшает размер до 2.</p></div></div><div class="file-row"><span class="line-counter">22</span><div><pre><code>    }</code></pre><p>Закрываем ближайший открытый блок. Локальные имена из него дальше недоступны.</p></div></div><div class="file-row"><span class="line-counter">23</span><div><pre><code></code></pre></div></div><div class="file-row"><span class="line-counter">24</span><div><pre><code>    public T peek() {</code></pre><p>Читаем вершину без удаления; размер списка остаётся прежним.</p></div></div><div class="file-row"><span class="line-counter">25</span><div><pre><code>        if (isEmpty()) {</code></pre><p>Выполняем следующий блок только при условии (isEmpty()).</p></div></div><div class="file-row"><span class="line-counter">26</span><div><pre><code>            throw new NoSuchElementException(&quot;Stack is empty&quot;);</code></pre><p>Останавливаем обычное выполнение: NoSuchElementException(&quot;Stack is empty&quot;) описывает причину ошибки.</p></div></div><div class="file-row"><span class="line-counter">27</span><div><pre><code>        }</code></pre><p>Закрываем ближайший открытый блок. Локальные имена из него дальше недоступны.</p></div></div><div class="file-row"><span class="line-counter">28</span><div><pre><code>        return items.get(items.size() - 1);</code></pre><p>При размере 3 читаем позицию 2. get возвращает элемент, сохраняя его в списке.</p></div></div></div>
-            <button type="button" class="route-action" data-route-file="Stack.java" data-route-line="7">Открыть файл со строки 7</button>
-          </details>
-          <button type="button" class="route-action" data-route-step="4">Проверить на схеме</button>
-        </li><li class="route-stage">
-          <h4>Собрать корректные наблюдения</h4><p>DataSample содержит пять полей. Конструктор отвергает пустые ID, метку и источник, неположительное число признаков и отсутствующий статус. Сначала проверяются параметры, затем они сохраняются в поля. Идентификатор нужен второму ключу сортировки, source — множеству, status — карте.</p>
-          <details class="route-source">
-            <summary>DataSample.java · строки 10–31</summary><div class="file-lines"><div class="file-row"><span class="line-counter">10</span><div><pre><code>    public DataSample(String id, String label, String source,</code></pre><p>Продолжение объявления, списка параметров или выражения выше; Java читает его вместе с соседними строками.</p></div></div><div class="file-row"><span class="line-counter">11</span><div><pre><code>                      int featureCount, SampleStatus status) {</code></pre><p>Продолжение объявления, списка параметров или выражения выше; Java читает его вместе с соседними строками.</p></div></div><div class="file-row"><span class="line-counter">12</span><div><pre><code>        if (id == null || id.isBlank()) {</code></pre><p>Проверяем, что ID задан и содержит хотя бы один непробельный символ. При null вторая половина проверки не выполняется.</p></div></div><div class="file-row"><span class="line-counter">13</span><div><pre><code>            throw new IllegalArgumentException(&quot;Invalid id&quot;);</code></pre><p>Останавливаем обычное выполнение: IllegalArgumentException(&quot;Invalid id&quot;) описывает причину ошибки.</p></div></div><div class="file-row"><span class="line-counter">14</span><div><pre><code>        }</code></pre><p>Закрываем ближайший открытый блок. Локальные имена из него дальше недоступны.</p></div></div><div class="file-row"><span class="line-counter">15</span><div><pre><code>        if (label == null || label.isBlank()) {</code></pre><p>Метка должна быть задана и непуста после учёта пробелов.</p></div></div><div class="file-row"><span class="line-counter">16</span><div><pre><code>            throw new IllegalArgumentException(&quot;Invalid label&quot;);</code></pre><p>Останавливаем обычное выполнение: IllegalArgumentException(&quot;Invalid label&quot;) описывает причину ошибки.</p></div></div><div class="file-row"><span class="line-counter">17</span><div><pre><code>        }</code></pre><p>Закрываем ближайший открытый блок. Локальные имена из него дальше недоступны.</p></div></div><div class="file-row"><span class="line-counter">18</span><div><pre><code>        if (source == null || source.isBlank()) {</code></pre><p>Источник должен быть задан, чтобы его можно было включить в множество источников.</p></div></div><div class="file-row"><span class="line-counter">19</span><div><pre><code>            throw new IllegalArgumentException(&quot;Invalid source&quot;);</code></pre><p>Останавливаем обычное выполнение: IllegalArgumentException(&quot;Invalid source&quot;) описывает причину ошибки.</p></div></div><div class="file-row"><span class="line-counter">20</span><div><pre><code>        }</code></pre><p>Закрываем ближайший открытый блок. Локальные имена из него дальше недоступны.</p></div></div><div class="file-row"><span class="line-counter">21</span><div><pre><code>        if (featureCount &lt;= 0) {</code></pre><p>Отбрасываем ноль и отрицательные числа признаков.</p></div></div><div class="file-row"><span class="line-counter">22</span><div><pre><code>            throw new IllegalArgumentException(&quot;Invalid feature count&quot;);</code></pre><p>Останавливаем обычное выполнение: IllegalArgumentException(&quot;Invalid feature count&quot;) описывает причину ошибки.</p></div></div><div class="file-row"><span class="line-counter">23</span><div><pre><code>        }</code></pre><p>Закрываем ближайший открытый блок. Локальные имена из него дальше недоступны.</p></div></div><div class="file-row"><span class="line-counter">24</span><div><pre><code>        if (status == null) {</code></pre><p>Отбрасываем пустую ссылку на статус. Подходящий объект всегда несёт одно из состояний перечисления.</p></div></div><div class="file-row"><span class="line-counter">25</span><div><pre><code>            throw new IllegalArgumentException(&quot;Invalid status&quot;);</code></pre><p>Останавливаем обычное выполнение: IllegalArgumentException(&quot;Invalid status&quot;) описывает причину ошибки.</p></div></div><div class="file-row"><span class="line-counter">26</span><div><pre><code>        }</code></pre><p>Закрываем ближайший открытый блок. Локальные имена из него дальше недоступны.</p></div></div><div class="file-row"><span class="line-counter">27</span><div><pre><code>        this.id = id;</code></pre><p>Сохраняем id в this.id.</p></div></div><div class="file-row"><span class="line-counter">28</span><div><pre><code>        this.label = label;</code></pre><p>Сохраняем label в this.label.</p></div></div><div class="file-row"><span class="line-counter">29</span><div><pre><code>        this.source = source;</code></pre><p>Сохраняем source в this.source.</p></div></div><div class="file-row"><span class="line-counter">30</span><div><pre><code>        this.featureCount = featureCount;</code></pre><p>Сохраняем featureCount в this.featureCount.</p></div></div><div class="file-row"><span class="line-counter">31</span><div><pre><code>        this.status = status;</code></pre><p>Сохраняем status в this.status.</p></div></div></div>
-            <button type="button" class="route-action" data-route-file="DataSample.java" data-route-line="10">Открыть файл со строки 10</button>
-          </details>
-
-        </li><li class="route-stage">
-          <h4>Разложить данные по двум коллекциям</h4><p>Для каждого наблюдения кладём в HashMap новый счётчик статуса: старое число или 0 плюс 1. В HashSet достаточно добавить сам источник: A, B, A оставляют A и B. Карта отвечает на вопрос «сколько записей каждого статуса», множество отвечает на вопрос «какие источники были».</p>
-          <details class="route-source">
-            <summary>SampleAnalytics.java · строки 11–25</summary><div class="file-lines"><div class="file-row"><span class="line-counter">11</span><div><pre><code>    public static Map&lt;SampleStatus, Integer&gt; countByStatus(List&lt;DataSample&gt; samples) {</code></pre><p>Перебираем все наблюдения и обновляем счётчик их статуса.</p></div></div><div class="file-row"><span class="line-counter">12</span><div><pre><code>        Map&lt;SampleStatus, Integer&gt; counts = new HashMap&lt;&gt;();</code></pre><p>Сохраняем new HashMap&lt;&gt;() в counts (карта счётчиков).</p></div></div><div class="file-row"><span class="line-counter">13</span><div><pre><code>        for (DataSample sample : samples) {</code></pre><p>Начинаем проход: (DataSample sample : samples). Тело повторяется для каждого значения или индекса.</p></div></div><div class="file-row"><span class="line-counter">14</span><div><pre><code>            SampleStatus status = sample.status();</code></pre><p>Сохраняем sample.status() в status (состояние наблюдения).</p></div></div><div class="file-row"><span class="line-counter">15</span><div><pre><code>            counts.put(status, counts.getOrDefault(status, 0) + 1);</code></pre><p>Берём старый счётчик статуса или 0, прибавляем 1 и заменяем значение по тому же ключу. Второй READY переводит 1 в 2.</p></div></div><div class="file-row"><span class="line-counter">16</span><div><pre><code>        }</code></pre><p>Закрываем ближайший открытый блок. Локальные имена из него дальше недоступны.</p></div></div><div class="file-row"><span class="line-counter">17</span><div><pre><code>        return counts;</code></pre><p>Завершаем этот метод и возвращаем counts.</p></div></div><div class="file-row"><span class="line-counter">18</span><div><pre><code>    }</code></pre><p>Закрываем ближайший открытый блок. Локальные имена из него дальше недоступны.</p></div></div><div class="file-row"><span class="line-counter">19</span><div><pre><code></code></pre></div></div><div class="file-row"><span class="line-counter">20</span><div><pre><code>    public static Set&lt;String&gt; uniqueSources(List&lt;DataSample&gt; samples) {</code></pre><p>Собираем уникальные названия источников в HashSet.</p></div></div><div class="file-row"><span class="line-counter">21</span><div><pre><code>        Set&lt;String&gt; sources = new HashSet&lt;&gt;();</code></pre><p>Сохраняем new HashSet&lt;&gt;() в sources.</p></div></div><div class="file-row"><span class="line-counter">22</span><div><pre><code>        for (DataSample sample : samples) {</code></pre><p>Начинаем проход: (DataSample sample : samples). Тело повторяется для каждого значения или индекса.</p></div></div><div class="file-row"><span class="line-counter">23</span><div><pre><code>            sources.add(sample.source());</code></pre><p>Читаем источник наблюдения и добавляем его в множество. Если A уже есть, размер множества не увеличивается.</p></div></div><div class="file-row"><span class="line-counter">24</span><div><pre><code>        }</code></pre><p>Закрываем ближайший открытый блок. Локальные имена из него дальше недоступны.</p></div></div><div class="file-row"><span class="line-counter">25</span><div><pre><code>        return sources;</code></pre><p>Завершаем этот метод и возвращаем sources.</p></div></div></div>
-            <button type="button" class="route-action" data-route-file="SampleAnalytics.java" data-route-line="11">Открыть файл со строки 11</button>
-          </details>
-
-        </li><li class="route-stage">
-          <h4>Отсортировать копию по двум ключам</h4><p>Сортировка произойдёт в новом ArrayList, поэтому перестановка ссылок сохраняет исходный список. Компаратор сначала сравнивает признаки. При 128 и 128 переходит к ID, поэтому S-1 идёт перед S-3. При 64 и 128 второй ключ уже не нужен.</p>
-          <details class="route-source">
-            <summary>SampleComparator.java · строки 5–13</summary><div class="file-lines"><div class="file-row"><span class="line-counter">5</span><div><pre><code>public class SampleComparator implements Comparator&lt;DataSample&gt; {</code></pre><p>Объявляем новый тип. Модификаторы задают доступ, параметры типа и ограничения использования.</p></div></div><div class="file-row"><span class="line-counter">6</span><div><pre><code>    @Override</code></pre><p>Компилятор проверяет, что метод действительно переопределяет объявленный контракт.</p></div></div><div class="file-row"><span class="line-counter">7</span><div><pre><code>    public int compare(DataSample first, DataSample second) {</code></pre><p>Сначала сравниваем количество признаков. ID становится вторым ключом только при равенстве первого.</p></div></div><div class="file-row"><span class="line-counter">8</span><div><pre><code>        int result = Integer.compare(first.featureCount(), second.featureCount());</code></pre><p>Сравниваем признаки без вычитания. Результат отрицателен, когда первое число меньше, и равен нулю при ничьей.</p></div></div><div class="file-row"><span class="line-counter">9</span><div><pre><code>        if (result != 0) {</code></pre><p>Выполняем следующий блок только при условии (result != 0).</p></div></div><div class="file-row"><span class="line-counter">10</span><div><pre><code>            return result;</code></pre><p>Завершаем этот метод и возвращаем result.</p></div></div><div class="file-row"><span class="line-counter">11</span><div><pre><code>        }</code></pre><p>Закрываем ближайший открытый блок. Локальные имена из него дальше недоступны.</p></div></div><div class="file-row"><span class="line-counter">12</span><div><pre><code>        return first.id().compareTo(second.id());</code></pre><p>Сюда попадаем при равном числе признаков. ID S-101 идёт перед S-103 по строковому порядку.</p></div></div><div class="file-row"><span class="line-counter">13</span><div><pre><code>    }</code></pre><p>Закрываем ближайший открытый блок. Локальные имена из него дальше недоступны.</p></div></div></div>
-            <button type="button" class="route-action" data-route-file="SampleComparator.java" data-route-line="5">Открыть файл со строки 5</button>
-          </details>
-
-        </li><li class="route-stage">
-          <h4>Проверить и результат, и вход</h4><p>Этот тест намеренно подаёт наблюдения не в итоговом порядке и даёт двум из них равное число признаков. Сначала сравнивает результат с ожидаемым списком, затем исходный список со старым порядком и убеждается, что это два разных контейнера.</p>
-          <details class="route-source">
-            <summary>SampleAnalyticsTest.java · строки 29–35</summary><div class="file-lines"><div class="file-row"><span class="line-counter">29</span><div><pre><code>    void sortsByFeatureCountThenIdWithoutChangingOriginal() {</code></pre><p>Входим в метод sortsByFeatureCountThenIdWithoutChangingOriginal. Аргументы не требуются.</p></div></div><div class="file-row"><span class="line-counter">30</span><div><pre><code>        List&lt;DataSample&gt; input = new ArrayList&lt;&gt;(List.of(a, b, d, c));</code></pre><p>Создаём изменяемый вход. Записи a и c имеют одинаковое число признаков, их ID позволяют проверить второй ключ.</p></div></div><div class="file-row"><span class="line-counter">31</span><div><pre><code>        List&lt;DataSample&gt; sorted = SampleAnalytics.sortedSamples(input);</code></pre><p>Получаем список, который вернула сортировка. Дальше проверим его независимо от входа.</p></div></div><div class="file-row"><span class="line-counter">32</span><div><pre><code>        assertEquals(List.of(b, c, a, d), sorted);</code></pre><p>Сравниваем выдачу с порядком b, c, a, d; c должно идти перед a при равном числе признаков.</p></div></div><div class="file-row"><span class="line-counter">33</span><div><pre><code>        assertEquals(List.of(a, b, d, c), input);</code></pre><p>Вход обязан сохранить прежний порядок a, b, d, c.</p></div></div><div class="file-row"><span class="line-counter">34</span><div><pre><code>        assertNotSame(input, sorted);</code></pre><p>Проверяем разные объекты списков, а не только их содержимое. Так тест ловит возврат входного списка.</p></div></div><div class="file-row"><span class="line-counter">35</span><div><pre><code>    }</code></pre><p>Закрываем ближайший открытый блок. Локальные имена из него дальше недоступны.</p></div></div></div>
-            <button type="button" class="route-action" data-route-file="SampleAnalyticsTest.java" data-route-line="29">Открыть файл со строки 29</button>
-          </details>
-
-        </li></ol>
-      <details class="route-source run-card"><summary>Как запустить из корня репозитория</summary>
-        <pre><code>./mvnw -pl lab06 test</code></pre><p>Основной результат JUnit — проверка Box, Stack и аналитики. У этих классов собственный main для демонстрации не требуется.</p>
-      </details>
-    </section>
-      <section id="scheme-java-6" class="diagram lab" data-diagram="java/1"></section>
-      <section id="code-java-1" class="source-book" aria-label="Построчный разбор">
-
-        <div data-sources="java/1"></div>
-      </section>
-      <section class="learning-section" id="practice-java-6"><h3>Напиши основные части сам</h3>
-      <p>Введи свой вариант в черновик. Затем открой решение и сопоставь поведение по шагам. Для выполнения Java и Python используй команды запуска работы.</p>
-      <section class="practice-unit">
-          <h4>1. Хранилище с параметром типа</h4><p>Параметр T — имя типа, знакомое всем полям и методам класса. this.value обозначает поле объекта; value без this в конструкторе может быть параметром.</p><pre><code>Box&lt;String&gt; box = new Box&lt;&gt;(&quot;чай&quot;);
-String first = box.get();</code></pre>
-          <p><strong>Твоя задача.</strong> Напиши класс Box&lt;T&gt; с полем value, конструктором, get и set. Замена строки на другую строку должна сработать, а передача числа в Box&lt;String&gt; должна дать ошибку компиляции.</p>
-          <details class="learning-note"><summary>Подсказка</summary><p>Одинаковый T должен стоять у поля, параметров и возвращаемого значения get.</p></details>
-          <label class="draft-label">Моё решение<textarea rows="5" spellcheck="false" autocapitalize="off" data-draft="practice:1"></textarea></label>
-          <details class="learning-note"><summary>Показать решение и разбор</summary><pre><code>class Box&lt;T&gt; {
+      <details class="chapter-outline"><summary>В этой главе</summary><ol><li><a href="#java-6-part-1">Что от тебя хотят в ЛР 6</a></li><li><a href="#java-6-part-2">Коробка: зачем в коде написано T</a></li><li><a href="#java-6-part-3">Стек: почему мы всё делаем с концом списка</a></li><li><a href="#java-6-part-4">Откуда берутся наблюдения</a></li><li><a href="#java-6-part-5">Как из одного списка получаются три ответа</a></li><li><a href="#java-6-part-6">Как сортировка решает, кто раньше</a></li><li><a href="#java-6-part-7">Где что лежит и как это проверили</a></li></ol></details>
+      <div class="prose"><h3 id="java-6-part-1">Что от тебя хотят в ЛР 6</h3>
+<p>В этой работе три небольшие задачи. Сначала сделай <strong>коробку для одного значения</strong>. Она должна работать и со строкой, и с целым числом. Потом сделай <strong>стек</strong>: в него можно положить несколько значений, но забирать их нужно с одного конца, как тарелки из стопки. Наконец, возьми <strong>список наблюдений</strong> и получи из него три разных ответа: сколько наблюдений каждого статуса, с каких камер они пришли и в каком порядке они идут от меньшего числа признаков к большему.</p>
+<p>Последняя часть описана в методичке для двух профилей. В нашем варианте ИСИИ данные — это наблюдения. У наблюдения есть ID, метка, источник, число признаков и статус. Если у двух записей число признаков одинаковое, их сравнивают по ID. Важное условие: после сортировки входной список должен остаться таким, каким его передали.</p>
+<p><strong>Это три отдельные задачи.</strong> Коробка знакомит с записью <code>&lt;T&gt;</code>, стек использует эту же идею для множества значений, а аналитика показывает, как она работает в готовых коллекциях Java. Сами классы ничего не печатают и не читают с клавиатуры. Вход передают вызывающий код и тесты. <a href="https://github.com/Flameek/java-labs-flameek/blob/main/assignments/lab06-generics-collections.md">Методичка для ЛР 6</a></p>
+<h3 id="java-6-part-2">Коробка: зачем в коде написано T</h3>
+<p>Сначала простая строка Java: <code>String drink = &quot;чай&quot;;</code>. <code>drink</code> — это имя, под которым мы обращаемся к значению. <code>String</code> говорит компилятору, что сюда можно записать строку. Если написать <code>drink = 42;</code>, Java остановится ещё до запуска.</p>
+<p>Теперь перенесём значение внутрь объекта. <strong>Класс</strong> — описание объекта: какие данные у него есть и какие действия с ними можно выполнить. <strong>Поле</strong> — значение, которое объект хранит между вызовами. <strong>Метод</strong> — действие, например положить новое значение или прочитать текущее. Можно было бы написать отдельную коробку для строк и отдельную для чисел. Но действия у них одинаковые, меняется только допустимый тип содержимого. Поэтому в <code>class Box&lt;T&gt;</code> вместо конкретного типа оставлено место <code>T</code>. Это и есть дженерик.</p>
+<figure class="lecture-code"><figcaption>Box.java · 3–16</figcaption><pre><code>public class Box&lt;T&gt; {
     private T value;
-    Box(T value) { this.value = value; }
-    T get() { return value; }
-    void set(T value) { this.value = value; }
-}</code></pre><p>Конструктор и set пишут в одно поле. Если написать value = value, параметр присвоится сам себе, а состояние объекта останется прежним.</p></details>
-          <label class="track-check"><input type="checkbox" data-learning="made:1"> Написал сам и сверил своё решение</label>
-        </section><section class="practice-unit">
-          <h4>2. Снять вершину стека</h4><p>У списка из n элементов последний индекс n−1. remove(int) удаляет по номеру, get(int) читает без удаления. throw сообщает об ошибке и прекращает текущий вызов.</p><pre><code>var values = new ArrayList&lt;&gt;(List.of(10, 20));
-int last = values.remove(values.size() - 1); // 20; остался [10]</code></pre>
-          <p><strong>Твоя задача.</strong> Внутри Stack&lt;T&gt; с полем items напиши pop, который отдаёт и удаляет вершину, а для пустого стека выбрасывает NoSuchElementException.</p>
-          <details class="learning-note"><summary>Подсказка</summary><p>Проверь пустоту до вычисления индекса. Запиши возвращаемый тип T.</p></details>
-          <label class="draft-label">Моё решение<textarea rows="5" spellcheck="false" autocapitalize="off" data-draft="practice:2"></textarea></label>
-          <details class="learning-note"><summary>Показать решение и разбор</summary><pre><code>public T pop() {
-    if (items.isEmpty()) {
-        throw new NoSuchElementException(&quot;Stack is empty&quot;);
+<pre><code>public Box(T value) {
+    this.value = value;
+}
+
+public T get() {
+    return value;
+}
+
+public void set(T value) {
+    this.value = value;
+}&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;
+</code></pre>
+<ul>
+<li><strong>Строки 3–4.</strong> <code>class Box&lt;T&gt;</code> объявляет класс с одним параметром типа. <code>private T value</code> создаёт поле, которое доступно напрямую только внутри класса. У двух коробок есть два отдельных поля <code>value</code>.</li>
+<li><strong>Строки 6–7.</strong> <code>Box(T value)</code> — конструктор: он выполняется при <code>new Box&lt;&gt;(...)</code>. Справа в <code>this.value = value</code> лежит аргумент, переданный при создании. Слева — поле только что созданного объекта. <code>this</code> означает «вот этот объект». Запись <code>value = value</code> оставила бы поле без сохранённого значения.</li>
+<li><strong>Строки 10–11.</strong> <code>get()</code> без аргументов возвращает содержимое поля. Тип перед именем метода, <code>T</code>, говорит, что получатель получит значение того же типа, который выбрал для своей коробки.</li>
+<li><strong>Строки 14–15.</strong> <code>set(T value)</code> записывает новый аргумент в то же поле. <code>void</code> говорит, что метод вызывают ради изменения состояния и отдельного результата он не выдаёт.</li>
+</ul>
+<p>Теперь конкретный вызов из наших тестов: <code>Box&lt;String&gt; box = new Box&lt;&gt;(&quot;cat&quot;)</code>. Слева сказано, что <code>T</code> для этой коробки — <code>String</code>. Пустые угловые скобки в <code>new Box&lt;&gt;</code> позволяют Java взять тип из объявления слева. После создания <code>get()</code> выдаёт <code>&quot;cat&quot;</code>, после <code>set(&quot;dog&quot;)</code> он выдаст <code>&quot;dog&quot;</code>. В другом тесте тот же класс создаётся как <code>Box&lt;Integer&gt;</code> и хранит сначала <code>10</code>, затем <code>20</code>. <code>Integer</code> — объектная форма целого <code>int</code>, которая подходит параметру типа коллекции или коробки. Запрет на вызов <code>box.set(123)</code> у строковой коробки обеспечивается типом: проверка не ждёт, пока программа дойдёт до этого вызова.</p>
+<h3 id="java-6-part-3">Стек: почему мы всё делаем с концом списка</h3>
+<p>Представь стопку из двух тарелок. Снизу лежит первая, сверху вторая. Если взять верхнюю, останется первая. Посмотреть на верхнюю можно, не снимая её. В коде <code>push</code> означает положить элемент, <code>peek</code> — посмотреть, <code>pop</code> — снять и вернуть. Порядок «последним положили, первым сняли» называют <strong>LIFO</strong>.</p>
+<p>В нашем <code>Stack&lt;T&gt;</code> поле <code>items</code> содержит список. Если туда положить 10, затем 20, получится <code>[10, 20]</code>. Индексы в Java начинаются с нуля: 10 находится под номером 0, 20 — под номером 1. При размере 2 индекс верхнего элемента равен <code>2 - 1</code>. Каждый раз подходит одна и та же формула — <code>size() - 1</code>.</p>
+<figure class="lecture-code"><figcaption>Stack.java · 7–28</figcaption><pre><code>public final class Stack&lt;T&gt; {
+    private final List&lt;T&gt; items = new ArrayList&lt;&gt;();
+<pre><code>public void push(T value) {
+    if (value == null) {
+        throw new IllegalArgumentException(&amp;quot;Null values are not allowed&amp;quot;);
+    }
+    items.add(value);
+}
+
+public T pop() {
+    if (isEmpty()) {
+        throw new NoSuchElementException(&amp;quot;Stack is empty&amp;quot;);
     }
     return items.remove(items.size() - 1);
-}</code></pre><p>Проверять после remove поздно. get вместо remove вернёт верное значение один раз, но следующий pop повторно увидит тот же элемент.</p></details>
-          <label class="track-check"><input type="checkbox" data-learning="made:2"> Написал сам и сверил своё решение</label>
-        </section><section class="practice-unit">
-          <h4>3. Сосчитать записи по статусам</h4><p>Map хранит одну пару на ключ. put заменяет прежнее значение по ключу, getOrDefault позволяет использовать 0 перед первым добавлением. Цикл for-each берёт очередное наблюдение.</p><pre><code>Map&lt;String, Integer&gt; counts = new HashMap&lt;&gt;();
-counts.put(&quot;A&quot;, counts.getOrDefault(&quot;A&quot;, 0) + 1);</code></pre>
-          <p><strong>Твоя задача.</strong> Реализуй countByStatus для List&lt;DataSample&gt;. Для READY, NEW, READY верни READY=2 и NEW=1.</p>
-          <details class="learning-note"><summary>Подсказка</summary><p>Внутри прохода один раз прочитай sample.status(). Код обновления подходит и для первого, и для повторного статуса.</p></details>
-          <label class="draft-label">Моё решение<textarea rows="5" spellcheck="false" autocapitalize="off" data-draft="practice:3"></textarea></label>
-          <details class="learning-note"><summary>Показать решение и разбор</summary><pre><code>static Map&lt;SampleStatus, Integer&gt; countByStatus(List&lt;DataSample&gt; input) {
-    Map&lt;SampleStatus, Integer&gt; counts = new HashMap&lt;&gt;();
-    for (DataSample sample : input) {
-        SampleStatus status = sample.status();
-        counts.put(status, counts.getOrDefault(status, 0) + 1);
+}
+
+public T peek() {
+    if (isEmpty()) {
+        throw new NoSuchElementException(&amp;quot;Stack is empty&amp;quot;);
     }
-    return counts;
-}</code></pre><p>Список сохраняется, карта строится отдельно. Set смог бы оставить уникальные статусы, но потерял бы количество записей.</p></details>
-          <label class="track-check"><input type="checkbox" data-learning="made:3"> Написал сам и сверил своё решение</label>
-        </section><section class="practice-unit">
-          <h4>4. Отсортировать отдельный список по двум ключам</h4><p>ArrayList с аргументом List копирует последовательность ссылок. sort меняет получателя. Comparator.comparingInt сравнивает целые, thenComparing использует второй ключ при нуле первого.</p><pre><code>Записи (B, 8), (A, 8), (C, 2) после сортировки идут C, A, B.</code></pre>
-          <p><strong>Твоя задача.</strong> Построй новый список наблюдений по количеству признаков и ID. Вход может быть List.of(...).</p>
-          <details class="learning-note"><summary>Подсказка</summary><p>Сортируй копию, даже если на входе обычно приходит изменяемый список.</p></details>
-          <label class="draft-label">Моё решение<textarea rows="5" spellcheck="false" autocapitalize="off" data-draft="practice:4"></textarea></label>
-          <details class="learning-note"><summary>Показать решение и разбор</summary><pre><code>List&lt;DataSample&gt; ordered = new ArrayList&lt;&gt;(samples);
-ordered.sort(Comparator.comparingInt(DataSample::featureCount)
-    .thenComparing(DataSample::id));
-return ordered;</code></pre><p>Сортировка входа сломает контракт сохранности и выбросит исключение для List.of. В исходнике такое же правило оформлено в отдельном SampleComparator.</p></details>
-          <label class="track-check"><input type="checkbox" data-learning="made:4"> Написал сам и сверил своё решение</label>
-        </section></section>
-      <section class="learning-section" id="tests-java-6"><h3>Зачем нужны тесты</h3>
-      <p>Сначала попробуй предсказать результат по входу. Потом сопоставь его с эталоном. Сообщение об ошибке показывает, какой договор нарушен.</p>
-      <ul class="test-cases"><li><strong>BoxTest.storesString / storesInteger</strong><p><b>Вход.</b> cat → dog и 10 → 20</p>
-        <p><b>Проверка.</b> После set get возвращает новое значение для обоих типов. Ловит запись в параметр вместо поля.</p></li><li><strong>StackTest.startsEmpty / pushUpdatesSize</strong><p><b>Вход.</b> Новый стек и два push</p>
-        <p><b>Проверка.</b> Размер 0 до первого push и 2 после двух. Ловит неверный счётчик или потерю элемента.</p></li><li><strong>StackTest.peekDoesNotRemove</strong><p><b>Вход.</b> Две строки и peek</p>
-        <p><b>Проверка.</b> Вернулась верхняя строка, размер остался 2. Ловит удаление в peek.</p></li><li><strong>StackTest.popFollowsLifo / worksWithStrings</strong><p><b>Вход.</b> Три числа и две строки</p>
-        <p><b>Проверка.</b> Извлечение идёт с конца. Ловит случайный FIFO и показывает работу с двумя типами.</p></li><li><strong>StackTest.rejectsNull / emptyPopThrows / emptyPeekThrows</strong><p><b>Вход.</b> null и пустой стек</p>
-        <p><b>Проверка.</b> Ожидаются ровно предусмотренные исключения; после неудачного push размер нулевой.</p></li><li><strong>SampleAnalyticsTest.countsSamplesByStatus / removesDuplicateSources</strong><p><b>Вход.</b> Четыре наблюдения, повтор READY и camera-1</p>
-        <p><b>Проверка.</b> READY учитывается дважды, camera-1 один раз. Ловит использование неверного поля или структуры.</p></li><li><strong>SampleAnalyticsTest.sortsByFeatureCountThenIdWithoutChangingOriginal / acceptsUnmodifiableList / handlesEmptyInput</strong><p><b>Вход.</b> Равные 128, немодифицируемый вход и пустой список</p>
-        <p><b>Проверка.</b> Проверяются второй ключ, отдельная копия и пустые результаты. Ловит sort прямо на входе.</p></li></ul><h4>Утверждения из исходников</h4>
-      <p>Открой конкретную проверку и перейди к соседним строкам, чтобы увидеть исходные значения и вызов метода.</p>
-      <details class="learning-note"><summary>BoxTest.java · 4 проверок</summary><ul class="test-cases"><li><pre><code>assertEquals(&quot;cat&quot;, box.get());</code></pre><p>JUnit сравнивает ожидаемое значение (первый аргумент) с фактическим (второй).</p><button type="button" class="route-action" data-test-code="BoxTest.java" data-test-line="10">Посмотреть входы и соседние строки · 10</button></li><li><pre><code>assertEquals(&quot;dog&quot;, box.get());</code></pre><p>JUnit сравнивает ожидаемое значение (первый аргумент) с фактическим (второй).</p><button type="button" class="route-action" data-test-code="BoxTest.java" data-test-line="12">Посмотреть входы и соседние строки · 12</button></li><li><pre><code>assertEquals(Integer.valueOf(10), box.get());</code></pre><p>JUnit сравнивает ожидаемое значение (первый аргумент) с фактическим (второй).</p><button type="button" class="route-action" data-test-code="BoxTest.java" data-test-line="19">Посмотреть входы и соседние строки · 19</button></li><li><pre><code>assertEquals(Integer.valueOf(20), box.get());</code></pre><p>JUnit сравнивает ожидаемое значение (первый аргумент) с фактическим (второй).</p><button type="button" class="route-action" data-test-code="BoxTest.java" data-test-line="21">Посмотреть входы и соседние строки · 21</button></li></ul></details><details class="learning-note"><summary>SampleAnalyticsTest.java · 10 проверок</summary><ul class="test-cases"><li><pre><code>assertEquals(Map.of(SampleStatus.READY, 2, SampleStatus.NEW, 1,</code></pre><p>JUnit сравнивает ожидаемое значение (первый аргумент) с фактическим (второй).</p><button type="button" class="route-action" data-test-code="SampleAnalyticsTest.java" data-test-line="18">Посмотреть входы и соседние строки · 18</button></li><li><pre><code>assertEquals(Set.of(&quot;camera-1&quot;, &quot;camera-2&quot;, &quot;camera-3&quot;),</code></pre><p>JUnit сравнивает ожидаемое значение (первый аргумент) с фактическим (второй).</p><button type="button" class="route-action" data-test-code="SampleAnalyticsTest.java" data-test-line="24">Посмотреть входы и соседние строки · 24</button></li><li><pre><code>assertEquals(List.of(b, c, a, d), sorted);</code></pre><p>Сравниваем выдачу с порядком b, c, a, d; c должно идти перед a при равном числе признаков.</p><button type="button" class="route-action" data-test-code="SampleAnalyticsTest.java" data-test-line="32">Посмотреть входы и соседние строки · 32</button></li><li><pre><code>assertEquals(List.of(a, b, d, c), input);</code></pre><p>Вход обязан сохранить прежний порядок a, b, d, c.</p><button type="button" class="route-action" data-test-code="SampleAnalyticsTest.java" data-test-line="33">Посмотреть входы и соседние строки · 33</button></li><li><pre><code>assertNotSame(input, sorted);</code></pre><p>Проверяем разные объекты списков, а не только их содержимое. Так тест ловит возврат входного списка.</p><button type="button" class="route-action" data-test-code="SampleAnalyticsTest.java" data-test-line="34">Посмотреть входы и соседние строки · 34</button></li><li><pre><code>assertEquals(List.of(b, a), SampleAnalytics.sortedSamples(input));</code></pre><p>JUnit сравнивает ожидаемое значение (первый аргумент) с фактическим (второй).</p><button type="button" class="route-action" data-test-code="SampleAnalyticsTest.java" data-test-line="40">Посмотреть входы и соседние строки · 40</button></li><li><pre><code>assertEquals(List.of(a, b), input);</code></pre><p>JUnit сравнивает ожидаемое значение (первый аргумент) с фактическим (второй).</p><button type="button" class="route-action" data-test-code="SampleAnalyticsTest.java" data-test-line="41">Посмотреть входы и соседние строки · 41</button></li><li><pre><code>assertTrue(SampleAnalytics.countByStatus(empty).isEmpty());</code></pre><p>Тест проходит эту строку только если выражение истинно.</p><button type="button" class="route-action" data-test-code="SampleAnalyticsTest.java" data-test-line="47">Посмотреть входы и соседние строки · 47</button></li><li><pre><code>assertTrue(SampleAnalytics.uniqueSources(empty).isEmpty());</code></pre><p>Тест проходит эту строку только если выражение истинно.</p><button type="button" class="route-action" data-test-code="SampleAnalyticsTest.java" data-test-line="48">Посмотреть входы и соседние строки · 48</button></li><li><pre><code>assertTrue(SampleAnalytics.sortedSamples(empty).isEmpty());</code></pre><p>Тест проходит эту строку только если выражение истинно.</p><button type="button" class="route-action" data-test-code="SampleAnalyticsTest.java" data-test-line="49">Посмотреть входы и соседние строки · 49</button></li></ul></details><details class="learning-note"><summary>StackTest.java · 16 проверок</summary><ul class="test-cases"><li><pre><code>assertTrue(stack.isEmpty());</code></pre><p>Тест проходит эту строку только если выражение истинно.</p><button type="button" class="route-action" data-test-code="StackTest.java" data-test-line="11">Посмотреть входы и соседние строки · 11</button></li><li><pre><code>assertEquals(0, stack.size());</code></pre><p>JUnit сравнивает ожидаемое значение (первый аргумент) с фактическим (второй).</p><button type="button" class="route-action" data-test-code="StackTest.java" data-test-line="12">Посмотреть входы и соседние строки · 12</button></li><li><pre><code>assertFalse(stack.isEmpty());</code></pre><p>Тест проходит эту строку только если выражение ложно.</p><button type="button" class="route-action" data-test-code="StackTest.java" data-test-line="20">Посмотреть входы и соседние строки · 20</button></li><li><pre><code>assertEquals(2, stack.size());</code></pre><p>JUnit сравнивает ожидаемое значение (первый аргумент) с фактическим (второй).</p><button type="button" class="route-action" data-test-code="StackTest.java" data-test-line="21">Посмотреть входы и соседние строки · 21</button></li><li><pre><code>assertEquals(&quot;last&quot;, stack.peek());</code></pre><p>JUnit сравнивает ожидаемое значение (первый аргумент) с фактическим (второй).</p><button type="button" class="route-action" data-test-code="StackTest.java" data-test-line="29">Посмотреть входы и соседние строки · 29</button></li><li><pre><code>assertEquals(2, stack.size());</code></pre><p>JUnit сравнивает ожидаемое значение (первый аргумент) с фактическим (второй).</p><button type="button" class="route-action" data-test-code="StackTest.java" data-test-line="30">Посмотреть входы и соседние строки · 30</button></li><li><pre><code>assertEquals(Integer.valueOf(30), stack.pop());</code></pre><p>JUnit сравнивает ожидаемое значение (первый аргумент) с фактическим (второй).</p><button type="button" class="route-action" data-test-code="StackTest.java" data-test-line="39">Посмотреть входы и соседние строки · 39</button></li><li><pre><code>assertEquals(Integer.valueOf(20), stack.pop());</code></pre><p>JUnit сравнивает ожидаемое значение (первый аргумент) с фактическим (второй).</p><button type="button" class="route-action" data-test-code="StackTest.java" data-test-line="40">Посмотреть входы и соседние строки · 40</button></li><li><pre><code>assertEquals(Integer.valueOf(10), stack.pop());</code></pre><p>JUnit сравнивает ожидаемое значение (первый аргумент) с фактическим (второй).</p><button type="button" class="route-action" data-test-code="StackTest.java" data-test-line="41">Посмотреть входы и соседние строки · 41</button></li><li><pre><code>assertTrue(stack.isEmpty());</code></pre><p>Тест проходит эту строку только если выражение истинно.</p><button type="button" class="route-action" data-test-code="StackTest.java" data-test-line="42">Посмотреть входы и соседние строки · 42</button></li><li><pre><code>assertEquals(&quot;dog&quot;, stack.pop());</code></pre><p>JUnit сравнивает ожидаемое значение (первый аргумент) с фактическим (второй).</p><button type="button" class="route-action" data-test-code="StackTest.java" data-test-line="50">Посмотреть входы и соседние строки · 50</button></li><li><pre><code>assertEquals(&quot;cat&quot;, stack.peek());</code></pre><p>JUnit сравнивает ожидаемое значение (первый аргумент) с фактическим (второй).</p><button type="button" class="route-action" data-test-code="StackTest.java" data-test-line="51">Посмотреть входы и соседние строки · 51</button></li><li><pre><code>assertThrows(IllegalArgumentException.class, () -&gt; stack.push(null));</code></pre><p>JUnit выполняет переданную лямбду и ожидает исключение заданного типа.</p><button type="button" class="route-action" data-test-code="StackTest.java" data-test-line="57">Посмотреть входы и соседние строки · 57</button></li><li><pre><code>assertTrue(stack.isEmpty());</code></pre><p>Тест проходит эту строку только если выражение истинно.</p><button type="button" class="route-action" data-test-code="StackTest.java" data-test-line="58">Посмотреть входы и соседние строки · 58</button></li><li><pre><code>assertThrows(NoSuchElementException.class, stack::pop);</code></pre><p>JUnit выполняет переданную лямбду и ожидает исключение заданного типа.</p><button type="button" class="route-action" data-test-code="StackTest.java" data-test-line="64">Посмотреть входы и соседние строки · 64</button></li><li><pre><code>assertThrows(NoSuchElementException.class, stack::peek);</code></pre><p>JUnit выполняет переданную лямбду и ожидает исключение заданного типа.</p><button type="button" class="route-action" data-test-code="StackTest.java" data-test-line="70">Посмотреть входы и соседние строки · 70</button></li></ul></details></section>
-      <section class="learning-section" id="defense-java-6"><h3>Пробная защита</h3>
-      <p>Сначала произнеси ответы вслух и отметь выбранные варианты. Автоматический балл проверяет выбор ответа. Устное объяснение оцени по своему пересказу и отметке рядом с вопросом.</p>
-      <form class="mock-defense"><fieldset class="defense-question" data-question="1">
-          <legend><span>Теория</span> Что даёт T в Box&lt;T&gt;?</legend><label><input type="radio" name="q1" value="0"> Создаёт новый объект при get</label><label><input type="radio" name="q1" value="1"> Связывает тип входа, поля и выхода</label><label><input type="radio" name="q1" value="0"> Даёт каждому значению номер</label>
-          <details class="learning-note"><summary>Короткий ответ и почему</summary>
-            <p><strong>Связывает тип входа, поля и выхода.</strong> У Box&lt;String&gt; проверяются строки на входе, а get возвращает String. Это проверка компилятора.</p></details>
-          <label class="track-check"><input type="checkbox" data-learning="explain:1"> Могу объяснить без ответа</label>
-        </fieldset><fieldset class="defense-question" data-question="2">
-          <legend><span>Чтение кода</span> push(5), push(9), peek(), pop(), peek(). Что вернут три чтения?</legend><label><input type="radio" name="q2" value="1"> 9, 9, 5</label><label><input type="radio" name="q2" value="0"> 9, 5, 5</label><label><input type="radio" name="q2" value="0"> 5, 5, 9</label>
-          <details class="learning-note"><summary>Короткий ответ и почему</summary>
-            <p><strong>9, 9, 5.</strong> peek оставляет 9 в списке. Следующий pop снимает ту же вершину, после него наверху 5.</p></details>
-          <label class="track-check"><input type="checkbox" data-learning="explain:2"> Могу объяснить без ответа</label>
-        </fieldset><fieldset class="defense-question" data-question="3">
-          <legend><span>Исправление</span> Добавление повторного источника должно убрать дубликат и не учитывать порядок. Что выбрать?</legend><label><input type="radio" name="q3" value="0"> ArrayList</label><label><input type="radio" name="q3" value="0"> Stack</label><label><input type="radio" name="q3" value="1"> HashSet</label>
-          <details class="learning-note"><summary>Короткий ответ и почему</summary>
-            <p><strong>HashSet.</strong> HashSet сохраняет уникальность, а порядок обхода для этого требования не нужен.</p></details>
-          <label class="track-check"><input type="checkbox" data-learning="explain:3"> Могу объяснить без ответа</label>
-        </fieldset><button class="primary learning-button" type="submit">Проверить билет</button>
-        <button class="learning-button" type="reset">Новая попытка</button>
-        <output class="mock-result" aria-live="polite"></output></form>
-      <section class="practice-unit"><h4>Практическая часть билета</h4>
-        <p>В pop убрали проверку пустоты и оставили remove(items.size() - 1). Назови результат для пустого стека, объясни дефект и восстанови проверку.</p>
-        <label class="draft-label">Мой ответ<textarea rows="4" spellcheck="false" autocapitalize="off" data-draft="oral"></textarea></label>
-        <details class="learning-note"><summary>Показать разбор практической части</summary><p>Вычисляется индекс −1. ArrayList выбросит IndexOutOfBoundsException вместо предусмотренного NoSuchElementException. Сначала if (isEmpty()) throw new NoSuchElementException(); затем remove по последнему индексу.</p></details>
-        <label class="track-check"><input type="checkbox" data-learning="explain:oral"> Объяснил причину, решил задачу и проверил на примере</label>
-      </section>
-    </section><section class="learning-section" id="review-java-6"><h3>Быстрое повторение перед сдачей</h3>
-      <ol class="recap"><li><strong>Что даёт T в Box&lt;T&gt;?</strong> Связывает тип входа, поля и выхода. У Box&lt;String&gt; проверяются строки на входе, а get возвращает String. Это проверка компилятора.</li><li><strong>push(5), push(9), peek(), pop(), peek(). Что вернут три чтения?</strong> 9, 9, 5. peek оставляет 9 в списке. Следующий pop снимает ту же вершину, после него наверху 5.</li><li><strong>Добавление повторного источника должно убрать дубликат и не учитывать порядок. Что выбрать?</strong> HashSet. HashSet сохраняет уникальность, а порядок обхода для этого требования не нужен.</li></ol><p>Открой <a href="#walk-java-6">пример от входа до результата</a> и попробуй провести его голосом, объяснив каждую переменную, от которой зависит результат.</p></section>
-      <footer class="chapter-end"><a class="next" href="#java/2">Дальше · Лямбды и Stream API</a></footer>
+    return items.get(items.size() - 1);&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;
+</code></pre>
+<p>В строке <code>private final List&lt;T&gt; items = new ArrayList&lt;&gt;()</code> есть два разных имени типа. <code>List</code> слева — обещание, что с полем можно работать как со списком. <code>ArrayList</code> справа — конкретный список, который мы создали. Он хранит элементы в растущем массиве. <code>private</code> прячет этот список от вызывающего кода: иначе можно было бы удалить средний элемент, нарушив правила стека. <code>final</code> закрепляет ссылку на <strong>этот</strong> список, но положить в него новый элемент по-прежнему можно.</p>
+<p>В <code>push(T value)</code> сначала идёт проверка <code>value == null</code>. <code>null</code> означает отсутствие объекта. По условию стек не принимает такое значение, поэтому <code>throw new IllegalArgumentException(...)</code> останавливает этот вызов до <code>items.add(value)</code>. Обычное значение добавляется в конец. <code>pop()</code> и <code>peek()</code> проверяют другое: остались ли вообще элементы. У пустого списка последнего индекса нет, поэтому оба метода выбрасывают <code>NoSuchElementException</code> до попытки читать список. У непустого стека <code>remove(индекс)</code> читает и удаляет, а <code>get(индекс)</code> только читает.</p>
+<p>Методы ниже, <code>size()</code> и <code>isEmpty()</code>, не ведут своих счётчиков. Они спрашивают у <code>items</code> текущий размер и факт пустоты. Получается один источник правды. Если <code>pop()</code> удалил ячейку, <code>items.size()</code> сразу вернёт меньший размер. <code>peek()</code> ничего не удаляет, поэтому размер не меняется.</p>
+<section id="scheme-java-6" class="diagram lab" data-diagram="java/1"></section>
+<p>Удобно работать с концом <code>ArrayList</code>, потому что после удаления последнего элемента ничего не приходится сдвигать. <code>peek</code> и <code>pop</code> занимают постоянное время. Добавление обычно тоже, хотя иногда массиву приходится расшириться и перенести элементы. Если разделить стоимость таких редких расширений на много добавлений, одно добавление обойдётся в <strong>амортизированное</strong> постоянное время. В практике для стека часто берут <code>ArrayDeque</code>. Свой класс здесь нужен, чтобы было видно, где хранятся элементы и как соблюдается правило стопки.</p>
+<h3 id="java-6-part-4">Откуда берутся наблюдения</h3>
+<p>В этой части мы больше не используем <code>Box</code> и <code>Stack</code>. Работа начинается со списка объектов <code>DataSample</code>. Один такой объект — одна запись. Вот четыре записи из наших тестов:</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Метка</th>
+<th>Источник</th>
+<th style="text-align:right">Число признаков</th>
+<th>Статус</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S-103</td>
+<td>cat</td>
+<td>camera-1</td>
+<td style="text-align:right">128</td>
+<td>READY</td>
+</tr>
+<tr>
+<td>S-102</td>
+<td>dog</td>
+<td>camera-2</td>
+<td style="text-align:right">64</td>
+<td>NEW</td>
+</tr>
+<tr>
+<td>S-101</td>
+<td>bird</td>
+<td>camera-1</td>
+<td style="text-align:right">128</td>
+<td>READY</td>
+</tr>
+<tr>
+<td>S-104</td>
+<td>tree</td>
+<td>camera-3</td>
+<td style="text-align:right">256</td>
+<td>REJECT</td>
+</tr>
+</tbody>
+</table>
+<p>Статус имеет тип <code>SampleStatus</code>. В нём всего три константы — <code>NEW</code>, <code>READY</code> и <code>REJECT</code>. Такой тип называется <code>enum</code>. Если бы статусом была любая строка, опечатка вроде <code>&quot;RAEDY&quot;</code> легко стала бы отдельной категорией в отчёте. Здесь кода с таким названием просто нет, и Java позволит использовать только перечисленные константы.</p>
+<figure class="lecture-code"><figcaption>DataSample.java · 3–32</figcaption><pre><code>public class DataSample {
+    private final String id;
+    private final String label;
+    private final String source;
+    private final int featureCount;
+    private final SampleStatus status;
+<pre><code>public DataSample(String id, String label, String source,
+                  int featureCount, SampleStatus status) {
+    if (id == null || id.isBlank()) {
+        throw new IllegalArgumentException(&amp;quot;Invalid id&amp;quot;);
+    }
+    if (label == null || label.isBlank()) {
+        throw new IllegalArgumentException(&amp;quot;Invalid label&amp;quot;);
+    }
+    if (source == null || source.isBlank()) {
+        throw new IllegalArgumentException(&amp;quot;Invalid source&amp;quot;);
+    }
+    if (featureCount &amp;lt;= 0) {
+        throw new IllegalArgumentException(&amp;quot;Invalid feature count&amp;quot;);
+    }
+    if (status == null) {
+        throw new IllegalArgumentException(&amp;quot;Invalid status&amp;quot;);
+    }
+    this.id = id;
+    this.label = label;
+    this.source = source;
+    this.featureCount = featureCount;
+    this.status = status;
+}&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;
+</code></pre>
+<p>При вызове конструктора пять аргументов приходят в том порядке, в котором объявлены параметры: <code>id, label, source, featureCount, status</code>. Проверки для ID, метки и источника устроены одинаково. В выражении <code>id == null || id.isBlank()</code> две причины отвергнуть аргумент: его вообще нет или он пустой либо состоит из пробелов. <code>||</code> означает «или». Если первая часть уже истинна, Java не вычисляет вторую, поэтому не пытается вызвать <code>isBlank()</code> у <code>null</code>. Затем класс проверяет, что признаков больше нуля и что статус задан.</p>
+<p>Только после проверок конструктор заполняет поля через <code>this.id = id</code> и остальные такие строки. Все поля здесь <code>private final</code>. Снаружи мы читаем их через методы <code>id()</code>, <code>label()</code>, <code>source()</code>, <code>featureCount()</code> и <code>status()</code>, но методов изменения нет. Это важно чуть ниже: новый список сортировки может ссылаться на те же объекты наблюдений, а перестановка ссылок сохраняет и поля наблюдения, и последовательность в исходном списке.</p>
+<h3 id="java-6-part-5">Как из одного списка получаются три ответа</h3>
+<p>Разница между коллекциями проще всего видна на камерах. Список источников может выглядеть как <code>[camera-1, camera-2, camera-1, camera-3]</code>: у каждой записи своя позиция. Если важен только перечень уникальных камер, подойдёт <strong>Set</strong> — повторная <code>camera-1</code> ничего не добавит. Если нужно хранить число записей под конкретным ключом, нужна <strong>Map</strong>: например, <code>READY → 2</code>. В <code>Map&lt;SampleStatus, Integer&gt;</code> первый тип обозначает ключ, второй — значение. В Java есть реализации с разными гарантиями порядка; наш код выбирает <code>HashMap</code> и <code>HashSet</code>, потому что порядок категорий и камер в задании не задан.</p>
+<p>Ниже методы работают с одним входом независимо. Они объявлены как <code>static</code>, поэтому можно написать <code>SampleAnalytics.countByStatus(samples)</code> без создания объекта <code>SampleAnalytics</code>. Это уместно, потому что класс не хранит счётчики между вызовами. Каждый раз результат строится заново.</p>
+<figure class="lecture-code"><figcaption>SampleAnalytics.java · 11–25</figcaption><pre><code>    public static Map&lt;SampleStatus, Integer&gt; countByStatus(List&lt;DataSample&gt; samples) {
+        Map&lt;SampleStatus, Integer&gt; counts = new HashMap&lt;&gt;();
+        for (DataSample sample : samples) {
+            SampleStatus status = sample.status();
+            counts.put(status, counts.getOrDefault(status, 0) + 1);
+        }
+        return counts;
+    }
+<pre><code>public static Set&amp;lt;String&amp;gt; uniqueSources(List&amp;lt;DataSample&amp;gt; samples) {
+    Set&amp;lt;String&amp;gt; sources = new HashSet&amp;lt;&amp;gt;();
+    for (DataSample sample : samples) {
+        sources.add(sample.source());
+    }
+    return sources;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;
+</code></pre>
+<p><strong>Как работает countByStatus.</strong> Сначала в <code>counts</code> находится пустая карта. Цикл <code>for (DataSample sample : samples)</code> берёт из списка по одному наблюдению. Переменная <code>sample</code> на первом проходе указывает на S-103, на втором на S-102 и так далее. Внутри читаем статус через <code>sample.status()</code>. Дальше вся операция в одной строке:</p>
+<ol>
+<li><code>counts.getOrDefault(status, 0)</code> читает прежний счётчик. Если такого статуса ещё нет, возвращает 0.</li>
+<li><code>+ 1</code> добавляет к счётчику текущее наблюдение.</li>
+<li><code>counts.put(status, ...)</code> сохраняет результат под тем же ключом.</li>
+</ol>
+<p>На S-103 получается <code>READY → 1</code>. На S-102 добавляется <code>NEW → 1</code>. На S-101 поиск <code>READY</code> уже даёт 1, после прибавления и записи там 2. S-104 добавляет <code>REJECT → 1</code>. Карта хранит по одному значению на ключ, поэтому у READY один счётчик со значением 2.</p>
+<p><strong>Как работает uniqueSources.</strong> Создаём пустой <code>HashSet&lt;String&gt;</code> и снова берём по одному наблюдению. Здесь нужна только строка <code>sample.source()</code>. При обработке S-101 в множестве уже есть <code>camera-1</code>, поэтому его размер не вырастет. Сравнение строк идёт по содержимому: две одинаковые строки представляют один источник, даже если получены из разных объектов. Если передать пустой список, ни один цикл ничего не добавит и методы вернут пустые коллекции.</p>
+<figure class="lab"><figcaption>Попробуй на своём примере</figcaption><div data-lab="java/1"></div><noscript>Для тренажёра включи JavaScript. Теория и примеры доступны на странице.</noscript></figure>
+<h3 id="java-6-part-6">Как сортировка решает, кто раньше</h3>
+<p>Нам нужен порядок по двум признакам. Например, S-102 с 64 признаками должен идти раньше S-103 со 128. Но у S-103 и S-101 по 128, поэтому между ними решает ID: S-101 раньше S-103. Java умеет переставлять элементы списка, но ей нужно сказать, как сравнить две записи. Этим занимается <strong>компаратор</strong>.</p>
+<figure class="lecture-code"><figcaption>SampleComparator.java · 5–13</figcaption><pre><code>public class SampleComparator implements Comparator&lt;DataSample&gt; {
+    @Override
+    public int compare(DataSample first, DataSample second) {
+        int result = Integer.compare(first.featureCount(), second.featureCount());
+        if (result != 0) {
+            return result;
+        }
+        return first.id().compareTo(second.id());
+    }</code></pre></figure>
+<p><code>implements Comparator&lt;DataSample&gt;</code> означает, что класс выполняет договор: умеет сравнивать две записи этого типа. <code>@Override</code> просит компилятор проверить, что имя и параметры <code>compare</code> совпадают с этим договором. Метод получает <code>first</code> и <code>second</code>. Отрицательное число означает «первый раньше», положительное — «первый позже», ноль — «по этому правилу равны».</p>
+<p>Сначала <code>Integer.compare</code> сравнивает два числа признаков. Намеренно не вычитаем одно число из другого: разность целых в общем случае может выйти за диапазон <code>int</code>. Строки <code>if (result != 0)</code> и <code>return result</code> означают «если признаки уже решили порядок, закончи метод на этом». Когда <code>result</code> равен нулю, доходим до последней строки и сравниваем ID через <code>compareTo</code>. Для одинакового числа признаков <strong>и</strong> одинакового ID результат будет 0.</p>
+<figure class="lecture-code"><figcaption>SampleAnalytics.java · 28–32</figcaption><pre><code>    public static List&lt;DataSample&gt; sortedSamples(List&lt;DataSample&gt; samples) {
+        List&lt;DataSample&gt; result = new ArrayList&lt;&gt;(samples);
+        result.sort(new SampleComparator());
+        return result;
+    }</code></pre></figure>
+<p><code>new ArrayList&lt;&gt;(samples)</code> берёт элементы во входном порядке и создаёт для них <strong>отдельный список</strong>. Внутри всё ещё те же объекты <code>DataSample</code>, просто ссылки на них записаны ещё в один контейнер. <code>result.sort(new SampleComparator())</code> переставляет ссылки только в копии, пользуясь правилом сравнения. Итог для четырёх записей — <strong>S-102, S-101, S-103, S-104</strong>. Для пустого списка копия тоже пуста. Даже если вход приехал через <code>List.of(...)</code>, который менять нельзя, работать с новой копией можно.</p>
+<h3 id="java-6-part-7">Где что лежит и как это проверили</h3>
+<table>
+<thead>
+<tr>
+<th>Файл</th>
+<th>Как он участвует в работе</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Box.java</code></td>
+<td>Маленький самостоятельный пример дженерика. Хранит одно значение и даёт его прочитать или заменить.</td>
+</tr>
+<tr>
+<td><code>Stack.java</code></td>
+<td>Самостоятельный стек. Хранит список и даёт работать только с его последним элементом.</td>
+</tr>
+<tr>
+<td><code>DataSample.java</code></td>
+<td>Одна запись наблюдения. Проверяет данные при создании и предоставляет методы чтения.</td>
+</tr>
+<tr>
+<td><code>SampleStatus.java</code></td>
+<td>Перечень допустимых статусов. Его используют <code>DataSample</code> и карта счётчиков.</td>
+</tr>
+<tr>
+<td><code>SampleAnalytics.java</code></td>
+<td>Три операции над списком: посчитать статусы, собрать источники и отсортировать копию.</td>
+</tr>
+<tr>
+<td><code>SampleComparator.java</code></td>
+<td>Правило двух ключей, которое <code>SampleAnalytics</code> передаёт в <code>sort</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Под <code>src/test</code> ещё три файла. Это вызывающий код для проверки. <code>@Test</code> помечает метод, который запускает JUnit, а <code>assertEquals(ожидание, результат)</code> сравнивает, что ждали и что действительно получили. Для проверок ошибок <code>assertThrows</code> выполняет переданное действие и проверяет тип исключения.</p>
+<p><code>BoxTest</code> создаёт коробки строк и чисел, читает начальное значение и сверяет замену. <code>StackTest</code> проверяет пустое состояние, рост размера, порядок извлечения, что <code>peek</code> не удаляет элемент, и что ошибочные операции останавливаются как задумано. <code>SampleAnalyticsTest</code> отдельно проверяет карту, множество и сортировку. В тесте сортировки сначала сравнивается ответ с порядком <code>b, c, a, d</code>, потом проверяется прежний порядок входа <code>a, b, d, c</code> и через <code>assertNotSame</code> подтверждается, что это два разных списка. Ещё есть проверка пустого входа и списка, который запрещено менять.</p>
+<p>Если встретишь в исходниках <code>package edu.course.lab06</code>, это имя группы классов. <code>import java.util.ArrayList</code> разрешает писать короткое <code>ArrayList</code> вместо полного <code>java.util.ArrayList</code>. Скобки <code>{ ... }</code> показывают, где начинается и заканчивается класс, метод или ветка условия. Теперь, когда понятно, какие объекты связаны между собой и где что меняется, можно открыть полные файлы и читать их построчно. <a href="https://github.com/Flameek/java-labs-flameek/tree/lab/06-generics/lab06">Ветка ЛР 6 с исходниками</a></p>
+</div>
+      <details id="code-java-1" class="source-book code-essay-source">
+        <summary>Все файлы ЛР 6 с пояснениями к строкам</summary>
+        <div data-sources="java/1" data-compact></div>
+      </details>
+      <footer class="chapter-end"><a class="next" href="#java/2">ИТиП ЛР 7 · Лямбды и Stream API</a></footer>
     </article><article class="chapter" id="java/2" aria-labelledby="heading-java-7">
       <header class="chapter-head">
         <p class="subject">Java / ИТиП · ЛР 7</p>
@@ -2500,6 +2404,6 @@ candidates = table.get(str(sign(q, planes)), [])</code></pre><p>Подпись �
     </article></div>
     </div>
   </main>
-  <script src="./traces.js?v=11"></script><script src="./reader.js?v=11"></script><script src="./activities.js?v=11"></script><script src="./source-book.js?v=11"></script><script src="./diagrams.js?v=11"></script><script src="./source-reader.js?v=11"></script><script src="./navigation.js?v=11"></script><script src="./lesson-walk.js?v=11"></script><script src="./learning-progress.js?v=11"></script>
+  <script src="./traces.js?v=11"></script><script src="./reader.js?v=12"></script><script src="./activities.js?v=11"></script><script src="./source-book.js?v=11"></script><script src="./diagrams.js?v=11"></script><script src="./source-reader.js?v=12"></script><script src="./navigation.js?v=11"></script><script src="./lesson-walk.js?v=11"></script><script src="./learning-progress.js?v=12"></script>
 </body>
 </html>

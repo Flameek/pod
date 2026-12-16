@@ -18,6 +18,7 @@ function persistLearning() {
 
 document.querySelectorAll('.chapter').forEach(chapter => {
   const panel = chapter.querySelector('[data-knowledge]');
+  if (!panel) return;
   const state = learningProgress[chapter.id] ??= {checks: {}, drafts: {}, best: null};
   const checks = [...chapter.querySelectorAll('[data-learning]')];
   const mock = chapter.querySelector('.mock-defense');

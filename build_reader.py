@@ -94,8 +94,62 @@ def route_html(name, anchor):
     </section>'''
 
 
+def java6_html():
+    name = "java-6"
+    anchor = "java/1"
+    files = {item["name"]: item for item in SOURCE_BOOK[anchor]}
+    text = (ROOT / "chapters" / f"{name}.md").read_text()
+
+    def excerpt(match):
+        file, first, last = match.groups()
+        start, stop = int(first), int(last)
+        rows = files[file]["rows"]
+        if not (1 <= start <= stop <= len(rows)):
+            raise ValueError(f"{file}: invalid range {first}–{last}")
+        code = "\n".join(line for line, _ in rows[start - 1:stop])
+        return (f'<figure class="lecture-code"><figcaption>{escape(file)} · {first}–{last}</figcaption>'
+                f'<pre><code>{escape(code)}</code></pre></figure>')
+
+    text = re.sub(r"<!-- excerpt:([\w.]+):(\d+):(\d+) -->", excerpt, text)
+    text = text.replace("<!-- stack -->",
+                        '<section id="scheme-java-6" class="diagram lab" data-diagram="java/1"></section>')
+    text = text.replace("<!-- analytics -->", lab_slot("lab", anchor))
+    headings = []
+
+    def section_heading(match):
+        topic = f"{name}-part-{len(headings) + 1}"
+        headings.append((topic, match[1]))
+        return f'<h3 id="{topic}">{match[1]}</h3>'
+
+    body = re.sub(r"<h3>(.*?)</h3>", section_heading, MD.render(text))
+    links = "".join(f'<li><a href="#{ref}">{title}</a></li>' for ref, title in headings)
+    return f'''<article class="chapter code-essay" id="{anchor}" aria-labelledby="heading-{name}">
+      <header class="chapter-head">
+        <p class="subject">Java / ИТиП · ЛР 6</p>
+        <h2 id="heading-{name}">Дженерики и коллекции</h2>
+        <p class="chapter-lead">Как мы сделали коробку, стек и три операции со списком наблюдений.</p>
+      </header>
+      <nav class="chapter-actions" aria-label="Разделы работы">
+        <a href="#{name}-part-1">Задание</a>
+        <a href="#{name}-part-2">Box</a>
+        <a href="#{name}-part-3">Стек</a>
+        <a href="#{name}-part-5">Аналитика</a>
+        <a href="#code-java-1">Файлы</a>
+      </nav>
+      <details class="chapter-outline"><summary>В этой главе</summary><ol>{links}</ol></details>
+      <div class="prose">{body}</div>
+      <details id="code-java-1" class="source-book code-essay-source">
+        <summary>Все файлы ЛР 6 с пояснениями к строкам</summary>
+        <div data-sources="{anchor}" data-compact></div>
+      </details>
+      <footer class="chapter-end"><a class="next" href="#java/2">ИТиП ЛР 7 · Лямбды и Stream API</a></footer>
+    </article>'''
+
+
 def chapter_html(chapter, index):
     name, anchor, number, title, lead = chapter
+    if name == "java-6":
+        return java6_html()
     subject = "Java / ИТиП" if name.startswith("java") else "СИАОД"
     text = (ROOT / "chapters" / f"{name}.md").read_text()
     text = text.replace("<!-- lab -->", lab_slot("lab", anchor))
@@ -115,15 +169,13 @@ def chapter_html(chapter, index):
     body = re.sub(r"<h3>(.*?)</h3>", section_heading, body)
     outline = '<details class="chapter-outline"><summary>В этой главе</summary><ol>' + "".join(topics) + '</ol></details>'
     goal, context, concepts = GUIDES[name]
-    lead_activity = ('<figure class="lab activity" data-activity="box"><noscript>Для расчёта включи JavaScript.</noscript></figure>'
-                     if name == "java-6" else "")
     terms = "".join(f"<div><dt>{escape(term)}</dt><dd>{escape(definition)}</dd></div>"
                     for term, definition in concepts)
     start = f'''<section id="start-{name}" class="chapter-start" aria-labelledby="goal-{name}">
       <div class="goal"><h3 id="goal-{name}">Зачем эта работа</h3><p><strong>{escape(goal)}</strong></p><p>{escape(context)}</p></div>
       {requirement_html(name)}
       <h3>Основные понятия</h3><dl class="term-grid">{terms}</dl>
-      {lead_activity}
+
       <a class="file-index-link" href="#files-{anchor.replace('/', '-')}">Что делает каждый файл <span aria-hidden="true">→</span></a>
     </section>'''
     next_chapter = CHAPTERS[index + 1] if index + 1 < len(CHAPTERS) else None
@@ -187,8 +239,8 @@ def render(offline=False):
         scripts = "".join("<script>\n" + (ROOT / f"{name}.js").read_text().replace("</script", "<\\/script") + "\n</script>"
                           for name in ("traces", "reader", "activities", "source-book", "diagrams", "source-reader", "navigation", "lesson-walk", "learning-progress"))
     else:
-        assets = '<link rel="stylesheet" href="./style.css?v=11">'
-        scripts = "".join(f'<script src="./{name}.js?v=11"></script>'
+        assets = '<link rel="stylesheet" href="./style.css?v=12">'
+        scripts = "".join(f'<script src="./{name}.js?v={12 if name in ("reader", "source-reader", "learning-progress") else 11}"></script>'
                           for name in ("traces", "reader", "activities", "source-book", "diagrams", "source-reader", "navigation", "lesson-walk", "learning-progress"))
     contents = "".join(
         '<li><a href="#' + chapter[1] + '">' + escape(chapter[2] + ' · ' + chapter[3]) + '</a></li>'

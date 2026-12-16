@@ -370,3 +370,11 @@ main { width: min(100% - 48px, 1180px); margin: 0 auto; padding-bottom: 60px; }
 .mock-result { display: block; min-height: 1.2em; color: var(--acid); }
 .chapter-actions { overflow-x: auto; }
 .test-cases, .learning-note, .route-contract dd { overflow-wrap: anywhere; }
+
+.code-essay .chapter-outline { margin-bottom: 16px; }
+.code-essay .prose :is(td, th) { overflow-wrap: anywhere; }
+.code-essay .lecture-code { margin: 14px 0 17px; }
+.code-essay .lecture-code figcaption { font-size: .86rem; color: var(--text); }
+.code-essay .lecture-code pre { margin-top: 5px; }
+.code-essay .code-essay-source { scroll-margin-top: 55px; border: 1px solid var(--rule); border-radius: 7px; padding: 9px 13px; }
+.code-essay-source > summary { cursor: pointer; min-height: 36px; padding-block: 6px; color: var(--acid); font-weight: 650; }
